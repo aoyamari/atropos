@@ -1,0 +1,23 @@
+atropos check ZOMB:GBGMZVSIHG7QPMD2I7DYLNTYN3KSFEP47E32C7YCDGCWV4X5NLYVM3M7  [mainnet, pinned ledger 66100924]
+  SAC CATNYPHNO3U72V7ZVUE6QESDWTSBORW2BE7WFM3BQABQNNZQ32F2HYNC
+STATUS  CAPPED  (exit 0)
+mint paths:
+  P1 closed  classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)
+       issuer GBGM…M3M7: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1
+  P2 closed  pre-auth-tx signers on issuer or G admin
+       issuer: no pre-auth signers
+  P3 closed  hash(x) signers on issuer or G admin
+       issuer: no hash(x) signers
+  P4 closed  SAC Admin account (instance storage Vec[Symbol("Admin")])
+       SAC Admin = issuer; SAC.mint needs issuer MED auth (see P1–P3/P7)
+  P5 closed  SAC instance state (live / archived / never-deployed proof)
+       SAC instance live and readable at the pinned ledger
+  P6 closed  open classic sell offers of the asset by its issuer
+       issuer has no open sell offers of this asset
+  P7 closed  merged / non-existent issuer (re-creatable by key holder)
+       issuer GBGM…M3M7 exists
+  P8 n/a     contract admin or non-SAC token contract (delegated issuance)
+       SAC admin is not a contract
+evidence: 2 ledger entries (mainnet.sorobanrpc.com, rpc.lightsail.network)
+digest  sha256:fdb2ba22c93ab8cfa582f4bcfe0bf232cd1fcfde8ad2ab555644544e7f8701c3  (RFC 8785 JCS)
+bundle written to evidence/day1/zomb.json

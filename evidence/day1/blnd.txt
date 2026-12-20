@@ -1,0 +1,26 @@
+atropos check BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY  [mainnet, pinned ledger 66100923]
+  SAC CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY
+STATUS  UNKNOWN  (exit 20)
+reasons:
+  - DELEGATED_CONTRACT [P8] SAC admin is contract CCOQ…RGRR: delegated issuance by design; mint rules live in contract code (not audited)
+  note: delegated issuance by design - supply is governed by contract code, which Atropos does not audit. Not a vulnerability finding.
+mint paths:
+  P1 closed  classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)
+       issuer GDJE…EZYY: master=0 low/med/high=88/88/88 signers=[] strong=0 needed=88
+  P2 closed  pre-auth-tx signers on issuer or G admin
+       issuer: no pre-auth signers
+  P3 closed  hash(x) signers on issuer or G admin
+       issuer: no hash(x) signers
+  P4 n/a     SAC Admin account (instance storage Vec[Symbol("Admin")])
+       SAC admin is contract CCOQ…RGRR (see P8)
+  P5 closed  SAC instance state (live / archived / never-deployed proof)
+       SAC instance live and readable at the pinned ledger
+  P6 closed  open classic sell offers of the asset by its issuer
+       issuer has no open sell offers of this asset
+  P7 closed  merged / non-existent issuer (re-creatable by key holder)
+       issuer GDJE…EZYY exists
+  P8 unknown contract admin or non-SAC token contract (delegated issuance)
+       SAC admin is contract CCOQ…RGRR: delegated issuance by design; mint rules live in contract code (not audited)
+evidence: 3 ledger entries (mainnet.sorobanrpc.com, rpc.lightsail.network)
+digest  sha256:c913175c01162e5c3fb5dd5c4336810b1d1d7b59139577f11ccc4ef0a1961949  (RFC 8785 JCS)
+bundle written to evidence/day1/blnd.json
