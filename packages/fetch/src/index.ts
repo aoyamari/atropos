@@ -19,16 +19,25 @@ import { Account, Asset, Networks, Operation, TransactionBuilder } from '@stella
 export const VERSION = '0.1.0';
 
 export interface NetworkConfig {
-  name: 'mainnet' | 'testnet';
+  name: 'mainnet' | 'testnet' | 'local';
   passphrase: string;
   rpcs: string[];
   horizon: string;
 }
 
-export const NETWORKS: Record<'mainnet' | 'testnet', NetworkConfig> = {
+const LOCAL_BASE = (process.env.ATROPOS_LOCAL_URL ?? 'http://localhost:8000').replace(/\/$/, '');
+
+export const NETWORKS: Record<'mainnet' | 'testnet' | 'local', NetworkConfig> = {
   mainnet: { name: 'mainnet', passphrase: Networks.PUBLIC, rpcs: ['https://mainnet.sorobanrpc.com', 'https://rpc.lightsail.network'], horizon: 'https://horizon.stellar.org' },
   testnet: { name: 'testnet', passphrase: Networks.TESTNET, rpcs: ['https://soroban-testnet.stellar.org'], horizon: 'https://horizon-testnet.stellar.org' },
+  // stellar/quickstart --local (override base URL with ATROPOS_LOCAL_URL)
+  local: { name: 'local', passphrase: Networks.STANDALONE, rpcs: [`${LOCAL_BASE}/rpc`], horizon: LOCAL_BASE },
 };
+
+export function networkByName(name: string): NetworkConfig {
+  if (name === 'mainnet' || name === 'testnet' || name === 'local') return NETWORKS[name];
+  throw new Error(`unknown network ${name} (mainnet | testnet | local)`);
+}
 
 export interface FetchOptions {
   retries?: number;

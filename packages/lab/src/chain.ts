@@ -1,0 +1,239 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- SDK v17 XDR unions are walked structurally */
+import {
+  Account,
+  Address,
+  Asset,
+  authorizeEntry,
+  Contract,
+  Horizon,
+  Keypair,
+  nativeToScVal,
+  Operation,
+  rpc,
+  StrKey,
+  TransactionBuilder,
+  xdr,
+  type Transaction,
+} from '@stellar/stellar-sdk';
+import { createHash } from 'node:crypto';
+import { decodeInstance, instanceKey } from '@atropos/core';
+import { rpcCall } from '@atropos/fetch';
+
+export interface LabNetwork {
+  name: 'testnet' | 'local';
+  passphrase: string;
+  rpc: string;
+  horizon: string;
+  friendbot: string;
+}
+
+export function labNetwork(name: 'testnet' | 'local'): LabNetwork {
+  if (name === 'testnet') {
+    return { name, passphrase: 'Test SDF Network ; September 2015', rpc: 'https://soroban-testnet.stellar.org', horizon: 'https://horizon-testnet.stellar.org', friendbot: 'https://friendbot.stellar.org' };
+  }
+  // stellar/quickstart --local defaults; override with ATROPOS_LOCAL_URL (e.g. http://127.0.0.1:8000)
+  const base = (process.env.ATROPOS_LOCAL_URL ?? 'http://localhost:8000').replace(/\/$/, '');
+  return { name, passphrase: 'Standalone Network ; February 2017', rpc: `${base}/rpc`, horizon: base, friendbot: `${base}/friendbot` };
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export interface TxResult {
+  ok: boolean;
+  hash: string;
+  ledger?: number;
+  stage: 'submitted' | 'rejected-at-submit' | 'simulation-failed-then-submitted' | 'simulation-failed';
+  detail?: string; // result codes / host error
+}
+
+/** Signers for Soroban auth entries: G address -> Keypair, or C address -> 'contract' (custom account, empty signature). */
+export type AuthSigners = Map<string, Keypair | 'contract'>;
+
+export class Chain {
+  readonly h: Horizon.Server;
+  readonly r: rpc.Server;
+  constructor(readonly net: LabNetwork, readonly log: (m: string) => void = () => {}) {
+    const allowHttp = net.name === 'local';
+    this.h = new Horizon.Server(net.horizon, { allowHttp });
+    this.r = new rpc.Server(net.rpc, { allowHttp });
+  }
+
+  /** Exactly one Friendbot funding, retried with exponential backoff up to 5 attempts. */
+  async friendbot(pub: string): Promise<number> {
+    for (let i = 1; i <= 5; i++) {
+      try {
+        const res = await fetch(`${this.net.friendbot}/?addr=${encodeURIComponent(pub)}`, { signal: AbortSignal.timeout(30000) });
+        if (res.ok) return i;
+        const body = await res.text();
+        if (/already|op_already_exists|createAccountAlreadyExist/i.test(body)) return i;
+        this.log(`friendbot HTTP ${res.status} (attempt ${i}/5)`);
+      } catch (e) {
+        this.log(`friendbot error (attempt ${i}/5): ${(e as Error).message}`);
+      }
+      if (i < 5) await sleep(1000 * 2 ** (i - 1));
+    }
+    throw new Error('friendbot failed after 5 attempts');
+  }
+
+  async classic(source: Keypair, ops: xdr.Operation[], signers: Keypair[], extra?: (tx: Transaction) => void): Promise<TxResult> {
+    const acc = await this.h.loadAccount(source.publicKey());
+    let b = new TransactionBuilder(acc, { fee: '10000', networkPassphrase: this.net.passphrase });
+    for (const o of ops) b = b.addOperation(o);
+    const tx = b.setTimeout(180).build();
+    for (const s of signers) tx.sign(s);
+    extra?.(tx);
+    return this.submitClassic(tx);
+  }
+
+  async submitClassic(tx: Transaction): Promise<TxResult> {
+    const hash = Buffer.from(tx.hash()).toString('hex');
+    for (let i = 0; i < 4; i++) {
+      try {
+        const r: any = await this.h.submitTransaction(tx);
+        return { ok: true, hash, ledger: r.ledger, stage: 'submitted' };
+      } catch (e: any) {
+        const status = e?.response?.status;
+        const codes = e?.response?.data?.extras?.result_codes;
+        if (codes) return { ok: false, hash, stage: 'rejected-at-submit', detail: JSON.stringify(codes) };
+        if (status === 504 || !status) {
+          // timeout: check whether it landed
+          await sleep(3000);
+          const st = await this.r.getTransaction(hash).catch(() => null);
+          if (st && st.status === 'SUCCESS') return { ok: true, hash, ledger: (st as any).ledger, stage: 'submitted' };
+          if (st && st.status === 'FAILED') return { ok: false, hash, ledger: (st as any).ledger, stage: 'submitted', detail: 'FAILED' };
+          continue;
+        }
+        return { ok: false, hash, stage: 'rejected-at-submit', detail: `HTTP ${status}` };
+      }
+    }
+    throw new Error(`classic submit of ${hash} did not settle`);
+  }
+
+  private async signAuth(entries: xdr.SorobanAuthorizationEntry[], signers: AuthSigners): Promise<xdr.SorobanAuthorizationEntry[]> {
+    const latest = (await this.r.getLatestLedger()).sequence;
+    return Promise.all(
+      entries.map(async (e: any) => {
+        const t: string = e.credentials.type;
+        if (!t.startsWith('sorobanCredentialsAddress')) return e;
+        const v2 = t === 'sorobanCredentialsAddressV2';
+        const c = v2 ? e.credentials.addressV2 : e.credentials.address;
+        const who = Address.fromScAddress(c.address).toString();
+        const s = signers.get(who);
+        if (s === 'contract' || (!s && who.startsWith('C'))) {
+          const creds = new xdr.SorobanAddressCredentials({ address: c.address, nonce: c.nonce, signatureExpirationLedger: latest + 60, signature: xdr.ScVal.scvVoid() } as any);
+          return new xdr.SorobanAuthorizationEntry({ credentials: v2 ? xdr.SorobanCredentials.sorobanCredentialsAddressV2(creds) : xdr.SorobanCredentials.sorobanCredentialsAddress(creds), rootInvocation: e.rootInvocation } as any);
+        }
+        if (!s) return e; // left unsigned: the network will reject it, which is what an attacker without the key gets
+        return authorizeEntry(e, s, latest + 60, this.net.passphrase);
+      }),
+    );
+  }
+
+  /**
+   * Soroban invoke: simulate (record auth) -> sign auth -> re-simulate (enforcing) -> submit.
+   * If the enforcing simulation fails, the tx is STILL submitted with the recording-mode resources
+   * (forceSubmit), so the rejection is an on-chain FAILED tx with a hash, not just a local simulation.
+   */
+  async soroban(source: Keypair, op: xdr.Operation, signers: AuthSigners = new Map(), opts: { forceSubmit?: boolean } = {}): Promise<TxResult> {
+    const build = async (o: xdr.Operation) => new TransactionBuilder(await this.r.getAccount(source.publicKey()), { fee: '2000000', networkPassphrase: this.net.passphrase }).addOperation(o).setTimeout(180).build();
+    const tx = await build(op);
+    const sim = await this.r.simulateTransaction(tx);
+    if (rpc.Api.isSimulationError(sim)) return { ok: false, hash: '', stage: 'simulation-failed', detail: firstLine(sim.error) };
+    const body: any = (tx.operations[0] as any);
+    let finalTx: Transaction;
+    let simErr: string | undefined;
+    if (body.type === 'invokeHostFunction') {
+      const auth = await this.signAuth((sim.result?.auth ?? []) as any, signers);
+      const tx2 = await build(Operation.invokeHostFunction({ func: body.func, auth }));
+      const sim2 = await this.r.simulateTransaction(tx2);
+      if (rpc.Api.isSimulationError(sim2)) {
+        simErr = firstLine(sim2.error);
+        if (!opts.forceSubmit) return { ok: false, hash: '', stage: 'simulation-failed', detail: simErr };
+        finalTx = rpc.assembleTransaction(tx2, sim).build();
+      } else finalTx = rpc.assembleTransaction(tx2, sim2).build();
+    } else finalTx = rpc.assembleTransaction(tx, sim).build();
+    finalTx.sign(source);
+    const hash = Buffer.from(finalTx.hash()).toString('hex');
+    const sent = await this.r.sendTransaction(finalTx);
+    if (sent.status === 'ERROR') return { ok: false, hash, stage: simErr ? 'simulation-failed-then-submitted' : 'rejected-at-submit', detail: simErr ?? `send ERROR ${(sent as any).errorResult?.result?.type ?? ''}` };
+    for (let i = 0; i < 40; i++) {
+      await sleep(1500);
+      const st: any = await this.r.getTransaction(hash).catch(() => ({ status: 'NOT_FOUND' }));
+      if (st.status === 'SUCCESS') return { ok: true, hash, ledger: st.ledger, stage: 'submitted' };
+      if (st.status === 'FAILED') return { ok: false, hash, ledger: st.ledger, stage: simErr ? 'simulation-failed-then-submitted' : 'submitted', detail: simErr ?? 'FAILED on-chain' };
+    }
+    throw new Error(`soroban tx ${hash} did not settle`);
+  }
+
+  async deploySac(source: Keypair, asset: Asset): Promise<TxResult> {
+    return this.soroban(source, Operation.createStellarAssetContract({ asset }));
+  }
+
+  async uploadWasm(source: Keypair, wasm: Uint8Array): Promise<TxResult> {
+    return this.soroban(source, Operation.uploadContractWasm({ wasm }));
+  }
+
+  async deployWasm(source: Keypair, wasmHash: Uint8Array, salt: Uint8Array): Promise<{ res: TxResult; contractId: string }> {
+    const res = await this.soroban(source, Operation.createCustomContract({ address: new Address(source.publicKey()), wasmHash, salt }));
+    const preimage = xdr.HashIdPreimage.envelopeTypeContractId(
+      new xdr.HashIdPreimageContractId({ networkId: sha256(new TextEncoder().encode(this.net.passphrase)), contractIdPreimage: xdr.ContractIdPreimage.contractIdPreimageFromAddress(new xdr.ContractIdPreimageFromAddress({ address: new Address(source.publicKey()).toScAddress(), salt } as any)) } as any),
+    );
+    const contractId = StrKey.encodeContract(sha256(preimage.toXdr()));
+    return { res, contractId };
+  }
+
+  mintOp(sac: string, to: string, amount: bigint): xdr.Operation {
+    return new Contract(sac).call('mint', new Address(to).toScVal(), nativeToScVal(amount, { type: 'i128' }));
+  }
+
+  setAdminOp(sac: string, admin: string): xdr.Operation {
+    return new Contract(sac).call('set_admin', new Address(admin).toScVal());
+  }
+
+  private async entry(keyB64: string): Promise<{ xdr: string; liveUntilLedgerSeq?: number } | null> {
+    const r = await rpcCall(this.net.rpc, 'getLedgerEntries', { keys: [keyB64] });
+    return r.entries?.[0] ?? null;
+  }
+
+  /** SAC Admin read straight from the instance storage entry. */
+  async sacAdmin(sac: string): Promise<{ admin: string | null; liveUntil: number | null }> {
+    const e = await this.entry(instanceKey(sac));
+    if (!e) return { admin: null, liveUntil: null };
+    const info = decodeInstance(e.xdr);
+    return { admin: info.admin.kind === 'missing' ? null : info.admin.id, liveUntil: e.liveUntilLedgerSeq ?? null };
+  }
+
+  /** Trustline balance in stroops via RPC (no Horizon ingestion lag). null = no trustline. */
+  async balance(holder: string, asset: Asset): Promise<bigint | null> {
+    const key = xdr.LedgerKey.trustline(new xdr.LedgerKeyTrustLine({ accountId: Keypair.fromPublicKey(holder).xdrAccountId(), asset: asset.toTrustLineXDRObject() } as any));
+    const e = await this.entry(key.toXdr('base64'));
+    if (!e) return null;
+    const d: any = xdr.LedgerEntryData.fromXdr(e.xdr, 'base64');
+    return BigInt(d.trustLine.balance);
+  }
+
+  async horizonAccount(id: string): Promise<any | null> {
+    const res = await fetch(`${this.net.horizon}/accounts/${id}`, { signal: AbortSignal.timeout(20000) });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`horizon account ${res.status}`);
+    return res.json();
+  }
+
+  async waitHorizonLedger(ledger: number): Promise<void> {
+    for (let i = 0; i < 20; i++) {
+      const res = await fetch(`${this.net.horizon}/`, { signal: AbortSignal.timeout(10000) }).then((r) => r.json()).catch(() => null);
+      if (res && Number(res.history_latest_ledger) >= ledger) return;
+      await sleep(1000);
+    }
+  }
+}
+
+function firstLine(s: string): string {
+  return String(s).split('\n')[0]!.slice(0, 240);
+}
+
+export function sha256(b: Uint8Array): Uint8Array {
+  return new Uint8Array(createHash('sha256').update(b).digest());
+}
+
+export { Account, Asset, Keypair, Operation };
