@@ -50,17 +50,48 @@ npx atropos verify blnd.json --online   # re-fetch the same keys now and show wh
 All network calls are read-only: `getLedgerEntries` and `simulateTransaction` on Soroban RPC (mainnet:
 `mainnet.sorobanrpc.com` + `rpc.lightsail.network`, results must be byte-identical), Horizon `GET` for the offer list.
 
+## Demo: two locked issuers, only one is capped
+
+```sh
+npx atropos demo --network testnet          # ~40 s, ephemeral keys, 1 Friendbot call
+npx atropos demo --network local            # stellar/quickstart on localhost:8000 (ATROPOS_LOCAL_URL to override)
+```
+
+Four screens: (1) Horizon shows Asset A and Asset B identical and LOCKED; (2) dave mints A on-chain because
+`SAC_A.Admin = dave`; (3) the same call on B is rejected on-chain, even when signed with issuerB's own key;
+(4) `atropos check` says A = `MINTABLE (SAC_ADMIN_ACCOUNT)`, B = `CAPPED`, and both bundles re-verify offline.
+A recorded run lives in `docs/golden-run/` (mint on A: tx `59fd50693c3334a61c7a8b048aaee9f8f10316b3120da5c1885c455862389aff`).
+`--network local` is implemented but has not been exercised yet against a running quickstart.
+
+## Benchmark: B0 naive vs B1 strict Horizon vs Atropos
+
+`npx atropos bench testnet` builds 20 real issuer configurations on testnet, runs the three checkers on the same
+state, then decides the truth with real on-chain mint attempts. Last recorded run (`bench/testnet/results.md`):
+
+| checker | correct | **false green** | false red | yellow, minted (caught) | yellow, not minted (conservative) |
+|---|---|---|---|---|---|
+| B0 Naive Horizon | 10 | **9** | 1 | 0 | 0 |
+| B1 Strict Horizon | 15 | **5** | 0 | 0 | 0 |
+| Atropos | 13 | **0** | 0 | 4 | 3 |
+
+False green = said capped, but a real mint succeeded. Atropos never answered green on a mintable asset; its price is
+3 conservative UNKNOWNs (contract admins that happen not to authorize).
+B0/B1 treat a missing issuer account as burned; without that heuristic each loses one false green (C17).
+
 ## Layout
 
 - `packages/core`: pure, no network. `weights.ts`, `paths.ts`, `classify.ts`, `evidence.ts` (XDR → facts), `bundle.ts` (`atropos.bundle/v1`, JCS, SHA-256).
 - `packages/fetch`: Horizon + multi-RPC adapter with retry and ledger pinning.
+- `packages/lab`: testnet/local transaction helpers, `demo`, and the benchmark harness (`src/bench/`). Writes only with ephemeral in-memory keys.
 - `packages/cli`: the `atropos` command.
+- `bench/testnet/`: benchmark results (`results.md`, `results.json`, one evidence bundle per case).
+- `docs/golden-run/`: one recorded `atropos demo` run (tx hashes + bundles), verifiable offline.
 - `fixtures/`: real read-only snapshots (mainnet + testnet scenarios); `fixtures/manifest.json` holds expected verdicts.
 - `docs/day1-tests.md`: Protocol 30 tests (archived SAC behaviour, C16 lock) with tx hashes. Raw data in `evidence/`.
 
 ## Tests
 
-`npm run ci` = build, lint, typecheck, unit + property tests (100% offline, `fetch` is blocked), and offline `verify` of every fixture.
+`npm run ci` = build, lint, typecheck, unit + property tests (100% offline, `fetch` is blocked), and offline `verify` of every fixture, golden-run and benchmark bundle.
 The property test checks `CAPPED ⇔ every mint path provably shut` against an independent oracle.
 
 License: MIT

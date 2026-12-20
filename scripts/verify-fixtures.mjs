@@ -1,16 +1,21 @@
 // Offline CLI smoke test: `atropos verify` every fixture bundle (no --online => no network).
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-const m = JSON.parse(readFileSync(new URL('../fixtures/manifest.json', import.meta.url))).fixtures;
+const m0 = JSON.parse(readFileSync(new URL('../fixtures/manifest.json', import.meta.url))).fixtures;
+const m = Object.fromEntries(Object.entries(m0).map(([k, v]) => [`fixtures/${k}`, v]));
+const run = JSON.parse(readFileSync(new URL('../docs/golden-run/demo-run.json', import.meta.url)));
+for (const n of ['A', 'B']) m[`docs/golden-run/demo-bundle-${n}.json`] = { expectStatus: run.screens.check[n].status };
+const bench = JSON.parse(readFileSync(new URL('../bench/testnet/results.json', import.meta.url)));
+for (const r of bench.results) m[`bench/testnet/${r.atropos.bundle}`] = { expectStatus: r.atropos.status };
 let fail = 0;
 for (const name of Object.keys(m)) {
   try {
-    const out = execFileSync(process.execPath, ['packages/cli/dist/index.js', 'verify', `fixtures/${name}`, '--json'], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' } });
+    const out = execFileSync(process.execPath, ['packages/cli/dist/index.js', 'verify', name, '--json'], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' } });
     const r = JSON.parse(out).offline;
     const ok = r.ok && r.recomputedStatus === m[name].expectStatus;
     if (!ok) fail++;
-    console.log(`${ok ? 'PASS' : 'FAIL'} ${name.padEnd(42)} ${r.recomputedStatus}`);
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${name.padEnd(46)} ${r.recomputedStatus}`);
   } catch (e) { fail++; console.log(`FAIL ${name} ${e.message.split('\n')[0]}`); }
 }
-console.log(fail ? `${fail} failed` : `all ${Object.keys(m).length} fixture bundles verify offline`);
+console.log(fail ? `${fail} failed` : `all ${Object.keys(m).length} bundles (fixtures + golden demo + bench) verify offline`);
 process.exit(fail ? 1 : 0);

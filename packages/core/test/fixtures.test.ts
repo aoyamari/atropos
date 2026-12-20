@@ -85,3 +85,27 @@ describe('tamper detection', () => {
     expect(verifyBundleOffline(b).integrityErrors.join(' ')).toMatch(/SAC id/);
   });
 });
+
+describe('recorded testnet runs (golden demo + benchmark) re-verify offline', () => {
+  const repo = join(root, '..');
+  const run = JSON.parse(readFileSync(join(repo, 'docs/golden-run/demo-run.json'), 'utf8')) as { screens: { check: Record<'A' | 'B', { status: string; digest: string }> } };
+  for (const n of ['A', 'B'] as const) {
+    it(`golden demo bundle ${n} => ${run.screens.check[n].status}`, () => {
+      const b = JSON.parse(readFileSync(join(repo, `docs/golden-run/demo-bundle-${n}.json`), 'utf8')) as Bundle;
+      const v = verifyBundleOffline(b);
+      expect(v.ok).toBe(true);
+      expect(v.recomputed.status).toBe(run.screens.check[n].status);
+      expect(v.recomputedDigest).toBe(run.screens.check[n].digest);
+    });
+  }
+  const bench = JSON.parse(readFileSync(join(repo, 'bench/testnet/results.json'), 'utf8')) as { results: { id: string; atropos: { status: string; bundle: string; digest: string } }[] };
+  for (const r of bench.results) {
+    it(`bench ${r.id} bundle => ${r.atropos.status}`, () => {
+      const b = JSON.parse(readFileSync(join(repo, 'bench/testnet', r.atropos.bundle), 'utf8')) as Bundle;
+      const v = verifyBundleOffline(b);
+      expect(v.ok).toBe(true);
+      expect(v.recomputed.status).toBe(r.atropos.status);
+      expect(v.recomputedDigest).toBe(r.atropos.digest);
+    });
+  }
+});

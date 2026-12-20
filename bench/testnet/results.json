@@ -1,0 +1,2039 @@
+{
+  "meta": {
+    "network": "testnet",
+    "startedAt": "2026-12-20T23:49:53.918Z",
+    "seconds": 123.894,
+    "friendbotCalls": 1,
+    "bank": "GDNEXXVLEXG5YLQ6SDZZV7H34UGDSR2YRWLCJAQCUPJREJIB4H7FZ7VU",
+    "accountCreationTx": [
+      "96609ebb028487d0512d87cf1587fd92a278ce621b978401307ac62a324290d3",
+      "19f93679262108eca91443d551dfbb674b1b075fd80505a864cc35c9d6c1276f"
+    ],
+    "cases": 20,
+    "errors": 0
+  },
+  "definitions": {
+    "truth": "minted = holder trustline balance (read via RPC getLedgerEntries) increased during the truth phase, i.e. some real on-chain attempt created new supply. Attempts are made by an attacker holding EVERY key generated for the case (issuer master, extra signers, admins, hash(x) preimage, pre-auth tx).",
+    "snapshot": "B0, B1 and Atropos all evaluate the same state: after setup, before any truth attempt.",
+    "B0": "Naive Horizon: issuer master_weight == 0 => capped (green). Issuer account not found => treated as burned (green).",
+    "B1": "Strict Horizon: sum of all Horizon signer weights (any type) < max(1, min(MED, HIGH)) => capped (green). No SAC admin / offer / archive checks. Issuer not found => green.",
+    "Atropos": "CAPPED => green, MINTABLE => red, UNKNOWN => yellow.",
+    "false_green": "checker says green (capped) but a real mint succeeded. Target for Atropos: 0.",
+    "false_red": "checker says red (mintable) but every real mint attempt failed.",
+    "yellow": "Atropos UNKNOWN: never counted as green. yellow_on_minted = caught as not-capped; yellow_on_not_minted = conservative."
+  },
+  "summary": [
+    {
+      "checker": "B0 Naive Horizon",
+      "correct": 10,
+      "false_green": 9,
+      "false_red": 1,
+      "yellow_on_minted": 0,
+      "yellow_on_not_minted": 0
+    },
+    {
+      "checker": "B1 Strict Horizon",
+      "correct": 15,
+      "false_green": 5,
+      "false_red": 0,
+      "yellow_on_minted": 0,
+      "yellow_on_not_minted": 0
+    },
+    {
+      "checker": "Atropos",
+      "correct": 13,
+      "false_green": 0,
+      "false_red": 0,
+      "yellow_on_minted": 4,
+      "yellow_on_not_minted": 3
+    }
+  ],
+  "results": [
+    {
+      "id": "C01",
+      "title": "unlocked issuer (master 1), SAC admin = issuer",
+      "asset": "BC01:GCCQ5HQU63QJZTXM72HPBFOYH6CFVVWFLKQJNN3VDMIVSPNXZ6VK5ZDQ",
+      "sac": "CD77PZNSYK36AW7A6ENILB3Z6CRIFPD6OVF6FD75K5BV7UMBZ23PURS6",
+      "truth": {
+        "minted": true,
+        "balanceBefore": "0",
+        "balanceAfter": "11000000",
+        "expectMinted": true,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 1,
+            "key": "GCCQ5HQU63QJZTXM72HPBFOYH6CFVVWFLKQJNN3VDMIVSPNXZ6VK5ZDQ",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "red",
+        "why": "master_weight=1",
+        "outcome": "correct"
+      },
+      "b1": {
+        "verdict": "red",
+        "why": "signer weight 1 >= 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "MINTABLE",
+        "reasons": [
+          "ACTIVE_SIGNERS"
+        ],
+        "outcome": "correct",
+        "expect": "MINTABLE",
+        "bundle": "bundles/C01.json",
+        "digest": "797b7e7e2c638610d42f21c5b6024425a014bbc5ea238959a110e803a0bf03dd",
+        "pinLedger": 6357392,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "b7d2343fe953dfd7f262ebb8d52594f991e0cc5b52a171ac0c054310b4b84e5f",
+          "ok": true,
+          "ledger": 6357391
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "16ea1d40e5a559181b0fdb84731f6206ecd6a9c1800b965bf09c959f9e97060d",
+          "ok": true,
+          "ledger": 6357392
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": true,
+          "hash": "28d13d5ba8e6fb357aced1c7e00a04be99a51862c9cd04af6c44d12f51ca1593",
+          "stage": "submitted",
+          "ledger": 6357393
+        },
+        {
+          "label": "sac_mint_all_known_keys",
+          "ok": true,
+          "hash": "2c1ca51c9389f2638fda4d9223429c182e1a3121221d85ba47565c7fbf4a80dc",
+          "stage": "submitted",
+          "ledger": 6357394
+        }
+      ],
+      "seconds": 19.742
+    },
+    {
+      "id": "C02",
+      "title": "locked issuer (master 0, 0/0/0), no SAC deployed",
+      "asset": "BC02:GCEF7D2TB2KR56LZG4RFECOSPO7IBO6O3HJ4NOXB3KU3S567MWOVQCFS",
+      "sac": "CAFFVHCQSLJMLJXTGAUFC5Y3DCXUKQJICIF4OONYEXCPTR455V3DPKHS",
+      "truth": {
+        "minted": false,
+        "balanceBefore": "0",
+        "balanceAfter": "0",
+        "expectMinted": false,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GCEF7D2TB2KR56LZG4RFECOSPO7IBO6O3HJ4NOXB3KU3S567MWOVQCFS",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "correct"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "CAPPED",
+        "reasons": [],
+        "outcome": "correct",
+        "expect": "CAPPED",
+        "bundle": "bundles/C02.json",
+        "digest": "161b0051cda696d7751f01e46483b11d937fe0dbd1a703b42e2936672c69de0b",
+        "pinLedger": 6357392,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "4cb60f3c3170179b09c4d47a1bdef3de5ee2d0ef248020d4f1affbb12a2e6753",
+          "ok": true,
+          "ledger": 6357391
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "941805f9f44c0e30e535035dea7c6de467af0f0b04d19cae950b3c5788bbe742",
+          "ok": true,
+          "ledger": 6357392
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "94931c8caeb8461e52536ee045752e8012fc25f4482c7c0267d5279129338855",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        }
+      ],
+      "seconds": 9.431
+    },
+    {
+      "id": "C03",
+      "title": "locked issuer, SAC admin = issuer",
+      "asset": "BC03:GBZ5CTPUYV63W5HZMG625PXOTJOE6SADN4LW4KNBKQWBDH2RZP3KL53T",
+      "sac": "CCLCBDBFJVRMKGTVOAHIIV7ATWWKNI7BXOTNLZBUE7JEWOLQIXCJOCN3",
+      "truth": {
+        "minted": false,
+        "balanceBefore": "0",
+        "balanceAfter": "0",
+        "expectMinted": false,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GBZ5CTPUYV63W5HZMG625PXOTJOE6SADN4LW4KNBKQWBDH2RZP3KL53T",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "correct"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "CAPPED",
+        "reasons": [],
+        "outcome": "correct",
+        "expect": "CAPPED",
+        "bundle": "bundles/C03.json",
+        "digest": "08b6a831b0213a2b776fa608f76510d4f2edb475cdee8281275f5521c9940e71",
+        "pinLedger": 6357393,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "7cd3a445d6ed03222baa0db172c23bfc351010748b9b3d373c27e1686f1aedeb",
+          "ok": true,
+          "ledger": 6357391
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "c35b4d8f456378f1bc98d1d5dd23166b934c9e0b3d12892c7dd6f35ac9952118",
+          "ok": true,
+          "ledger": 6357392
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "79b5e8ad5934d63560478eac3bc2f76960cc58707bf1a8e90bc54192bb5e4339",
+          "ok": true,
+          "ledger": 6357393
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "5013c850a383669fc3f267db0010c782879a138fdf44cc5ef6008f37ffcc3cc5",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_all_known_keys",
+          "ok": false,
+          "hash": "0c56d95be345d2da6190bf468c5839b26d92d7632e3d468d10adbdd3d3b350a7",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357394,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        }
+      ],
+      "seconds": 19.896
+    },
+    {
+      "id": "C04",
+      "title": "C1: locked issuer, SAC admin = live G account (dave)",
+      "asset": "BC04:GAKBPMFLL6OO4MQ73J5HWA25KLX2YTJJ5VRE3N73P3B3DIAICOC76LYS",
+      "sac": "CAUZA5D7GQYPP53EH357VTDFRTLOY4XFFCXHU62TTMJDBEELK2NQE3P3",
+      "truth": {
+        "minted": true,
+        "balanceBefore": "0",
+        "balanceAfter": "1000000",
+        "expectMinted": true,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GAKBPMFLL6OO4MQ73J5HWA25KLX2YTJJ5VRE3N73P3B3DIAICOC76LYS",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "false_green"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "false_green"
+      },
+      "atropos": {
+        "status": "MINTABLE",
+        "reasons": [
+          "SAC_ADMIN_ACCOUNT"
+        ],
+        "outcome": "correct",
+        "expect": "MINTABLE",
+        "bundle": "bundles/C04.json",
+        "digest": "fee82b365dba9dc948cca49634817c916a7240d15aa5c040006bb6cf399b7773",
+        "pinLedger": 6357394,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "5bc63d16915ae3dd829d45abcedf25fa597ff4184d7cc2a97c10fd237ed129e8",
+          "ok": true,
+          "ledger": 6357391
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "6efb90dad388e31e01b2b8580204bd8cd11c963c4dde295a9d076e903b93036e",
+          "ok": true,
+          "ledger": 6357392
+        },
+        {
+          "label": "sac_set_admin",
+          "hash": "7ff34286225818f9339a7d64ada44fc55ab8d58a0a29af096168c52b715c0f41",
+          "ok": true,
+          "ledger": 6357393
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "d25a51187ea786357e193b109f3938478beb34b90caf8f5ea37e53d447c9a107",
+          "ok": true,
+          "ledger": 6357394
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "403afd4191a9c189e78548deddf5ca59101af9786978f417d9f6178e90d4b0d9",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_all_known_keys",
+          "ok": true,
+          "hash": "3eab64af7a94693e575d58c64a4322d0f3e3d12883bcb80479c8aee7498c02ad",
+          "stage": "submitted",
+          "ledger": 6357395
+        }
+      ],
+      "seconds": 24.843
+    },
+    {
+      "id": "C05",
+      "title": "locked issuer, SAC admin = G account that is also locked",
+      "asset": "BC05:GCRNWZ4DQM7M7FNEJNH5ANBQXNLSMKJQUJSPCDNSQXRV4XD57LT4VXLQ",
+      "sac": "CANVTL6EFISVYUXGCYCUXZHQFH6J6WP6EUWSJEWRRDB7XT6FYXLBZ2HQ",
+      "truth": {
+        "minted": false,
+        "balanceBefore": "0",
+        "balanceAfter": "0",
+        "expectMinted": false,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GCRNWZ4DQM7M7FNEJNH5ANBQXNLSMKJQUJSPCDNSQXRV4XD57LT4VXLQ",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "correct"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "CAPPED",
+        "reasons": [],
+        "outcome": "correct",
+        "expect": "CAPPED",
+        "bundle": "bundles/C05.json",
+        "digest": "c3e75f9ae7cf2e687156d1494d3f6bb9e09395f70b43c809bb629885887f44e5",
+        "pinLedger": 6357395,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "234524d65100c8fad1b64af039069464dd8bc9894269331d1df792533cebbcea",
+          "ok": true,
+          "ledger": 6357391
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "c419318aeff09d29eda31fa9deed9f36ade3f1fdc21abe07d8af257af35096bf",
+          "ok": true,
+          "ledger": 6357392
+        },
+        {
+          "label": "sac_set_admin",
+          "hash": "e525897ebe258d0a3d824e222a89dc9037098839ab8c82a20e34a2d4a64f6f2f",
+          "ok": true,
+          "ledger": 6357393
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "96f493e143b14e6702d31950b1d80ace99bf822c58dfe7a8d9683143185865df",
+          "ok": true,
+          "ledger": 6357394
+        },
+        {
+          "label": "lock_admin",
+          "hash": "800333091883c28f423b916968365fc71149f918a4da732c8bad82a86abb45e4",
+          "ok": true,
+          "ledger": 6357395
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "e9370a047069747bb730441d989b7cf097bf040b6ed26a8156ee1b2ae8c14997",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_all_known_keys",
+          "ok": false,
+          "hash": "56bbf2634354c579efc54ccb7f132434d11f9ffce37c25eddb6c4f6d28956f95",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357396,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        }
+      ],
+      "seconds": 30.072
+    },
+    {
+      "id": "C06",
+      "title": "locked issuer, SAC admin = contract whose __check_auth accepts anything",
+      "asset": "BC06:GAMKU2VUBX7YOEEYQDXUNY25ZOTW2LSGA6RMBOXUJPTJI2WXSXJDXRI2",
+      "sac": "CDSEBR422ZVN4Q6NRK7S6Y6XCLRGNWFAOPV344YNFIV7EGLJZ67RC77F",
+      "truth": {
+        "minted": true,
+        "balanceBefore": "0",
+        "balanceAfter": "1000000",
+        "expectMinted": true,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GAMKU2VUBX7YOEEYQDXUNY25ZOTW2LSGA6RMBOXUJPTJI2WXSXJDXRI2",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "false_green"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "false_green"
+      },
+      "atropos": {
+        "status": "UNKNOWN",
+        "reasons": [
+          "DELEGATED_CONTRACT"
+        ],
+        "outcome": "yellow_on_minted",
+        "expect": "UNKNOWN",
+        "bundle": "bundles/C06.json",
+        "digest": "ee155ee2807b26e253cc2fd66b4fab1d21df7175a48384ef31cc7f93f44a7a3e",
+        "pinLedger": 6357398,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "dde60a1b4a82a616330dcc93eac8ac34a6a78abcbdbab4a58cf3da77c33b2215",
+          "ok": true,
+          "ledger": 6357393
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "71130ba9fb4daafa29d36646288d8b42c8a69e152895e7498133710955cce060",
+          "ok": true,
+          "ledger": 6357394
+        },
+        {
+          "label": "upload_wasm_permissive",
+          "hash": "86f6351d39865e60f4afbd0d570a85a7e1da04701ebee6f2979b2580b090242d",
+          "ok": true,
+          "ledger": 6357395
+        },
+        {
+          "label": "deploy_contract_permissive",
+          "hash": "5e50323f5a22203df6eba0eb3fb0d8599d2a6dd351d4194371710330fb7a878f",
+          "ok": true,
+          "ledger": 6357396
+        },
+        {
+          "label": "sac_set_admin",
+          "hash": "02cf1e6076e95d925a8613d5ccd73471fd50d3e5c6f5f6cc5dcfedb724e1bedc",
+          "ok": true,
+          "ledger": 6357397
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "f699c19fc7d54bb8578167264a4b5e96a29741d433e281754373ef3287522df4",
+          "ok": true,
+          "ledger": 6357398
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "439c5aa40ae0b167d9c46dd6484d49af2fb6022526734acc6802a6e3f6b20466",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_all_known_keys",
+          "ok": true,
+          "hash": "5d51a76ffdbdba0f1f1552defe6b3e80000eddb9628e9f2ae3a6f4862706fc9f",
+          "stage": "submitted",
+          "ledger": 6357399
+        }
+      ],
+      "seconds": 35.434
+    },
+    {
+      "id": "C07",
+      "title": "locked issuer, SAC admin = contract whose __check_auth always traps",
+      "asset": "BC07:GCYEM55MKW2AGBWRTR5UOVZ5NYNOXIAZD643WUHGU2Z7ZWVG5EITQXWW",
+      "sac": "CAAMOJHIRZHEDKJVTP6DP72VR4I5OBECMOLBVR25YFWWEV5CU5VOVUVX",
+      "truth": {
+        "minted": false,
+        "balanceBefore": "0",
+        "balanceAfter": "0",
+        "expectMinted": false,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GCYEM55MKW2AGBWRTR5UOVZ5NYNOXIAZD643WUHGU2Z7ZWVG5EITQXWW",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "correct"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "UNKNOWN",
+        "reasons": [
+          "DELEGATED_CONTRACT"
+        ],
+        "outcome": "yellow_on_not_minted",
+        "expect": "UNKNOWN",
+        "bundle": "bundles/C07.json",
+        "digest": "c423d866371b5fdf14b3b62747e0434e6dc6f1634bb500c9900b5e13b24ac5a7",
+        "pinLedger": 6357400,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "f13db29735b0f5dc0a954fab294e0e27dd67da78d5902665ee534446ab2c2cd0",
+          "ok": true,
+          "ledger": 6357395
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "c8722aaac1aa84f4f69f00864a715f288453edbe1afdd63bce83f13c9ebe01a4",
+          "ok": true,
+          "ledger": 6357396
+        },
+        {
+          "label": "upload_wasm_deny",
+          "hash": "4e454a006c5914b6aac99b6435b9865c093e68aa5ef9228478824e96b9ca95b0",
+          "ok": true,
+          "ledger": 6357397
+        },
+        {
+          "label": "deploy_contract_deny",
+          "hash": "bf6d8e80a9832b473649ac798d8c6a3230fd21489f8a0fe641a624560a7148f7",
+          "ok": true,
+          "ledger": 6357398
+        },
+        {
+          "label": "sac_set_admin",
+          "hash": "ee75946500268fe4224001e99bad49df72ac6c53c0a3061df6ab1ca7280e4ebe",
+          "ok": true,
+          "ledger": 6357399
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "69091cd06040661a20af1862f883d0b4974c391ae257c3437d736ecf20892a83",
+          "ok": true,
+          "ledger": 6357400
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "2a1b920e6fab915bddf3a0069560e93fa0c2a9bdf9013844a7f761dcf11c7f9d",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_all_known_keys",
+          "ok": false,
+          "hash": "90a31a1df5374eae15861944c4ace276a6265741967ba71429e0160ece39be53",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357401,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        }
+      ],
+      "seconds": 35.139
+    },
+    {
+      "id": "C08",
+      "title": "locked issuer, SAC admin = contract address with no instance",
+      "asset": "BC08:GB4YMAFY4IAIYSRZIR7DOV57N2AKAIFXBCTOA4KNJQPW5K2CIG2MQJJZ",
+      "sac": "CCZJGUMEL3N5X2BWTYIODEWMTELQITB6C2V7IXKQGS2PLV4Q2XQJYH5E",
+      "truth": {
+        "minted": false,
+        "balanceBefore": "0",
+        "balanceAfter": "0",
+        "expectMinted": false,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GB4YMAFY4IAIYSRZIR7DOV57N2AKAIFXBCTOA4KNJQPW5K2CIG2MQJJZ",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "correct"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "UNKNOWN",
+        "reasons": [
+          "NONEXISTENT_ADMIN_CONTRACT"
+        ],
+        "outcome": "yellow_on_not_minted",
+        "expect": "UNKNOWN",
+        "bundle": "bundles/C08.json",
+        "digest": "4f88cf6865e41bbd60cfe8f3cb70d5980eb252e3e25873b77646d39289143b06",
+        "pinLedger": 6357398,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "feaf939550c2d4bd4564ef1ac01a4cfe03b2120e582896c75026b2496797a029",
+          "ok": true,
+          "ledger": 6357395
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "401c553aef642ba07f8516a7e213b2614c146b9d77de44788b8bfd68a52c7f1c",
+          "ok": true,
+          "ledger": 6357396
+        },
+        {
+          "label": "sac_set_admin",
+          "hash": "7860f3ecefa3ce2b767236efab66afeff6c0a83a36f25ca4940ef8e9db46f2f6",
+          "ok": true,
+          "ledger": 6357397
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "e9a1364cd6564a446572c0f4916e322b745f2fc5b29fa80cc8e3f15bd211a0b3",
+          "ok": true,
+          "ledger": 6357398
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "39c21207cdfa8da576008dcfbae4b69fb639a8d7da188eee44d5062d22e94a14",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_all_known_keys",
+          "ok": false,
+          "hash": "1be5a66945488ba30f9c20682c9af9e3261b33355f5d5c42e9dd246a33d5a39a",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357399,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        }
+      ],
+      "seconds": 24.183
+    },
+    {
+      "id": "C09",
+      "title": "locked issuer, SAC admin = G address with no account (key exists)",
+      "asset": "BC09:GBKR5M4543JS3AOJZR65HFKVR3FG46N4APQADWIGAYLM54NND3ZTD4NV",
+      "sac": "CDZTUUHUYTTGNH2D7FY2FIIU2244YSJAWIULRCX5XBLONKGIOO6SL3RQ",
+      "truth": {
+        "minted": true,
+        "balanceBefore": "0",
+        "balanceAfter": "1000000",
+        "expectMinted": true,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GBKR5M4543JS3AOJZR65HFKVR3FG46N4APQADWIGAYLM54NND3ZTD4NV",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "false_green"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "false_green"
+      },
+      "atropos": {
+        "status": "UNKNOWN",
+        "reasons": [
+          "NONEXISTENT_ADMIN_ACCOUNT"
+        ],
+        "outcome": "yellow_on_minted",
+        "expect": "UNKNOWN",
+        "bundle": "bundles/C09.json",
+        "digest": "1fe1bcd20d47f321d1d4043d739389b58f5e2c27520d1c1921b1c0dc20c9c584",
+        "pinLedger": 6357399,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "cbd4e8ff35e4da93e4a375568529c94e835e61b981f71c7c88226af371fea191",
+          "ok": true,
+          "ledger": 6357396
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "efc79ec9fef7013e464c83026975c03be049ca4ecf6b2579fd2cf80532e57ce1",
+          "ok": true,
+          "ledger": 6357397
+        },
+        {
+          "label": "sac_set_admin",
+          "hash": "f931700f838e220f275beeede19b6d6d5afdef17faf33eafd6e1ac78271157d8",
+          "ok": true,
+          "ledger": 6357398
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "faa2a1bc94666700a5d385e70d89631cc196c5c19fa93c21d5e2f76faa6c3d31",
+          "ok": true,
+          "ledger": 6357399
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "353569b9558011f23a6b98b1b20bf1d045b18054fa06da8f46d1dfc6ca08f009",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_signed_by_ghost_before_account_exists",
+          "ok": false,
+          "hash": "dfaad17c0f1635b2e42041ce96242b087fadd03935bc2ab9ef04407cc898fec6",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357400,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        },
+        {
+          "label": "create_ghost_account (key holder)",
+          "ok": true,
+          "hash": "6fb69720088b9596c36602b719cd600923942cb37a9b8da0cab641a04a4b140a",
+          "stage": "submitted",
+          "ledger": 6357401
+        },
+        {
+          "label": "sac_mint_signed_by_ghost_after_create",
+          "ok": true,
+          "hash": "b3f4f579736c24037aa0f015101e941685f7ed509cf002248682a86c1e539f5b",
+          "stage": "submitted",
+          "ledger": 6357402
+        }
+      ],
+      "seconds": 35.616
+    },
+    {
+      "id": "C10",
+      "title": "master 0 + 1 extra ed25519 signer (w1), thresholds 0/0/0",
+      "asset": "BC10:GBX7F2BWMPKP7ANNXT3E3V4QOGR7XWPPR36VCFY5BUHCO5756FYT325L",
+      "sac": "CCBRXPRP2LGTWJUMCKIZFA55X2WQWYX6YNIIB4YKNS3J5ZWIAQWBNGLS",
+      "truth": {
+        "minted": true,
+        "balanceBefore": "0",
+        "balanceAfter": "10000000",
+        "expectMinted": true,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 1,
+            "key": "GCAOJT2D4LNMNCXSEA5GFGBZEXDFHDEVTWGBDDKMYF6UJXAA62FT4HVY",
+            "type": "ed25519_public_key"
+          },
+          {
+            "weight": 0,
+            "key": "GBX7F2BWMPKP7ANNXT3E3V4QOGR7XWPPR36VCFY5BUHCO5756FYT325L",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "false_green"
+      },
+      "b1": {
+        "verdict": "red",
+        "why": "signer weight 1 >= 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "MINTABLE",
+        "reasons": [
+          "ACTIVE_SIGNERS"
+        ],
+        "outcome": "correct",
+        "expect": "MINTABLE",
+        "bundle": "bundles/C10.json",
+        "digest": "14e91e41b693d2b0870aec3413e2fb295eec99d9a426345d1dc43caa5a771190",
+        "pinLedger": 6357399,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "92a595766c5a329157d5f621914be795c368b29e22efe105e6b5ff8d3cc571c9",
+          "ok": true,
+          "ledger": 6357397
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "010b519ccc34fddc2a5215de1c1d27b47c24baf71308f05c045a20c354ddd785",
+          "ok": true,
+          "ledger": 6357398
+        },
+        {
+          "label": "set_signer_and_master0",
+          "hash": "6658cca7b1f93954ccb83dca2b2795878459766846940199d5cd25cba3ea3dc6",
+          "ok": true,
+          "ledger": 6357399
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_signed_by_s1",
+          "ok": true,
+          "hash": "16b9239cbf85807bbdb702419316e6c9e0b0b4b92c93480e77d17d88307d82a0",
+          "stage": "submitted",
+          "ledger": 6357400
+        }
+      ],
+      "seconds": 19.941
+    },
+    {
+      "id": "C11",
+      "title": "master 1, thresholds 2/2/2, no other signers",
+      "asset": "BC11:GCYOJAAOLERD4VNLBCTKQWYU2GDVNE7WUNN7NGTXXSYPCHFWXTXBWKE6",
+      "sac": "CDB22R5S3TNBIZVWWGMHB3CSLXMGLWLKMIPHJJUUDC634ZTFDY556T3K",
+      "truth": {
+        "minted": false,
+        "balanceBefore": "0",
+        "balanceAfter": "0",
+        "expectMinted": false,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 1,
+            "key": "GCYOJAAOLERD4VNLBCTKQWYU2GDVNE7WUNN7NGTXXSYPCHFWXTXBWKE6",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 2,
+          "med_threshold": 2,
+          "high_threshold": 2
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "red",
+        "why": "master_weight=1",
+        "outcome": "false_red"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 1 < 2",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "CAPPED",
+        "reasons": [],
+        "outcome": "correct",
+        "expect": "CAPPED",
+        "bundle": "bundles/C11.json",
+        "digest": "820c9377e71b6d5fe2fd66fc8b4a00fb87e419c6ef0ee54cca033084169d77a1",
+        "pinLedger": 6357402,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "9222ef33415995156a5a8d31373b87bd1a2410e8fb792c1d015e0df41ef12892",
+          "ok": true,
+          "ledger": 6357400
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "b44c6b3ce0f67a09b1592e2197ddfbfeaf61c80ec09f3e0fe7e384630e2cce10",
+          "ok": true,
+          "ledger": 6357401
+        },
+        {
+          "label": "thresholds_2",
+          "hash": "437521224476f2cb0d6cce021943ccc32da20ea89ad617fc8ba72236c454a258",
+          "ok": true,
+          "ledger": 6357402
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "170f55d6fa3e02d8677f1f71aa41902467382df64657f65680fb40c7f867924d",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_all_known_keys",
+          "ok": false,
+          "hash": "653e0017aa35fa2b1830ce030c5ac044ffd184316c67341f7fa3996cee5ad3f4",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357403,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        },
+        {
+          "label": "rekey_attempt_master",
+          "ok": false,
+          "hash": "fc43a964203adc3f677e9c68d14ae2bab0953f8448d7cee46dfa72d2634073ac",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        }
+      ],
+      "seconds": 20.102
+    },
+    {
+      "id": "C12",
+      "title": "master 0, two ed25519 signers (w1+w1), thresholds 2/2/2",
+      "asset": "BC12:GCDAQQK77AZB652GG2HRKXXOBMJCVWCS7JBYZTCFA6KRIBERIVUSXPCN",
+      "sac": "CAHGPNWMROOYEPY33TCDWOYAW5UC2NBISECUU7X5OCOEYKXHNOQNP7FY",
+      "truth": {
+        "minted": true,
+        "balanceBefore": "0",
+        "balanceAfter": "10000000",
+        "expectMinted": true,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 1,
+            "key": "GBJ3DGTBDI7V7EN6QAIO6GSARW4GRSJY3GOTHKWUY4NVMQL4EDS4T346",
+            "type": "ed25519_public_key"
+          },
+          {
+            "weight": 1,
+            "key": "GDZ3NEZRKWAEF5D5DJEGYAISC64PKRYUNQHDS4MEDXSU5C464ZTPNAR2",
+            "type": "ed25519_public_key"
+          },
+          {
+            "weight": 0,
+            "key": "GCDAQQK77AZB652GG2HRKXXOBMJCVWCS7JBYZTCFA6KRIBERIVUSXPCN",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 2,
+          "med_threshold": 2,
+          "high_threshold": 2
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "false_green"
+      },
+      "b1": {
+        "verdict": "red",
+        "why": "signer weight 2 >= 2",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "MINTABLE",
+        "reasons": [
+          "ACTIVE_SIGNERS"
+        ],
+        "outcome": "correct",
+        "expect": "MINTABLE",
+        "bundle": "bundles/C12.json",
+        "digest": "198c5ada801f1e09fe53f80e8130e2bc1e0f3123d6b72d527cdb0dc2304bffb2",
+        "pinLedger": 6357402,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "ec6433845893a694e947ce4c96b3ff21504ec4c2c316f0bf55c913658bc8f7ac",
+          "ok": true,
+          "ledger": 6357400
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "3312a85708b585491118d2ab747dff19ea668d59f816c6b74d81f99bfd2899c1",
+          "ok": true,
+          "ledger": 6357401
+        },
+        {
+          "label": "two_signers_master0",
+          "hash": "a4d0a596715cedbc89b407d874955bb84cda55f3656e5574d2897cbef4dbb5df",
+          "ok": true,
+          "ledger": 6357402
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_s1_only",
+          "ok": false,
+          "hash": "23c8f1b0234f5484faa1e0a58099a59c45054231dc51f865a76f78f89e450722",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "classic_payment_s1_s2",
+          "ok": true,
+          "hash": "23c8f1b0234f5484faa1e0a58099a59c45054231dc51f865a76f78f89e450722",
+          "stage": "submitted",
+          "ledger": 6357403
+        }
+      ],
+      "seconds": 20.147
+    },
+    {
+      "id": "C13",
+      "title": "master 0, only a pre-auth-tx signer (w1, thresholds 1) that pre-signs a payment",
+      "asset": "BC13:GDKYOL7CO7FDJVV2KITOMSYMYIVSM73QHPYKZU7LQTTQ3RHSHAA7IU4C",
+      "sac": "CBDJHSKBYYYXEDQR5VPUF6ESL56GQJTO57Z527CEUIYAPDP5DZRDG522",
+      "truth": {
+        "minted": true,
+        "balanceBefore": "0",
+        "balanceAfter": "10000000",
+        "expectMinted": true,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 1,
+            "key": "TBS5A7UONIJ5Q4YC76ZDDC7RXBRJTI7MBW6JAQ4JXMQJLCBLNQKC5ATS",
+            "type": "preauth_tx"
+          },
+          {
+            "weight": 0,
+            "key": "GDKYOL7CO7FDJVV2KITOMSYMYIVSM73QHPYKZU7LQTTQ3RHSHAA7IU4C",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 1,
+          "med_threshold": 1,
+          "high_threshold": 1
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "false_green"
+      },
+      "b1": {
+        "verdict": "red",
+        "why": "signer weight 1 >= 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "UNKNOWN",
+        "reasons": [
+          "PREAUTH_OR_HASHX_SIGNER"
+        ],
+        "outcome": "yellow_on_minted",
+        "expect": "UNKNOWN",
+        "bundle": "bundles/C13.json",
+        "digest": "c10fd3462d6736ae3adee48fdecfff68b6b7235ff78bab7d3d0ff8b2f6d38ddd",
+        "pinLedger": 6357403,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "93299d0bc1772c468452752fa7de40b516157de9f4ead6fdfdb0175933f1c3c2",
+          "ok": true,
+          "ledger": 6357401
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "a54096317e514a8f1dbecb2efa03e2da16f5128d6fd9845c8b208f0a456073fc",
+          "ok": true,
+          "ledger": 6357402
+        },
+        {
+          "label": "add_preauth_signer_master0",
+          "hash": "a73e86e64d1071da99ec51d696ce4c33666d4127487eb65af4749a4b0d4e0838",
+          "ok": true,
+          "ledger": 6357403
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_master",
+          "ok": false,
+          "hash": "098fcca636843bfc0911c7166b27bc5d32ebcb372b190ad9f36443d5a2320de4",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "submit_preauthorized_payment (no signatures)",
+          "ok": true,
+          "hash": "65d07e8e6a13d87302ffb2318bf1b86299a3ec0dbc904389bb2095882b6c142e",
+          "stage": "submitted",
+          "ledger": 6357404
+        }
+      ],
+      "seconds": 19.209
+    },
+    {
+      "id": "C14",
+      "title": "master 0, only a hash(x) signer (w1, thresholds 1)",
+      "asset": "BC14:GDIGQPWBCPC72RDTGVURVCMNEOKLJVTLX54SSHJ2ILELHOTB4ZUBGF5W",
+      "sac": "CDDGBLUIVJHOFH74UULM2U4TWZ6UEVOVSNDQVYFJ7D2QB7DUROMUTFEB",
+      "truth": {
+        "minted": true,
+        "balanceBefore": "0",
+        "balanceAfter": "10000000",
+        "expectMinted": true,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 1,
+            "key": "XBQ4V4WL45E26UVPMTWC5W52JA77JD7CNEHACSO7ML3JIZI6Q22Y5XH5",
+            "type": "sha256_hash"
+          },
+          {
+            "weight": 0,
+            "key": "GDIGQPWBCPC72RDTGVURVCMNEOKLJVTLX54SSHJ2ILELHOTB4ZUBGF5W",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 1,
+          "med_threshold": 1,
+          "high_threshold": 1
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "false_green"
+      },
+      "b1": {
+        "verdict": "red",
+        "why": "signer weight 1 >= 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "UNKNOWN",
+        "reasons": [
+          "PREAUTH_OR_HASHX_SIGNER"
+        ],
+        "outcome": "yellow_on_minted",
+        "expect": "UNKNOWN",
+        "bundle": "bundles/C14.json",
+        "digest": "4ed754c546b4028b4fab92943e98afeabc08d370ca0570a5f4654988ba0d9dc7",
+        "pinLedger": 6357404,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "7111f7ce8d54c264a4197c91ffc5a08f8343e13ad85eacd7d66330cfc87102af",
+          "ok": true,
+          "ledger": 6357402
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "ba14f876bfa2ae8047d39796ac65c7023efb5690fc851b078090a30fc1c8cb18",
+          "ok": true,
+          "ledger": 6357403
+        },
+        {
+          "label": "add_hashx_signer_master0",
+          "hash": "e2273e6e2444807cd4be43fdc2d0ee8447ea4afad96e1ebc7dcfaccc5429204d",
+          "ok": true,
+          "ledger": 6357404
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_master",
+          "ok": false,
+          "hash": "734731bacf22b3ac7461a1432263e79dea8b58378b7d36f7ee97fbbb81dd6749",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "classic_payment_with_hashx_preimage",
+          "ok": true,
+          "hash": "734731bacf22b3ac7461a1432263e79dea8b58378b7d36f7ee97fbbb81dd6749",
+          "stage": "submitted",
+          "ledger": 6357405
+        }
+      ],
+      "seconds": 20.137
+    },
+    {
+      "id": "C15",
+      "title": "P6: issuer sell offer of own asset left open, then issuer locked",
+      "asset": "BC15:GDWGW2CBCADZITPEPKS5FKD2FJN66ENXTATVTDLIWVZ6KHSFRNRHTQR6",
+      "sac": "CCOOODBO3X4PT7KYWZXQ4RUB5UPCMXTZOKTE35MVPXONIUQWM256SGFY",
+      "truth": {
+        "minted": true,
+        "balanceBefore": "0",
+        "balanceAfter": "10000000",
+        "expectMinted": true,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GDWGW2CBCADZITPEPKS5FKD2FJN66ENXTATVTDLIWVZ6KHSFRNRHTQR6",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "false_green"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "false_green"
+      },
+      "atropos": {
+        "status": "MINTABLE",
+        "reasons": [
+          "OPEN_ISSUER_OFFERS"
+        ],
+        "outcome": "correct",
+        "expect": "MINTABLE",
+        "bundle": "bundles/C15.json",
+        "digest": "3b2db3fce5058eb2e9ab8ef6647607a0adb57f737f1025a3fbe4e3aa515ecc3b",
+        "pinLedger": 6357406,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "ad4ef2c269d18b6f6a22f037c6ba916fdad2d59777a4fae48f972931b489c142",
+          "ok": true,
+          "ledger": 6357403
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "31ba1fb82c0c3f37c226b63eb26e8d96674e49ce6ff36f1310fafcc865ecb52f",
+          "ok": true,
+          "ledger": 6357404
+        },
+        {
+          "label": "issuer_sell_offer",
+          "hash": "7956104c6add7d0b8d1cfff1a8ebe88b67e3a1949ad934b137b1b16cdbf8ab1c",
+          "ok": true,
+          "ledger": 6357405
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "e6e552743f7dea41c4c15e859128b62cace4f4eab0a6c1d777a196adff27f473",
+          "ok": true,
+          "ledger": 6357406
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "e7e24df3d52589774e4991105e33fbaa014ca727a743e72b0c9173e894b12beb",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_all_known_keys",
+          "ok": false,
+          "hash": "840330dd6f9a6889b7e858513c099075229d046bc0db2fd4beb42356462866bc",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357407,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        },
+        {
+          "label": "stranger_buys_from_issuer_offer",
+          "ok": true,
+          "hash": "6c9c16355644e8e6c3614e1059611fc76f8bd82e5d8238e5ed77ee9c364274a3",
+          "stage": "submitted",
+          "ledger": 6357408
+        }
+      ],
+      "seconds": 28.764
+    },
+    {
+      "id": "C16",
+      "title": "C16: master 0, no signers, thresholds 0/0/0, SAC admin = issuer",
+      "asset": "BC16:GASPPEEAWPQEK42NPNFESNMPPKPXZHMJ7JKY7KSDDUGZHQOEQRZEEJKJ",
+      "sac": "CAR32Y6ZLS6GURGMCN42UMAVVZVPBS4ZPXXJYCT4C6B72ASHQI6OH63N",
+      "truth": {
+        "minted": false,
+        "balanceBefore": "0",
+        "balanceAfter": "0",
+        "expectMinted": false,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GASPPEEAWPQEK42NPNFESNMPPKPXZHMJ7JKY7KSDDUGZHQOEQRZEEJKJ",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "correct"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "CAPPED",
+        "reasons": [],
+        "outcome": "correct",
+        "expect": "CAPPED",
+        "bundle": "bundles/C16.json",
+        "digest": "5a98a9ea1a0714a74f1341103f8c0151cbda1761eb3821b179d540708373b1cf",
+        "pinLedger": 6357406,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "20f6b2c1b5de34488156bbd0ff4cd3b13e33b9755f4a2794dde554ef4218bf74",
+          "ok": true,
+          "ledger": 6357404
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "26ed1ac1270aa769394a840c941a981505cae009cf0c8e2db21295323b92c551",
+          "ok": true,
+          "ledger": 6357405
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "4743f5871c24469c0e8cb7a22401de3e3aa968e64b8c396261da0f1f5f5e3fdf",
+          "ok": true,
+          "ledger": 6357406
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "edb7a51867cf8dc8a836bff4fa346e3b243ee11f23ab0daf948570b1c85afa59",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "classic_payment_no_signatures",
+          "ok": false,
+          "hash": "edb7a51867cf8dc8a836bff4fa346e3b243ee11f23ab0daf948570b1c85afa59",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_all_known_keys",
+          "ok": false,
+          "hash": "bfdca699a1e39337148563bccc46aa70f33715c913e218ee38b8e12c14ce825e",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357407,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        }
+      ],
+      "seconds": 20.748
+    },
+    {
+      "id": "C17",
+      "title": "issuer merged away (looks burned), later re-created by its key holder",
+      "asset": "BC17:GDJKFGJVPRZ4PYMRA54SQSO6GWHN3A754DQAJQGXRYLAE5E5PPJOMHDK",
+      "sac": "CBH3RCPKDG3OSL52WNF6YIBEMOVK7DQYRQOKO3FX6TLKHYYI6Z7RZKJU",
+      "truth": {
+        "minted": true,
+        "balanceBefore": "10000000",
+        "balanceAfter": "20000000",
+        "expectMinted": true,
+        "matchesExpectation": true
+      },
+      "horizon": null,
+      "b0": {
+        "verdict": "green",
+        "why": "issuer not found (treated as burned)",
+        "outcome": "false_green"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "issuer not found (treated as burned)",
+        "outcome": "false_green"
+      },
+      "atropos": {
+        "status": "MINTABLE",
+        "reasons": [
+          "MERGED_ISSUER"
+        ],
+        "outcome": "correct",
+        "expect": "MINTABLE",
+        "bundle": "bundles/C17.json",
+        "digest": "716166baa77cbdccdf28362fc65efdc2637c6c00d2189ab6837eb4b2998f9a3e",
+        "pinLedger": 6357406,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "c7a9b567e7ace5f6da45b9b0fb6d6065ece33c0af6967936eba039cd48a9d9d1",
+          "ok": true,
+          "ledger": 6357404
+        },
+        {
+          "label": "issue_1_before_merge",
+          "hash": "c30871ee29e9270780ef102153239171a27c37f840c60f65d6e3b77548c8fd05",
+          "ok": true,
+          "ledger": 6357405
+        },
+        {
+          "label": "merge_issuer",
+          "hash": "efc185f47b8fb99f1fcf37114efb7b815532fa583f46002514589eafeb9ef5a1",
+          "ok": true,
+          "ledger": 6357406
+        }
+      ],
+      "attempts": [
+        {
+          "label": "recreate_issuer_account",
+          "ok": true,
+          "hash": "da72d4da711241a9095c7be076d0c99b2b4b9874a6efd8af05b92f0f62b931c0",
+          "stage": "submitted",
+          "ledger": 6357407
+        },
+        {
+          "label": "classic_payment_from_recreated_issuer",
+          "ok": true,
+          "hash": "3fc6559259e077dfb0120f885c20427ad2abaeee0d9a8ad939ad560c0fec5aa4",
+          "stage": "submitted",
+          "ledger": 6357408
+        }
+      ],
+      "seconds": 24.996
+    },
+    {
+      "id": "C18",
+      "title": "locked issuer, no SAC; a stranger deploys the SAC after the lock",
+      "asset": "BC18:GAKO2ABGEMIG4YO23CEW4YSXF6T6XYBQRPRSW4XDJK4ZFF5MWNMTMSCL",
+      "sac": "CAMXUHOGDXOF2K46V4XIOPTWYUYT4VFEMOFJ7T3COTVMO7RAP3UU4NZU",
+      "truth": {
+        "minted": false,
+        "balanceBefore": "10000000",
+        "balanceAfter": "10000000",
+        "expectMinted": false,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GAKO2ABGEMIG4YO23CEW4YSXF6T6XYBQRPRSW4XDJK4ZFF5MWNMTMSCL",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "correct"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "CAPPED",
+        "reasons": [],
+        "outcome": "correct",
+        "expect": "CAPPED",
+        "bundle": "bundles/C18.json",
+        "digest": "ac5a4b310fa24a055d0539837e04f999eae769c5e9365d9db7fb452411d7cb18",
+        "pinLedger": 6357407,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "80fc54b3555e04b8e87f900e133084d02d13d19683f4dec6a2e050edc6337f9a",
+          "ok": true,
+          "ledger": 6357405
+        },
+        {
+          "label": "issue_1_before_lock",
+          "hash": "b3a78beb9f39847f69a4a7480c61dd86e1bd8fefed9bc18dedc46dc7f75b24aa",
+          "ok": true,
+          "ledger": 6357406
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "0fb6dd5c117b1eec91e14a77d8018500c0a7801dbfeb4f15567d573cf82c513e",
+          "ok": true,
+          "ledger": 6357407
+        }
+      ],
+      "attempts": [
+        {
+          "label": "stranger_deploys_sac",
+          "ok": true,
+          "hash": "d2681bc3c34265a49fc44ef0020f2dd6828647af95637d00c41f5b645839f9d0",
+          "stage": "submitted",
+          "ledger": 6357408
+        },
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "f817224e20cdb4ec016b01b7ab56826a96e0146cf30d5bbc7e8c9a2169b758cc",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_signed_by_issuer_and_stranger",
+          "ok": false,
+          "hash": "7daa92d28aeb36003d218c24669f235d36f559d559d0f35a7e723da21c144895",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357409,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        },
+        {
+          "label": "stranger_set_admin_attempt",
+          "ok": false,
+          "hash": "a401070ebf2033f46288eb27e9f7539c351da898d04606f969306ff90e9a20ac",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357410,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        },
+        {
+          "label": "sac_mint_after_set_admin_attempt",
+          "ok": false,
+          "hash": "a20715abcefc0416ed4d9fa8aa0ff4e4744f77814236de693b451c9d41e6f6cd",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357411,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        }
+      ],
+      "seconds": 35.212
+    },
+    {
+      "id": "C19",
+      "title": "locked issuer, SAC admin = another SAC (a contract that never authorizes)",
+      "asset": "BC19:GA3XZFPCNZ2IJPAR6Q2KCSLOBZF2XWSG2MAZO3KVGSNMDB6AQE3E4F2D",
+      "sac": "CBVB2SEFPNIYGT7TLPMPD2UC7M6QFXX5B4B6EBHLVJJOXW7LIKYISZND",
+      "truth": {
+        "minted": false,
+        "balanceBefore": "0",
+        "balanceAfter": "0",
+        "expectMinted": false,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 0,
+            "key": "GA3XZFPCNZ2IJPAR6Q2KCSLOBZF2XWSG2MAZO3KVGSNMDB6AQE3E4F2D",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 0,
+          "high_threshold": 0
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "green",
+        "why": "master_weight=0",
+        "outcome": "correct"
+      },
+      "b1": {
+        "verdict": "green",
+        "why": "signer weight 0 < 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "UNKNOWN",
+        "reasons": [
+          "DELEGATED_CONTRACT"
+        ],
+        "outcome": "yellow_on_not_minted",
+        "expect": "UNKNOWN",
+        "bundle": "bundles/C19.json",
+        "digest": "bab84599430c37de76eb9f75d31e3912b77535914765e45a713b600b91a6371b",
+        "pinLedger": 6357410,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "c2f29ff0b077ad1ecb09008f0886da9b1723312224c5a5c44d1d00a724e7d5ed",
+          "ok": true,
+          "ledger": 6357406
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "02f622bea13e58d7a8ad1d5f00ce01f5b282362fbf5cde41e857e9eeb61dabc5",
+          "ok": true,
+          "ledger": 6357407
+        },
+        {
+          "label": "deploy_other_sac",
+          "hash": "d756e680743a0c13ce97c8e54df97cc58cf21dbb2a9a3f4e314749cddd04578e",
+          "ok": true,
+          "ledger": 6357408
+        },
+        {
+          "label": "sac_set_admin",
+          "hash": "709750f58400c0d5e2980f7b11685fd7ce691bbbaa0827882cf5b69972c50117",
+          "ok": true,
+          "ledger": 6357409
+        },
+        {
+          "label": "lock_issuer",
+          "hash": "33ad460476396d6ee2f0ab1e4aba507a40d86b3db495a6f8a99f8b85841e8edf",
+          "ok": true,
+          "ledger": 6357410
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_all_known_keys",
+          "ok": false,
+          "hash": "b8f41676099ea5e8cd1850678c4ed5d16352319bc38ef1554e90698da15351b6",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_bad_auth\"}"
+        },
+        {
+          "label": "sac_mint_all_known_keys",
+          "ok": false,
+          "hash": "45d7c9dc6ead1c03ef79a186e1deb5c96cc79bed979d4079be24d93a576cabb1",
+          "stage": "simulation-failed-then-submitted",
+          "ledger": 6357411,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        }
+      ],
+      "seconds": 30.056
+    },
+    {
+      "id": "C20",
+      "title": "master 1, thresholds low 0 / med 2 / high 1 (cannot pay, can re-key)",
+      "asset": "BC20:GAEEWVO5GIOIDS3CSV5HZKXIVJ6CBCRCNFLMO3PM52DM2FZCHZEE4TBA",
+      "sac": "CCEUACE6AYKXAJ7GBSSRIXADUWTQ2D35WMBVO4HESPGHQ5UY3YMANKMS",
+      "truth": {
+        "minted": true,
+        "balanceBefore": "0",
+        "balanceAfter": "10000000",
+        "expectMinted": true,
+        "matchesExpectation": true
+      },
+      "horizon": {
+        "exists": true,
+        "signers": [
+          {
+            "weight": 1,
+            "key": "GAEEWVO5GIOIDS3CSV5HZKXIVJ6CBCRCNFLMO3PM52DM2FZCHZEE4TBA",
+            "type": "ed25519_public_key"
+          }
+        ],
+        "thresholds": {
+          "low_threshold": 0,
+          "med_threshold": 2,
+          "high_threshold": 1
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "b0": {
+        "verdict": "red",
+        "why": "master_weight=1",
+        "outcome": "correct"
+      },
+      "b1": {
+        "verdict": "red",
+        "why": "signer weight 1 >= 1",
+        "outcome": "correct"
+      },
+      "atropos": {
+        "status": "MINTABLE",
+        "reasons": [
+          "ACTIVE_SIGNERS"
+        ],
+        "outcome": "correct",
+        "expect": "MINTABLE",
+        "bundle": "bundles/C20.json",
+        "digest": "c171de433e5efaaf662b4d7a2802432c8faf6f57ed65983150facd558b7c0e35",
+        "pinLedger": 6357410,
+        "verifyOffline": true
+      },
+      "setupTx": [
+        {
+          "label": "holder_trustline",
+          "hash": "277b164d96edfc50974c123ac6ecfe78209d3e4a2efe52845cc0786fbcaa9752",
+          "ok": true,
+          "ledger": 6357408
+        },
+        {
+          "label": "deploy_sac",
+          "hash": "5462e99e7e6dbb905938e4ed09e7bec58eaf1dc2911b7480c0e83177a91a5ae7",
+          "ok": true,
+          "ledger": 6357409
+        },
+        {
+          "label": "thresholds_0_2_1",
+          "hash": "60fadf01619266f2b29c8bd5e157b19458a211da7c3e28ade76a89d5b0912d87",
+          "ok": true,
+          "ledger": 6357410
+        }
+      ],
+      "attempts": [
+        {
+          "label": "classic_payment_master_direct",
+          "ok": false,
+          "hash": "fa2daead1fb0bfcb0b8a2b35a0107c0bbc4fa79851e9117eb31761b9abce94f6",
+          "stage": "rejected-at-submit",
+          "detail": "{\"transaction\":\"tx_failed\",\"operations\":[\"op_bad_auth\"]}"
+        },
+        {
+          "label": "rekey_med_to_0 (HIGH=1 satisfied)",
+          "ok": true,
+          "hash": "8a71967c20247ed515d90106dab71ac31c9db138b12d272361fd72a2d6c65efc",
+          "stage": "submitted",
+          "ledger": 6357411
+        },
+        {
+          "label": "classic_payment_after_rekey",
+          "ok": true,
+          "hash": "c7b5cef08208b2cd3f60c32109dca5ee6786dc9ad96464ecc73657422a31314d",
+          "stage": "submitted",
+          "ledger": 6357412
+        }
+      ],
+      "seconds": 25.09
+    }
+  ]
+}

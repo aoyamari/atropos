@@ -1,0 +1,137 @@
+{
+  "schema": "atropos.bundle/v1",
+  "generator": {
+    "name": "atropos",
+    "version": "0.1.0"
+  },
+  "network": {
+    "name": "testnet",
+    "passphrase": "Test SDF Network ; September 2015"
+  },
+  "target": {
+    "kind": "asset",
+    "code": "BC10",
+    "issuer": "GBX7F2BWMPKP7ANNXT3E3V4QOGR7XWPPR36VCFY5BUHCO5756FYT325L",
+    "contractId": "CCBRXPRP2LGTWJUMCKIZFA55X2WQWYX6YNIIB4YKNS3J5ZWIAQWBNGLS",
+    "input": "BC10:GBX7F2BWMPKP7ANNXT3E3V4QOGR7XWPPR36VCFY5BUHCO5756FYT325L"
+  },
+  "pin": {
+    "ledger": 6357399,
+    "rpcs": [
+      {
+        "url": "https://soroban-testnet.stellar.org",
+        "latestLedger": 6357399
+      }
+    ],
+    "horizon": "https://horizon-testnet.stellar.org"
+  },
+  "evidence": {
+    "entries": [
+      {
+        "role": "issuer_account",
+        "key": "AAAAAAAAAABv8ug2Y9T/ga289k3XkHGj+9nvjv1RFx0NDid3/fFxPQ==",
+        "xdr": "AAAAAAAAAABv8ug2Y9T/ga289k3XkHGj+9nvjv1RFx0NDid3/fFxPQAAAAAL68GcAGEBjQAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAgOTPQ+LaxoryIDpimDklxlOMlZ2MEY1MwX1E3AD2iz4AAAABAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAABAAAAAAAAAAMAAAAAAGEBlwAAAABrKGnb",
+        "lastModifiedLedgerSeq": 6357399,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 6357399,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      },
+      {
+        "role": "sac_instance",
+        "key": "AAAABgAAAAGDG74v0s07JowSkZKDvb6tC2L+w1CA8wpstp7myAQsFgAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAABgxu+L9LNOyaMEpGSg72+rQti/sNQgPMKbLae5sgELBYAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1CQzEwOkdCWDdGMkJXTVBLUDdBTk5YVDNFM1Y0UU9HUjdYV1BQUjM2VkNGWTVCVUhDTzU3NTZGWVQzMjVMAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEQkMxMAAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAAAAAABv8ug2Y9T/ga289k3XkHGj+9nvjv1RFx0NDid3/fFxPQAAABAAAAABAAAAAQAAAA8AAAAJQXNzZXRJbmZvAAAAAAAAEAAAAAEAAAACAAAADwAAAAlBbHBoYU51bTQAAAAAAAARAAAAAQAAAAIAAAAPAAAACmFzc2V0X2NvZGUAAAAAAA4AAAAEQkMxMAAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIG/y6DZj1P+Brbz2TdeQcaP72e+O/VEXHQ0OJ3f98XE9",
+        "lastModifiedLedgerSeq": 6357398,
+        "liveUntilLedgerSeq": 6478357,
+        "observedAtLedger": 6357399,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      }
+    ],
+    "sacDeploySimulation": [],
+    "offers": {
+      "source": "https://horizon-testnet.stellar.org/accounts/GBX7F2BWMPKP7ANNXT3E3V4QOGR7XWPPR36VCFY5BUHCO5756FYT325L/offers",
+      "complete": true,
+      "listedIds": []
+    }
+  },
+  "result": {
+    "status": "MINTABLE",
+    "exitCode": 10,
+    "reasons": [
+      {
+        "code": "ACTIVE_SIGNERS",
+        "path": "P1",
+        "detail": "issuer GBX7…325L: master=0 low/med/high=0/0/0 signers=[ed25519:1] strong=1 needed=1"
+      },
+      {
+        "code": "ACTIVE_SIGNERS",
+        "path": "P4",
+        "detail": "SAC Admin = issuer; SAC.mint needs issuer MED auth (see P1–P3/P7)"
+      }
+    ],
+    "paths": [
+      {
+        "id": "P1",
+        "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
+        "state": "open",
+        "reason": "ACTIVE_SIGNERS",
+        "detail": "issuer GBX7…325L: master=0 low/med/high=0/0/0 signers=[ed25519:1] strong=1 needed=1"
+      },
+      {
+        "id": "P2",
+        "title": "pre-auth-tx signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no pre-auth signers"
+      },
+      {
+        "id": "P3",
+        "title": "hash(x) signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no hash(x) signers"
+      },
+      {
+        "id": "P4",
+        "title": "SAC Admin account (instance storage Vec[Symbol(\"Admin\")])",
+        "state": "open",
+        "reason": "ACTIVE_SIGNERS",
+        "detail": "SAC Admin = issuer; SAC.mint needs issuer MED auth (see P1–P3/P7)"
+      },
+      {
+        "id": "P5",
+        "title": "SAC instance state (live / archived / never-deployed proof)",
+        "state": "closed",
+        "detail": "SAC instance live and readable at the pinned ledger"
+      },
+      {
+        "id": "P6",
+        "title": "open classic sell offers of the asset by its issuer",
+        "state": "closed",
+        "detail": "issuer has no open sell offers of this asset"
+      },
+      {
+        "id": "P7",
+        "title": "merged / non-existent issuer (re-creatable by key holder)",
+        "state": "closed",
+        "detail": "issuer GBX7…325L exists"
+      },
+      {
+        "id": "P8",
+        "title": "contract admin or non-SAC token contract (delegated issuance)",
+        "state": "n/a",
+        "detail": "SAC admin is not a contract"
+      }
+    ]
+  },
+  "notes": [
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR."
+  ],
+  "digest": {
+    "alg": "sha-256",
+    "canonicalization": "RFC8785-JCS",
+    "over": "bundle-without-digest",
+    "value": "14e91e41b693d2b0870aec3413e2fb295eec99d9a426345d1dc43caa5a771190"
+  }
+}
