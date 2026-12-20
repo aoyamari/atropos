@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.env
+.env.*
+*.secret
+*.pem
+*.key
+.secrets/
+/tmp/
