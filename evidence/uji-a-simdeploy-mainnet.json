@@ -1,0 +1,159 @@
+{
+  "net": "mainnet",
+  "cases": [
+    {
+      "kind": "archived",
+      "code": "0",
+      "issuer": "GDLPSDQEN55COL3BOK6BKTBDTJJ22FWQ7PJ6H75UPGGA5QO6D34N2ONN",
+      "sac": "CB5JUMLEH5CYWFZ6VQYJTR2E23WMSNSAUQZMHFZ4VUPXHBABCIYIMLTF",
+      "issuerExists": true,
+      "rpc": "https://mainnet.sorobanrpc.com",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "archived",
+      "code": "0",
+      "issuer": "GDLPSDQEN55COL3BOK6BKTBDTJJ22FWQ7PJ6H75UPGGA5QO6D34N2ONN",
+      "sac": "CB5JUMLEH5CYWFZ6VQYJTR2E23WMSNSAUQZMHFZ4VUPXHBABCIYIMLTF",
+      "issuerExists": true,
+      "rpc": "https://rpc.lightsail.network",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "archived",
+      "code": "1",
+      "issuer": "GBQDCSPGWQN6ZTUOFS2LMXWWUD3UQ6IPPO22ZA7TWBIEUK5XSP5JDY34",
+      "sac": "CCEECWCGFOV42FC57J2QMWT36KNUHADLFD3WQOKYFJJHPSNK2RBCBHUS",
+      "issuerExists": true,
+      "rpc": "https://mainnet.sorobanrpc.com",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "archived",
+      "code": "1",
+      "issuer": "GBQDCSPGWQN6ZTUOFS2LMXWWUD3UQ6IPPO22ZA7TWBIEUK5XSP5JDY34",
+      "sac": "CCEECWCGFOV42FC57J2QMWT36KNUHADLFD3WQOKYFJJHPSNK2RBCBHUS",
+      "issuerExists": true,
+      "rpc": "https://rpc.lightsail.network",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "archived",
+      "code": "1",
+      "issuer": "GDSMAL6QRTL7YEEIDS7NOYXKONO6BVTD5YZW2BNDVTSZVBGNRSD2SNU3",
+      "sac": "CAYUW2P3PF7FXELSF6JZCKXOMAOXKSSFMU37IQHNIR6IFTOIESXTOB6F",
+      "issuerExists": true,
+      "rpc": "https://mainnet.sorobanrpc.com",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "archived",
+      "code": "1",
+      "issuer": "GDSMAL6QRTL7YEEIDS7NOYXKONO6BVTD5YZW2BNDVTSZVBGNRSD2SNU3",
+      "sac": "CAYUW2P3PF7FXELSF6JZCKXOMAOXKSSFMU37IQHNIR6IFTOIESXTOB6F",
+      "issuerExists": true,
+      "rpc": "https://rpc.lightsail.network",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "live",
+      "code": "1",
+      "issuer": "GB4P3RCRXAU7PGQITWDZSMT5KX3E7MP6YWLVIXKYKOMSTHHIL3ZN2L2O",
+      "sac": "CCPXC47O5NWN62UYPGQYBKUWX5OFX6WXSTSSPMLAOJTGGFCSDSTOVN65",
+      "issuerExists": true,
+      "rpc": "https://mainnet.sorobanrpc.com",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "live",
+      "code": "1",
+      "issuer": "GB4P3RCRXAU7PGQITWDZSMT5KX3E7MP6YWLVIXKYKOMSTHHIL3ZN2L2O",
+      "sac": "CCPXC47O5NWN62UYPGQYBKUWX5OFX6WXSTSSPMLAOJTGGFCSDSTOVN65",
+      "issuerExists": true,
+      "rpc": "https://rpc.lightsail.network",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "live",
+      "code": "15e477794f4e",
+      "issuer": "GBVJZCVQIKK7SL2K6NL4BO6ZYNXAGNVBTAQDDNOIJ5VPP3IXCSE2SMOL",
+      "sac": "CC6JV2UBZMGE3BANEKRJWZMK3C6PATQ7IKUGPFMZWRDIWM7ONT3UTBTG",
+      "issuerExists": true,
+      "rpc": "https://mainnet.sorobanrpc.com",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "live",
+      "code": "15e477794f4e",
+      "issuer": "GBVJZCVQIKK7SL2K6NL4BO6ZYNXAGNVBTAQDDNOIJ5VPP3IXCSE2SMOL",
+      "sac": "CC6JV2UBZMGE3BANEKRJWZMK3C6PATQ7IKUGPFMZWRDIWM7ONT3UTBTG",
+      "issuerExists": true,
+      "rpc": "https://rpc.lightsail.network",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "absent",
+      "code": "0",
+      "issuer": "GAAHZ7FRQQI4WUZW6MMVEDOCFVKAIYPXKLJVKKEYTZJ7EQAMKWHIDSIX",
+      "sac": "CD7FJOMVOA4SIQAKZP74AZDYRXMQDCSQGNI6D6SGT52YKO5GPBXL3FHL",
+      "issuerExists": true,
+      "rpc": "https://mainnet.sorobanrpc.com",
+      "ok": true
+    },
+    {
+      "kind": "absent",
+      "code": "0",
+      "issuer": "GAAHZ7FRQQI4WUZW6MMVEDOCFVKAIYPXKLJVKKEYTZJ7EQAMKWHIDSIX",
+      "sac": "CD7FJOMVOA4SIQAKZP74AZDYRXMQDCSQGNI6D6SGT52YKO5GPBXL3FHL",
+      "issuerExists": true,
+      "rpc": "https://rpc.lightsail.network",
+      "ok": true
+    },
+    {
+      "kind": "absent",
+      "code": "0",
+      "issuer": "GAFEDMD42RJVK4TWOV7QXFTBPJOU7HIKS4DBNKZYUNFUEK24AW26ZJJ5",
+      "sac": "CBKKXCWGXZTHOA2YF3MDMJ7DZFV7DE3HMWVT7JUPZINXTUNS2QEXWZBG",
+      "issuerExists": true,
+      "rpc": "https://mainnet.sorobanrpc.com",
+      "ok": true
+    },
+    {
+      "kind": "absent",
+      "code": "0",
+      "issuer": "GAFEDMD42RJVK4TWOV7QXFTBPJOU7HIKS4DBNKZYUNFUEK24AW26ZJJ5",
+      "sac": "CBKKXCWGXZTHOA2YF3MDMJ7DZFV7DE3HMWVT7JUPZINXTUNS2QEXWZBG",
+      "issuerExists": true,
+      "rpc": "https://rpc.lightsail.network",
+      "ok": true
+    },
+    {
+      "kind": "absent",
+      "code": "0",
+      "issuer": "GBBJZOYEGLOCW32Q4ZGWRWQ7UKIGMMIQXIRBBBOVJVFJTZW7CR2VQKAT",
+      "sac": "CBC4K3I6H47K6FZVVPCXWBVZTRIOCJH6OWJKCWTWA4S5D6466SEGD475",
+      "issuerExists": true,
+      "rpc": "https://mainnet.sorobanrpc.com",
+      "ok": true
+    },
+    {
+      "kind": "absent",
+      "code": "0",
+      "issuer": "GBBJZOYEGLOCW32Q4ZGWRWQ7UKIGMMIQXIRBBBOVJVFJTZW7CR2VQKAT",
+      "sac": "CBC4K3I6H47K6FZVVPCXWBVZTRIOCJH6OWJKCWTWA4S5D6466SEGD475",
+      "issuerExists": true,
+      "rpc": "https://rpc.lightsail.network",
+      "ok": true
+    }
+  ]
+}

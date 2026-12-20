@@ -1,0 +1,155 @@
+{
+  "network": "testnet",
+  "startedAt": "2026-12-20T19:25:23.961Z",
+  "steps": [
+    {
+      "step": "trustline",
+      "ok": true,
+      "hash": "cf2854407db5b0c91688c279844d7c0381da9458eca1d9ee43636aa7d7c147b9"
+    },
+    {
+      "step": "deploy_sac",
+      "ok": true,
+      "authInfo": [],
+      "hash": "77f88aec3166a27295706a6815d5bb6f71f42719244c47f06c4e3dd897dfb7b3",
+      "sendStatus": "PENDING",
+      "final": "SUCCESS"
+    },
+    {
+      "step": "baseline_payment_before_lock",
+      "ok": true,
+      "hash": "a7aa852984d67ca7923002ce24f8ef843709ded132ef8dedcce18f43f036506f"
+    },
+    {
+      "step": "baseline_sac_mint_before_lock",
+      "ok": true,
+      "authInfo": [
+        "sorobanCredentialsAddressV2"
+      ],
+      "hash": "36af396005a69f1cfbaec4fe64a448e6d1c06a3a1d7c4f1569f58d60d4a0da21",
+      "sendStatus": "PENDING",
+      "final": "SUCCESS"
+    },
+    {
+      "step": "lock_issuer",
+      "ok": true,
+      "hash": "3a5d49b6d88ec7b9316cd1aac3e5b0e19c63f4dc179884cd68b3d55d4b98e676"
+    },
+    {
+      "step": "issuer_state_after_lock",
+      "ok": true,
+      "thresholds": {
+        "low_threshold": 0,
+        "med_threshold": 0,
+        "high_threshold": 0
+      },
+      "signers": [
+        {
+          "weight": 0,
+          "key": "GCI5V7Y4XOBE2KGXGLPDOS6SELSMKJIA45SHQPPAWXBEH2UTENTBOPEO",
+          "type": "ed25519_public_key"
+        }
+      ],
+      "flags": {
+        "auth_required": false,
+        "auth_revocable": false,
+        "auth_immutable": false,
+        "auth_clawback_enabled": false
+      }
+    },
+    {
+      "step": "A1_payment_signed_by_master",
+      "ok": false,
+      "hash": "ad10423f10229b5656ce877d77e74b8394e6dcb00abc5ce90d31ee73c9da624f",
+      "result_codes": {
+        "transaction": "tx_bad_auth"
+      },
+      "status": 400
+    },
+    {
+      "step": "A2_payment_op_source_issuer_no_issuer_sig",
+      "ok": false,
+      "hash": "0f63ea83d34fb0ad2b4a56a4c5b50068889e5ccdb3276a11bddeac2abd479a2f",
+      "result_codes": {
+        "transaction": "tx_failed",
+        "operations": [
+          "op_bad_auth"
+        ]
+      },
+      "status": 400
+    },
+    {
+      "step": "A3_issuer_source_tx_no_signatures",
+      "ok": false,
+      "hash": "ad10423f10229b5656ce877d77e74b8394e6dcb00abc5ce90d31ee73c9da624f",
+      "result_codes": {
+        "transaction": "tx_bad_auth"
+      },
+      "status": 400
+    },
+    {
+      "step": "B1_sac_mint_auth_signed_by_master",
+      "ok": false,
+      "stage": "enforce-sim-failed-then-submitted",
+      "authInfo": [
+        "sorobanCredentialsAddressV2"
+      ],
+      "simError": "HostError: Error(Auth, InvalidAction)",
+      "hash": "f64dc6ebea0382cae070360ec22a09fa6adb6bbe8341c7f8e087da415696dfe8",
+      "sendStatus": "PENDING",
+      "final": "FAILED",
+      "resultXdr": "txFailed"
+    },
+    {
+      "step": "B2_sac_mint_auth_empty_signature_vec",
+      "ok": false,
+      "stage": "enforce-sim-failed-then-submitted",
+      "authInfo": [
+        "sorobanCredentialsAddressV2"
+      ],
+      "simError": "HostError: Error(Auth, InvalidAction)",
+      "hash": "fabe9132e5a3656b6c520f4bf13a387c54ccaf0097be5066428386f4e061e9c3",
+      "sendStatus": "PENDING",
+      "final": "FAILED",
+      "resultXdr": "txFailed"
+    },
+    {
+      "step": "B3_sac_mint_unsigned_sim_auth_as_is",
+      "ok": false,
+      "stage": "enforce-sim-failed-then-submitted",
+      "authInfo": [
+        "sorobanCredentialsAddressV2"
+      ],
+      "simError": "HostError: Error(Auth, InvalidAction)",
+      "hash": "97929b08a5481188b015f2c81d2ce71e2a86cde7979351daa0d4f407472f1b51",
+      "sendStatus": "PENDING",
+      "final": "FAILED",
+      "resultXdr": "txFailed"
+    },
+    {
+      "step": "B4_sac_set_admin_signed_by_master",
+      "ok": false,
+      "stage": "enforce-sim-failed-then-submitted",
+      "authInfo": [
+        "sorobanCredentialsAddressV2"
+      ],
+      "simError": "HostError: Error(Auth, InvalidAction)",
+      "hash": "340e92e96b211d0119677a31b1e7241a7f42df022532579d4f0ba8d6ef1b9575",
+      "sendStatus": "PENDING",
+      "final": "FAILED",
+      "resultXdr": "txFailed"
+    },
+    {
+      "step": "holder_final_balance",
+      "ok": true,
+      "balance": "2.0000000"
+    }
+  ],
+  "accounts": {
+    "issuer": "GCI5V7Y4XOBE2KGXGLPDOS6SELSMKJIA45SHQPPAWXBEH2UTENTBOPEO",
+    "holder": "GDKV3E2WUFO23GVUUY6G42G6KXRTBFE5UCYQTW5SGHKVAILIKX2D7GHG",
+    "deployer": "GCLUQZVT2GICOCPLIZBMOVJH7WCYKWRQRZTIALLNZSFWJDD5MEDJUYTZ"
+  },
+  "sac": "CDYHKYKV7QEL5ZB7OAPMUDYYZQYH3KCVMOBJTP7ROU2MYYBR6URKGT3Y",
+  "finishedAt": "2026-12-20T19:26:13.017Z"
+}

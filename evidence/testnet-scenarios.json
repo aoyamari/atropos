@@ -1,0 +1,196 @@
+{
+  "network": "testnet",
+  "at": "2026-12-20T19:37:23.746Z",
+  "scenarios": {
+    "locked_sac_admin_issuer": {
+      "asset": "ATCAP:GBQ2LWQDQNLPD42VFDIWXFP72KHYU4XBJW545NBT7IAV6K3J7U7CQQ7C",
+      "issuer": "GBQ2LWQDQNLPD42VFDIWXFP72KHYU4XBJW545NBT7IAV6K3J7U7CQQ7C",
+      "holder": "GBM4BKET4BWOPGMGF5YKVS4573F4ZDNCZUBKX5MQA42TXUML2WPZ3ET3",
+      "sac": "CDKYK5AFKP6GOKTE4D4HQ73C3ZDHZAMQ6ESSYZIZZ3Q6NL67RZW7D7LD",
+      "steps": [
+        {
+          "label": "trustline",
+          "ok": true,
+          "hash": "5bba9a7d85fbc0b6568c0fdbddf5e1a236e800abe40c3a55b96838309766db91"
+        },
+        {
+          "label": "issue_1",
+          "ok": true,
+          "hash": "19d978506a52c4cbb4f19e1c4e24c2c1e3f7be2d5d2476afedc2c2f8b7ebe8cc"
+        },
+        {
+          "label": "deploy_sac",
+          "ok": true,
+          "hash": "3a73e16cece3e9243103e59028264f2b7d8e6fbaf8158e05fc6f86c08c6ee9c0",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "lock",
+          "ok": true,
+          "hash": "4824a62e311a156bc3f17d794beda3ddf980db0177e77835f08e49375200d648"
+        }
+      ]
+    },
+    "delegated_admin_account": {
+      "asset": "ATDLG:GBLV2G63MSTTJKB3UQOXMRJZBOYQLJHKGGQFEQWQH4IOB335LH3DZNWR",
+      "issuer": "GBLV2G63MSTTJKB3UQOXMRJZBOYQLJHKGGQFEQWQH4IOB335LH3DZNWR",
+      "holder": "GDPKCFZMVNBPLKHM7MZVEIUGMCPM2OH5PP5QO2RXBPVVPA3RQDXHP533",
+      "sac": "CDIFJYIVUP4Z3TXD4TWZUR7X3ZJHAJOA2MU6PJBMXCUY6VAQ3UKK72HZ",
+      "steps": [
+        {
+          "label": "trustline",
+          "ok": true,
+          "hash": "6656cfc2915d2028addc0f9301e748716a07a377a39957794e81705022c5c865"
+        },
+        {
+          "label": "issue_1",
+          "ok": true,
+          "hash": "5b8fc1ff8bc4721a4457dae3a84680ce70f19c5ac904f91d7168e9b8b322680b"
+        },
+        {
+          "label": "deploy_sac",
+          "ok": true,
+          "hash": "a7bc03e8db0ceed6bd3826042f8b3f0bee12395ac7f018b429c46c53c029627d",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "set_admin",
+          "ok": true,
+          "hash": "c7878062e41d08a96da6f80f7b2203fa6e2ae1ec9d4208daceb77a76947110b2",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "lock",
+          "ok": true,
+          "hash": "0245a99639187bee18e338b994a7f1025039204fb880b247e342505deaf09ac0"
+        },
+        {
+          "label": "mint_by_new_admin_after_lock",
+          "ok": true,
+          "hash": "fe21d6b772ae53491a0469c7429bc6c03ea15a2e386e5279acb02d439d282647",
+          "status": "SUCCESS"
+        }
+      ],
+      "admin": "GADBZRWNSX3ZYYTNMUGK7MA67BGGB6LSKP4J7KE7GMR5LSBMJN6UVX4V"
+    },
+    "locked_issuer_open_offer": {
+      "asset": "ATOFR:GCCU62GRFLJPYMRFOC65XKFH34I54LRCOX5QM7RHBQCF4YSELE7M3XLH",
+      "issuer": "GCCU62GRFLJPYMRFOC65XKFH34I54LRCOX5QM7RHBQCF4YSELE7M3XLH",
+      "holder": "GABZZCO5M76OFYVLL3LIATAYU2M6VLX77OKLORNH3EG3GW2XBIIY7ASP",
+      "sac": "CBJFWJJ34NZQEPPLF4KIAKYEP4YKUUHBQITDHOQUNK4STRXS6L55KA2G",
+      "steps": [
+        {
+          "label": "trustline",
+          "ok": true,
+          "hash": "4468cddf614732e3c6d3818c52deb019736e66dafee41c4057e763ee49b8ecbd"
+        },
+        {
+          "label": "issue_1",
+          "ok": true,
+          "hash": "819673c370c0f05b296267e45521e9c47f2bcc8b09329836b908ec6bedb9f885"
+        },
+        {
+          "label": "deploy_sac",
+          "ok": true,
+          "hash": "b9e97c8015372375623532e3e0a16ad37cf51dcd8f10b3f25822dbfb74ef8ade",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "sell_offer",
+          "ok": true,
+          "hash": "50c7d7f17f77d699563b76346b98c8abdf59d361250224687c4d320bea353eed"
+        },
+        {
+          "label": "lock",
+          "ok": true,
+          "hash": "d2a22cae8fba360fab32d743425ec612344dc0a60b5e0cdca721640771f73238"
+        },
+        {
+          "label": "stranger_fills_after_lock",
+          "ok": true,
+          "hash": "19ddaa7d62c21f3d4997074e8f262862772b5d0309f559938771e12ad7615874"
+        },
+        {
+          "label": "holder_balance_after_fill",
+          "ok": true,
+          "balance": "6.0000000"
+        }
+      ]
+    },
+    "preauth_signer": {
+      "asset": "ATPRE:GB3YA32TNMEIMDQSK7FTC2FKTHJJQK27M45W2LDE4HYI3NM7QEWHKTIP",
+      "issuer": "GB3YA32TNMEIMDQSK7FTC2FKTHJJQK27M45W2LDE4HYI3NM7QEWHKTIP",
+      "holder": "GCWKGD55HBREDP4LJP2NXL43SRKKRZXVVQOXMP4SBFKXDIL7QVED2YG7",
+      "sac": "CC2FKPDM4QNGXNHU2PAF3SUPI72VGS3N3GERQNNSXRWQ4W46RESQFU6H",
+      "steps": [
+        {
+          "label": "trustline",
+          "ok": true,
+          "hash": "ce4b92d75ca5e45b94c5a915f5e059652945312efb8563321c2df7ec8e6da39e"
+        },
+        {
+          "label": "issue_1",
+          "ok": true,
+          "hash": "c52a9d8e18d6e1c4ef78cc87174ce80d5eddfc9f4f077fdbc7e5d54d090de1ff"
+        },
+        {
+          "label": "deploy_sac",
+          "ok": true,
+          "hash": "ee866bcb9256c750e3843b22c03cdbf0942998fbf5a7d5f0d8164067dcf75b13",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "add_preauth_and_lock",
+          "ok": true,
+          "hash": "342c22167142e952fde9b2ed488a3759d09ca9fdef2b3fae95474334d4197676"
+        }
+      ]
+    },
+    "merged_issuer": {
+      "asset": "ATMRG:GBQRDEEYMORN66UDU6LEHOC3NGVBJRRHE757LUF6H7ASEIEZJO6IL5SJ",
+      "issuer": "GBQRDEEYMORN66UDU6LEHOC3NGVBJRRHE757LUF6H7ASEIEZJO6IL5SJ",
+      "holder": "GBGM6W7ZPCKFAWETCLMDWVWVYCB5AHIOF7P2PE77U4NNWSUK5GU5W7ZV",
+      "sac": "CDIOACKM4YTM34IMCHZOXAOIXY6FMCYWHE3D3TNQOV6SX42O2LYCZBEM",
+      "steps": [
+        {
+          "label": "trustline",
+          "ok": true,
+          "hash": "f50f4ae2fde71ce79db0ade5e70ac9a0df02b5cb690e2ddb93e8b5f42d2dff55"
+        },
+        {
+          "label": "issue_1",
+          "ok": true,
+          "hash": "fe247e28462b23a1c6893b9d63f722269009fd1f1397ee9bc964627ab29e4cc9"
+        },
+        {
+          "label": "merge_issuer",
+          "ok": true,
+          "hash": "9357ee8b9807ee18f5c6213dc912991f2f7026edbdbb9df917ecd88dad54c511"
+        }
+      ]
+    },
+    "locked_no_sac": {
+      "asset": "ATNOS:GBLWQUBGAJFWHIP2GSAXZOMMPQCULT4Q3KD6DOEIVROIBV4UZVR2HVLR",
+      "issuer": "GBLWQUBGAJFWHIP2GSAXZOMMPQCULT4Q3KD6DOEIVROIBV4UZVR2HVLR",
+      "holder": "GBVB6TSV2WZ57N5QREY2QR2DKCXQDJZUJU3EUG3LGS5UUO43VALQRZT2",
+      "sac": "CDKON4YNU2LEVHZCIUW4BHPV3ZLSDMTMTAK7INQM6XOUUCH7HLZNDLOG",
+      "steps": [
+        {
+          "label": "trustline",
+          "ok": true,
+          "hash": "34127d5e792fd44628e6628f2c863ddad9dea2ef267a33541ee0f7fb866e39e9"
+        },
+        {
+          "label": "issue_1",
+          "ok": true,
+          "hash": "9734729c8e1f2f3073a633b4c83d5a9595763084eb316707ece88f5a6b032869"
+        },
+        {
+          "label": "lock",
+          "ok": true,
+          "hash": "7f3e2cb6db423456d8bdfd0844ad428dadeb80ea7722485250c7be500c6c9730"
+        }
+      ]
+    }
+  }
+}

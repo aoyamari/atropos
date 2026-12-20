@@ -1,0 +1,515 @@
+{
+  "net": "testnet",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "latestLedger": 6354237,
+  "counts": {
+    "assets": 2000,
+    "live": 10,
+    "archived": 112,
+    "absent": 1878,
+    "absentButHorizonKnows": 0
+  },
+  "sample": {
+    "archived": {
+      "key": "AAAABgAAAAE8Kv1aEhLe7GoV3W14KDvYztjyes+9kMXN4x8JNdP9wgAAABQAAAAB",
+      "xdr": "AAAABgAAAAAAAAABPCr9WhIS3uxqFd1teCg72M7Y8nrPvZDFzeMfCTXT/cIAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAA…",
+      "lastModifiedLedgerSeq": 374664,
+      "liveUntilLedgerSeq": 0,
+      "extXdr": "AAAAAA=="
+    },
+    "live": {
+      "key": "AAAABgAAAAFPtBdgmOuKq2kwsg7+H2MXUfIRV2aE5uCEZ8CUs6xVdQAAABQAAAAB",
+      "xdr": "AAAABgAAAAAAAAABT7QXYJjriqtpMLIO/h9jF1HyEVdmhObghGfAlLOsVXUAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAA…",
+      "lastModifiedLedgerSeq": 6277777,
+      "liveUntilLedgerSeq": 6398736,
+      "extXdr": "AAAAAA=="
+    }
+  },
+  "archived": [
+    {
+      "code": "0724b5c2230b",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CA6CV7K2CIJN53DKCXOW26BIHPMM5WHSPLH33EGFZXRR6CJV2P64FYUB",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 374664,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "076187bd61cf",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CBQWBOHAIPYI7UJN2O2UCQJKHJVDQMILNAA3RDKTRK4GGIMKIVM3245E",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 380477,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "089e2cef6954",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CAW2GVKS27HW3WBA35EPOD5JEQRLBBZYMZAWH5PMSYNGFQ7GPHTNHCIU",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 380120,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "0d85b363f0f1",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CCGX6PW35DUNJ3YDI5CEFSFC6N6ZMV2HN4X2RAH3RHEY3B7CMJBHYTSC",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 349972,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "0e1c39fd9417",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CBTGYXNP7SZN2Y6662PVDJORPDQX3446O2QQ3DW4YK56VJ4HBFAOVZER",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 380523,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "0f494d6952d8",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CAYYSKYVTWL2UFRLHTAJUBFZTZCL6CUL3I3O2FN7XZSFNSHLHTBKHQVA",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 350300,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "0f941cac52c0",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CCT2AOVDRCGXLANGTNAWSOJQNY34565ZJ75OG53M2I2DXT5RNZSHDS4N",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 380360,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "1185a416ba9f",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CD4LDE4WIKR3CGA3SGGHHUZH5H3J2OLL3QKP2UH4SBKTMIC4FUEJBQVF",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 380547,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "13321c004ad0",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CCKOA2KDRFHWVUIW5VIRDDYGLIYV7ZWWDXA3ZAOWVQ2F7ZE2KVFUNRPD",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 351204,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "137fe4813fe8",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CBJF6SNCO6KHL3XU2QMSX3OKXNE5TJFLOCYQJ2BVX5P5ZV3MA4EITY4B",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 378671,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "14517e51b996",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CDSN5AID4VYAWOSY7Q2OJGABCQ4EAM7KUL7GGHVYFQMRJRGKY7J5HRSD",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 380153,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "146f8537b54d",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CCASQ66NBRM7OOF3TVHUEO7QWOOU2R3VSKKY6DO4YVCLSP2RYLTNZ7AV",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 4985814,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "16e2dd0d3e93",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CDZ6WOCTRN5DEDKOWL5N2V6IDMAFDGJ7WL4BVHJC2D5NQUCG5HIA3KDO",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 357762,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "1892bf2842c6",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CDEEGPR6KLV7MBSJUEMSU3P6SRLYOBHB3UY5I64OA2NRI2FYYXHQEKZA",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 4985735,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "19f63e060670",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CDSBQ66R2HIOVXGLH25YOUJKV72MOYPRAS5JIVJ5HBJVBII5ZCTHRTAW",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 4985751,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "1bcd95fe9d7e",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CCINJJWKFTZQOTMSWCGXLEBKVIQPWL6KVY5K6W4JNAZ6NPIZK7VWOAJ5",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 4985429,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "1bdce4974115",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CCLLKRJX5IKPWSM7ERCHNSG6DQJDT7XBKQZ4A5VAAG54KVMHEY365SKW",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 380462,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "1cd8b9ab1b3f",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "horizon_contract_id": null,
+      "sac": "CCIUHTP5B3Q4X26WWYFWAKSIGSP6QSFDRCMHBT42YQ36F5VBQQ66K22N",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 4986555,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "21XEUR",
+      "issuer": "GAWHTUZHTA3HKAUS3HRT6SU4LUFCNRNG4TSRR646QQR46SS6W5NIJODR",
+      "horizon_contract_id": null,
+      "sac": "CBL6BFKVW3AJK7XP4RW63POQ2EIBEW62EE5B3EVRANJ4V2NIYPWNGYXC",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 2413203,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "21XUSDT",
+      "issuer": "GAWHTUZHTA3HKAUS3HRT6SU4LUFCNRNG4TSRR646QQR46SS6W5NIJODR",
+      "horizon_contract_id": null,
+      "sac": "CAEXVMAGUZRQTLIU5NEPNUEZEQVTJTIHD2DVKCIC6XALR576NYH6K4ZE",
+      "liveUntilLedgerSeq": 0,
+      "lastModifiedLedgerSeq": 2413607,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    }
+  ],
+  "liveSample": [
+    {
+      "code": "aaa",
+      "issuer": "GAC4RGWDVF7RRAWDV2VH2IEXVDQISCEHI57TNEMSTWAZK546JKTBD7BG",
+      "horizon_contract_id": "CBH3IF3ATDVYVK3JGCZA57Q7MMLVD4QRK5TIJZXAQRT4BFFTVRKXLWAT",
+      "sac": "CBH3IF3ATDVYVK3JGCZA57Q7MMLVD4QRK5TIJZXAQRT4BFFTVRKXLWAT",
+      "liveUntilLedgerSeq": 6398736,
+      "lastModifiedLedgerSeq": 6277777,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "aaa",
+      "issuer": "GBGIBTL7TNXV6OO27NEANYLWKLFNSVVOT6AAVH65GR4MOSVB72EN4QCC",
+      "horizon_contract_id": "CB23Y6ERIXCVX6BM3DEITP4TD4XIQBSYQ6RZLG2DRWXK6Y6UXHVJ6BQF",
+      "sac": "CB23Y6ERIXCVX6BM3DEITP4TD4XIQBSYQ6RZLG2DRWXK6Y6UXHVJ6BQF",
+      "liveUntilLedgerSeq": 6400009,
+      "lastModifiedLedgerSeq": 6279050,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "AAA",
+      "issuer": "GBWXRAG2AKHDOJXTFSRVYYFWHO7HMVC6UNZNCBD73CXEADNJCO3I6BQ5",
+      "horizon_contract_id": "CCOLSPTBT7UWTWCQ566DHU4IXGLF3DXBYE3SYHFRRNJRKAOKUE33DPY7",
+      "sac": "CCOLSPTBT7UWTWCQ566DHU4IXGLF3DXBYE3SYHFRRNJRKAOKUE33DPY7",
+      "liveUntilLedgerSeq": 6387316,
+      "lastModifiedLedgerSeq": 6266357,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "AAA",
+      "issuer": "GCKUY6H4KXA4D7KWTR4HKWNHQEA57MFZIVIEW7FIISBAAPQLYY24AFL3",
+      "horizon_contract_id": "CBHKQRVUSXDC5L4FVF6HE3OBJQQI746VHGJG3DFKRTZFJ2YWRIWFPWPL",
+      "sac": "CBHKQRVUSXDC5L4FVF6HE3OBJQQI746VHGJG3DFKRTZFJ2YWRIWFPWPL",
+      "liveUntilLedgerSeq": 6461935,
+      "lastModifiedLedgerSeq": 6340976,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    },
+    {
+      "code": "AAA",
+      "issuer": "GCXKXKIQI36HOLI6KCGWMDROMYJCGWPEDUALIITCQZHIXQTZKAWBFY47",
+      "horizon_contract_id": "CDWM6YIII4VEGRK2BBHIFVOKCUQFV247XN4PZBNF3IG6OMPBMUX7ZYIY",
+      "sac": "CDWM6YIII4VEGRK2BBHIFVOKCUQFV247XN4PZBNF3IG6OMPBMUX7ZYIY",
+      "liveUntilLedgerSeq": 6461945,
+      "lastModifiedLedgerSeq": 6340986,
+      "fields": [
+        "key",
+        "xdr",
+        "lastModifiedLedgerSeq",
+        "liveUntilLedgerSeq",
+        "extXdr"
+      ],
+      "extKeys": [
+        "extXdr"
+      ]
+    }
+  ],
+  "absentSample": [
+    {
+      "code": "0",
+      "issuer": "GDWI6YM3T36VR2R46I3Q5L3ACVLFFWTSSQVW6LQ6LUS5J4EJLX7AEXZG",
+      "horizon_contract_id": null,
+      "sac": "CAPIFTOSVYCUPPBYSTAXUUF7TNHEJ75W43EQ3MHJ432C32GWYVY4CQFG"
+    },
+    {
+      "code": "001",
+      "issuer": "GCY2WELAIODVHDNJQFZVDSVK3OCCS6EQGRXLAEBC5M2KCNCIJSEZYTHU",
+      "horizon_contract_id": null,
+      "sac": "CC4WVUFOWCCAIUS7KKPR52FPOY23GQJ5UHISS7AIZYPSJZWA3NEUOZIC"
+    },
+    {
+      "code": "0012",
+      "issuer": "GBZRS4ZZQXSD4NTMQSMOA3NLLN7BPLBNRRI7SJPJ5CHTSVVAPPRMJAYV",
+      "horizon_contract_id": null,
+      "sac": "CAH5VJ66U34WDQR4FPN7Q4CF4DM3ZVCD7BOTJSUL2VW5FCIVFDNTZL7R"
+    },
+    {
+      "code": "00123456",
+      "issuer": "GBZRS4ZZQXSD4NTMQSMOA3NLLN7BPLBNRRI7SJPJ5CHTSVVAPPRMJAYV",
+      "horizon_contract_id": null,
+      "sac": "CDPJJMYXGTANTXETVHWG5574A3NZIQCHZHFLS2ILLAG5O6IMQMYRSQKM"
+    },
+    {
+      "code": "0042",
+      "issuer": "GAQCGGPXSGBTHTLUWPWTCPNSMB6IFF6GKEYYNFBW24GSDCWJHX3UKNQH",
+      "horizon_contract_id": null,
+      "sac": "CCIJIM4ICR3ZN323CFMJ3Y6BTV2RF7YC67CEIIQ6HWESHWW2JSFCWXWV"
+    }
+  ],
+  "absentButHorizonKnows": []
+}

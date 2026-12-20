@@ -1,0 +1,82 @@
+{
+  "net": "testnet",
+  "cases": [
+    {
+      "kind": "archived",
+      "code": "0724b5c2230b",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "sac": "CA6CV7K2CIJN53DKCXOW26BIHPMM5WHSPLH33EGFZXRR6CJV2P64FYUB",
+      "issuerExists": true,
+      "rpc": "https://soroban-testnet.stellar.org",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "archived",
+      "code": "076187bd61cf",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "sac": "CBQWBOHAIPYI7UJN2O2UCQJKHJVDQMILNAA3RDKTRK4GGIMKIVM3245E",
+      "issuerExists": true,
+      "rpc": "https://soroban-testnet.stellar.org",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "archived",
+      "code": "089e2cef6954",
+      "issuer": "GDKSK5Y3QOUX4EA5IPR5SEIEUAFNA2Z7O3BPTPA6RCCGO77WN5KOGX6E",
+      "sac": "CAW2GVKS27HW3WBA35EPOD5JEQRLBBZYMZAWH5PMSYNGFQ7GPHTNHCIU",
+      "issuerExists": true,
+      "rpc": "https://soroban-testnet.stellar.org",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "live",
+      "code": "aaa",
+      "issuer": "GAC4RGWDVF7RRAWDV2VH2IEXVDQISCEHI57TNEMSTWAZK546JKTBD7BG",
+      "sac": "CBH3IF3ATDVYVK3JGCZA57Q7MMLVD4QRK5TIJZXAQRT4BFFTVRKXLWAT",
+      "issuerExists": true,
+      "rpc": "https://soroban-testnet.stellar.org",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "live",
+      "code": "aaa",
+      "issuer": "GBGIBTL7TNXV6OO27NEANYLWKLFNSVVOT6AAVH65GR4MOSVB72EN4QCC",
+      "sac": "CB23Y6ERIXCVX6BM3DEITP4TD4XIQBSYQ6RZLG2DRWXK6Y6UXHVJ6BQF",
+      "issuerExists": true,
+      "rpc": "https://soroban-testnet.stellar.org",
+      "ok": false,
+      "error": "HostError: Error(Storage, ExistingValue)"
+    },
+    {
+      "kind": "absent",
+      "code": "0",
+      "issuer": "GDWI6YM3T36VR2R46I3Q5L3ACVLFFWTSSQVW6LQ6LUS5J4EJLX7AEXZG",
+      "sac": "CAPIFTOSVYCUPPBYSTAXUUF7TNHEJ75W43EQ3MHJ432C32GWYVY4CQFG",
+      "issuerExists": true,
+      "rpc": "https://soroban-testnet.stellar.org",
+      "ok": true
+    },
+    {
+      "kind": "absent",
+      "code": "001",
+      "issuer": "GCY2WELAIODVHDNJQFZVDSVK3OCCS6EQGRXLAEBC5M2KCNCIJSEZYTHU",
+      "sac": "CC4WVUFOWCCAIUS7KKPR52FPOY23GQJ5UHISS7AIZYPSJZWA3NEUOZIC",
+      "issuerExists": true,
+      "rpc": "https://soroban-testnet.stellar.org",
+      "ok": true
+    },
+    {
+      "kind": "absent",
+      "code": "0012",
+      "issuer": "GBZRS4ZZQXSD4NTMQSMOA3NLLN7BPLBNRRI7SJPJ5CHTSVVAPPRMJAYV",
+      "sac": "CAH5VJ66U34WDQR4FPN7Q4CF4DM3ZVCD7BOTJSUL2VW5FCIVFDNTZL7R",
+      "issuerExists": true,
+      "rpc": "https://soroban-testnet.stellar.org",
+      "ok": true
+    }
+  ]
+}
