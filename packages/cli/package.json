@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@atropos/core": "0.1.0",
-    "@atropos/fetch": "0.1.0"
+    "@atropos/fetch": "0.1.0",
+    "@atropos/lab": "0.1.0"
   }
 }

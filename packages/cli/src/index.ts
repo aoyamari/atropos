@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BUNDLE_SCHEMA, jcs, verifyBundleOffline, type Bundle, type Classification } from '@atropos/core';
-import { collectBundle, NETWORKS, VERSION } from '@atropos/fetch';
+import { collectBundle, NETWORKS, networkByName, VERSION } from '@atropos/fetch';
+import { runBench, runDemo } from '@atropos/lab';
 
 const EXIT_ERROR = 1;
 
@@ -10,30 +11,49 @@ const HELP = `atropos ${VERSION} - Don't trust a locked issuer. Verify every min
 Usage:
   atropos check <CODE:ISSUER | C...> [--network mainnet|testnet] [--json] [--out bundle.json]
   atropos verify <bundle.json> [--online] [--json]
+  atropos demo [--network testnet|local] [--keep] [--out-dir DIR]
+  atropos bench testnet [--concurrency N] [--out-dir DIR] [--only C01,C04]
 
 Exit codes (check): 0 = CAPPED, 10 = MINTABLE, 20 = UNKNOWN, 1 = error
 Exit codes (verify): 0 = bundle verifies (and, with --online, live verdict unchanged), 2 = mismatch, 1 = error
-All network access is read-only (getLedgerEntries, simulateTransaction, Horizon GET).`;
+check/verify network access is read-only (getLedgerEntries, simulateTransaction, Horizon GET).
+demo/bench WRITE to testnet (or a local quickstart) with ephemeral in-memory keys: 1 Friendbot call, nothing on disk.
+  demo writes demo-bundle-A.json + demo-bundle-B.json to --out-dir (default .);
+  --keep also writes demo-run.json (public keys, tx hashes, timings) and demo-transcript.txt.
+  --network local uses stellar/quickstart at http://localhost:8000 (override: ATROPOS_LOCAL_URL).`;
 
 interface Args {
   cmd?: string;
   pos: string[];
-  network: 'mainnet' | 'testnet';
+  network: 'mainnet' | 'testnet' | 'local';
+  networkGiven: boolean;
   json: boolean;
   out?: string;
+  outDir?: string;
   online: boolean;
+  keep: boolean;
+  concurrency: number;
+  only?: string[];
 }
 
 function parseArgs(argv: string[]): Args {
-  const a: Args = { pos: [], network: 'mainnet', json: false, online: false };
+  const a: Args = { pos: [], network: 'mainnet', networkGiven: false, json: false, online: false, keep: false, concurrency: 4 };
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i]!;
     if (t === '--network' || t === '-n') {
       const v = argv[++i];
-      if (v !== 'mainnet' && v !== 'testnet') throw new Error('--network must be mainnet or testnet');
+      if (v !== 'mainnet' && v !== 'testnet' && v !== 'local') throw new Error('--network must be mainnet, testnet or local');
       a.network = v;
+      a.networkGiven = true;
     } else if (t === '--json') a.json = true;
     else if (t === '--online') a.online = true;
+    else if (t === '--keep') a.keep = true;
+    else if (t === '--out-dir') {
+      const v = argv[++i];
+      if (!v) throw new Error('--out-dir needs a path');
+      a.outDir = v;
+    } else if (t === '--only') a.only = (argv[++i] ?? '').split(',').filter(Boolean);
+    else if (t === '--concurrency') a.concurrency = Math.max(1, Number(argv[++i] ?? 4));
     else if (t === '--out' || t === '-o') {
       const v = argv[++i];
       if (!v) throw new Error('--out needs a path');
@@ -95,7 +115,7 @@ async function cmdVerify(a: Args): Promise<number> {
   };
   let ok = v.ok;
   if (a.online) {
-    const net = b.network.name === 'testnet' ? NETWORKS.testnet : NETWORKS.mainnet;
+    const net = networkByName(b.network.name);
     if (net.passphrase !== b.network.passphrase) throw new Error('bundle network passphrase does not match a known network');
     const live = await collectBundle(b.target.input, net, { log: (m) => process.stderr.write(`[atropos] ${m}\n`) });
     const recorded = new Map(b.evidence.entries.map((e) => [e.key, e]));
@@ -128,6 +148,41 @@ async function cmdVerify(a: Args): Promise<number> {
   return ok ? 0 : 2;
 }
 
+// eslint-disable-next-line no-control-regex -- strip ANSI color codes from the saved transcript
+const stripAnsi = (s: string) => s.replace(/\x1b\[[0-9;]*m/g, '');
+
+async function cmdDemo(a: Args): Promise<number> {
+  const network = a.networkGiven ? a.network : 'testnet';
+  if (network === 'mainnet') throw new Error('demo writes transactions: use --network testnet or local');
+  const outDir = a.outDir ?? '.';
+  const transcript: string[] = [];
+  const run = await runDemo({
+    network,
+    outDir,
+    keep: a.keep,
+    color: !!color,
+    print: (s) => {
+      process.stdout.write(s + '\n');
+      transcript.push(stripAnsi(s));
+    },
+    log: (s) => process.stderr.write(c('2', `[atropos] ${s}\n`)),
+  });
+  if (a.keep) writeFileSync(`${outDir}/demo-transcript.txt`, transcript.join('\n') + '\n');
+  return run.passed ? 0 : 2;
+}
+
+async function cmdBench(a: Args): Promise<number> {
+  if (a.pos[0] !== 'testnet') throw new Error('usage: atropos bench testnet');
+  const outDir = a.outDir ?? 'bench/testnet';
+  const { summary, meta } = await runBench({ outDir, concurrency: a.concurrency, ...(a.only ? { only: a.only } : {}), log: (s) => process.stderr.write(c('2', `[bench] ${s}\n`)) });
+  process.stdout.write(`\nbench testnet: ${meta.cases} cases, ${Number(meta.seconds).toFixed(0)} s, errors ${meta.errors}\n`);
+  process.stdout.write(`${'checker'.padEnd(20)} correct  FALSE-GREEN  false-red  yellow(minted)  yellow(not)\n`);
+  for (const s of summary) process.stdout.write(`${s.checker.padEnd(20)} ${String(s.correct).padStart(7)}  ${String(s.false_green).padStart(11)}  ${String(s.false_red).padStart(9)}  ${String(s.yellow_on_minted).padStart(14)}  ${String(s.yellow_on_not_minted).padStart(11)}\n`);
+  process.stdout.write(`results: ${outDir}/results.md, ${outDir}/results.json\n`);
+  const atropos = summary.find((s) => s.checker === 'Atropos')!;
+  return meta.errors === 0 && atropos.false_green === 0 ? 0 : 2;
+}
+
 async function main(): Promise<number> {
   const a = parseArgs(process.argv.slice(2));
   if (!a.cmd || a.cmd === 'help') {
@@ -136,6 +191,8 @@ async function main(): Promise<number> {
   }
   if (a.cmd === 'check') return cmdCheck(a);
   if (a.cmd === 'verify') return cmdVerify(a);
+  if (a.cmd === 'demo') return cmdDemo(a);
+  if (a.cmd === 'bench') return cmdBench(a);
   if (a.cmd === 'version' || a.cmd === '--version') {
     process.stdout.write(`${VERSION}\n`);
     return 0;
