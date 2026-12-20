@@ -1,0 +1,137 @@
+{
+  "schema": "atropos.bundle/v1",
+  "generator": {
+    "name": "atropos",
+    "version": "0.1.0"
+  },
+  "network": {
+    "name": "mainnet",
+    "passphrase": "Public Global Stellar Network ; September 2015"
+  },
+  "target": {
+    "kind": "asset",
+    "code": "ZYW",
+    "issuer": "GC4PARNQUIT3HPS2RZ2QA45RPM6KEPHW4VWCFLFZGGUIYFQJW72OGZW7",
+    "contractId": "CD6YKNI7OZH2BUGH2ML7MGO2FNZQRU3APNVWEGZX3SG6B7QH4VNXRJS3",
+    "input": "ZYW:GC4PARNQUIT3HPS2RZ2QA45RPM6KEPHW4VWCFLFZGGUIYFQJW72OGZW7"
+  },
+  "pin": {
+    "ledger": 66100857,
+    "rpcs": [
+      {
+        "url": "https://mainnet.sorobanrpc.com",
+        "latestLedger": 66100857
+      },
+      {
+        "url": "https://rpc.lightsail.network",
+        "latestLedger": 66100857
+      }
+    ],
+    "horizon": "https://horizon.stellar.org"
+  },
+  "evidence": {
+    "entries": [
+      {
+        "role": "issuer_account",
+        "key": "AAAAAAAAAAC48EWwoiezvlqOdQBzsXs8ojz25WwirLkxqIwWCbf04w==",
+        "xdr": "AAAAAAAAAAC48EWwoiezvlqOdQBzsXs8ojz25WwirLkxqIwWCbf04wAAAAABMSvVAw9wIgAAAAIAAAAAAAAAAAAAAAAAAAANenl3aS54bWludC5pbwAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAwAAAAADD3JZAAAAAGYlwRM=",
+        "lastModifiedLedgerSeq": 56039554,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 66100857,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      },
+      {
+        "role": "sac_instance",
+        "key": "AAAABgAAAAH9hTUfdk+g0MfTF/YZ2itzCNNge2tiGzfcjeD+B+VbeAAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAAB/YU1H3ZPoNDH0xf2GdorcwjTYHtrYhs33I3g/gflW3gAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAADxaWVc6R0M0UEFSTlFVSVQzSFBTMlJaMlFBNDVSUE02S0VQSFc0VldDRkxGWkdHVUlZRlFKVzcyT0daVzcAAAAPAAAABnN5bWJvbAAAAAAADgAAAANaWVcAAAAAEAAAAAEAAAABAAAADwAAAAVBZG1pbgAAAAAAABIAAAAAAAAAALjwRbCiJ7O+Wo51AHOxezyiPPblbCKsuTGojBYJt/TjAAAAEAAAAAEAAAABAAAADwAAAAlBc3NldEluZm8AAAAAAAAQAAAAAQAAAAIAAAAPAAAACUFscGhhTnVtNAAAAAAAABEAAAABAAAAAgAAAA8AAAAKYXNzZXRfY29kZQAAAAAADgAAAARaWVcAAAAADwAAAAZpc3N1ZXIAAAAAAA0AAAAguPBFsKIns75ajnUAc7F7PKI89uVsIqy5MaiMFgm39OM=",
+        "lastModifiedLedgerSeq": 52883667,
+        "liveUntilLedgerSeq": 0,
+        "observedAtLedger": 66100857,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      }
+    ],
+    "sacDeploySimulation": [],
+    "offers": {
+      "source": "https://horizon.stellar.org/accounts/GC4PARNQUIT3HPS2RZ2QA45RPM6KEPHW4VWCFLFZGGUIYFQJW72OGZW7/offers",
+      "complete": true,
+      "listedIds": []
+    }
+  },
+  "result": {
+    "status": "UNKNOWN",
+    "exitCode": 20,
+    "reasons": [
+      {
+        "code": "ARCHIVED_OR_UNVERIFIABLE_SAC",
+        "path": "P5",
+        "detail": "SAC instance is ARCHIVED (liveUntilLedgerSeq < pin; 0 = evicted to hot archive); anyone can restore it"
+      }
+    ],
+    "paths": [
+      {
+        "id": "P1",
+        "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
+        "state": "closed",
+        "detail": "issuer GC4P…GZW7: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
+      },
+      {
+        "id": "P2",
+        "title": "pre-auth-tx signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no pre-auth signers"
+      },
+      {
+        "id": "P3",
+        "title": "hash(x) signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no hash(x) signers"
+      },
+      {
+        "id": "P4",
+        "title": "SAC Admin account (instance storage Vec[Symbol(\"Admin\")])",
+        "state": "closed",
+        "detail": "SAC Admin = issuer; SAC.mint needs issuer MED auth (see P1–P3/P7)"
+      },
+      {
+        "id": "P5",
+        "title": "SAC instance state (live / archived / never-deployed proof)",
+        "state": "unknown",
+        "reason": "ARCHIVED_OR_UNVERIFIABLE_SAC",
+        "detail": "SAC instance is ARCHIVED (liveUntilLedgerSeq < pin; 0 = evicted to hot archive); anyone can restore it"
+      },
+      {
+        "id": "P6",
+        "title": "open classic sell offers of the asset by its issuer",
+        "state": "closed",
+        "detail": "issuer has no open sell offers of this asset"
+      },
+      {
+        "id": "P7",
+        "title": "merged / non-existent issuer (re-creatable by key holder)",
+        "state": "closed",
+        "detail": "issuer GC4P…GZW7 exists"
+      },
+      {
+        "id": "P8",
+        "title": "contract admin or non-SAC token contract (delegated issuance)",
+        "state": "n/a",
+        "detail": "SAC admin is not a contract"
+      }
+    ]
+  },
+  "notes": [
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR."
+  ],
+  "digest": {
+    "alg": "sha-256",
+    "canonicalization": "RFC8785-JCS",
+    "over": "bundle-without-digest",
+    "value": "079a04aa6096d2392070c6119665fc9a28ad7dfec146f574763ddbd26d9e9957"
+  }
+}

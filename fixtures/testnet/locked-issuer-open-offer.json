@@ -1,0 +1,144 @@
+{
+  "schema": "atropos.bundle/v1",
+  "generator": {
+    "name": "atropos",
+    "version": "0.1.0"
+  },
+  "network": {
+    "name": "testnet",
+    "passphrase": "Test SDF Network ; September 2015"
+  },
+  "target": {
+    "kind": "asset",
+    "code": "ATOFR",
+    "issuer": "GCCU62GRFLJPYMRFOC65XKFH34I54LRCOX5QM7RHBQCF4YSELE7M3XLH",
+    "contractId": "CBJFWJJ34NZQEPPLF4KIAKYEP4YKUUHBQITDHOQUNK4STRXS6L55KA2G",
+    "input": "ATOFR:GCCU62GRFLJPYMRFOC65XKFH34I54LRCOX5QM7RHBQCF4YSELE7M3XLH"
+  },
+  "pin": {
+    "ledger": 6354403,
+    "rpcs": [
+      {
+        "url": "https://soroban-testnet.stellar.org",
+        "latestLedger": 6354403
+      }
+    ],
+    "horizon": "https://horizon-testnet.stellar.org"
+  },
+  "evidence": {
+    "entries": [
+      {
+        "role": "issuer_account",
+        "key": "AAAAAAAAAACFT2jRKtL8MiVwvduop98R3i4idfsGficMBF5iRFk+zQ==",
+        "xdr": "AAAAAAAAAACFT2jRKtL8MiVwvduop98R3i4idfsGficMBF5iRFk+zQAAABdLcddUAGD1xgAAAAMAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAlEQ84AAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABg9cwAAAAAaygu5A==",
+        "lastModifiedLedgerSeq": 6354381,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 6354403,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      },
+      {
+        "role": "sac_instance",
+        "key": "AAAABgAAAAFSWyU743MCPesvFIArBH8wqlDhgiYzuhRquSnG8vL71QAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAABUlslO+NzAj3rLxSAKwR/MKpQ4YImM7oUarkpxvLy+9UAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD5BVE9GUjpHQ0NVNjJHUkZMSlBZTVJGT0M2NVhLRkgzNEk1NExSQ09YNVFNN1JIQlFDRjRZU0VMRTdNM1hMSAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAFQVRPRlIAAAAAAAAQAAAAAQAAAAEAAAAPAAAABUFkbWluAAAAAAAAEgAAAAAAAAAAhU9o0SrS/DIlcL3bqKffEd4uInX7Bn4nDAReYkRZPs0AAAAQAAAAAQAAAAEAAAAPAAAACUFzc2V0SW5mbwAAAAAAABAAAAABAAAAAgAAAA8AAAAKQWxwaGFOdW0xMgAAAAAAEQAAAAEAAAACAAAADwAAAAphc3NldF9jb2RlAAAAAAAOAAAADEFUT0ZSAAAAAAAAAAAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIIVPaNEq0vwyJXC926in3xHeLiJ1+wZ+JwwEXmJEWT7N",
+        "lastModifiedLedgerSeq": 6354378,
+        "liveUntilLedgerSeq": 6475337,
+        "observedAtLedger": 6354403,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      },
+      {
+        "role": "issuer_offer",
+        "key": "AAAAAgAAAACFT2jRKtL8MiVwvduop98R3i4idfsGficMBF5iRFk+zQAAAAAAFSq9",
+        "xdr": "AAAAAgAAAACFT2jRKtL8MiVwvduop98R3i4idfsGficMBF5iRFk+zQAAAAAAFSq9AAAAAkFUT0ZSAAAAAAAAAAAAAACFT2jRKtL8MiVwvduop98R3i4idfsGficMBF5iRFk+zQAAAAAAAAACURDzgAAAAAEAAAABAAAAAAAAAAA=",
+        "lastModifiedLedgerSeq": 6354381,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 6354403,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      }
+    ],
+    "sacDeploySimulation": [],
+    "offers": {
+      "source": "https://horizon-testnet.stellar.org/accounts/GCCU62GRFLJPYMRFOC65XKFH34I54LRCOX5QM7RHBQCF4YSELE7M3XLH/offers",
+      "complete": true,
+      "listedIds": [
+        "1387197"
+      ]
+    }
+  },
+  "result": {
+    "status": "MINTABLE",
+    "exitCode": 10,
+    "reasons": [
+      {
+        "code": "OPEN_ISSUER_OFFERS",
+        "path": "P6",
+        "detail": "issuer has 1 open sell offer(s) of this asset (ids 1387197): filling them mints new supply without any new issuer signature"
+      }
+    ],
+    "paths": [
+      {
+        "id": "P1",
+        "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
+        "state": "closed",
+        "detail": "issuer GCCU…3XLH: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
+      },
+      {
+        "id": "P2",
+        "title": "pre-auth-tx signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no pre-auth signers"
+      },
+      {
+        "id": "P3",
+        "title": "hash(x) signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no hash(x) signers"
+      },
+      {
+        "id": "P4",
+        "title": "SAC Admin account (instance storage Vec[Symbol(\"Admin\")])",
+        "state": "closed",
+        "detail": "SAC Admin = issuer; SAC.mint needs issuer MED auth (see P1–P3/P7)"
+      },
+      {
+        "id": "P5",
+        "title": "SAC instance state (live / archived / never-deployed proof)",
+        "state": "closed",
+        "detail": "SAC instance live and readable at the pinned ledger"
+      },
+      {
+        "id": "P6",
+        "title": "open classic sell offers of the asset by its issuer",
+        "state": "open",
+        "reason": "OPEN_ISSUER_OFFERS",
+        "detail": "issuer has 1 open sell offer(s) of this asset (ids 1387197): filling them mints new supply without any new issuer signature"
+      },
+      {
+        "id": "P7",
+        "title": "merged / non-existent issuer (re-creatable by key holder)",
+        "state": "closed",
+        "detail": "issuer GCCU…3XLH exists"
+      },
+      {
+        "id": "P8",
+        "title": "contract admin or non-SAC token contract (delegated issuance)",
+        "state": "n/a",
+        "detail": "SAC admin is not a contract"
+      }
+    ]
+  },
+  "notes": [
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR."
+  ],
+  "digest": {
+    "alg": "sha-256",
+    "canonicalization": "RFC8785-JCS",
+    "over": "bundle-without-digest",
+    "value": "1016f1ce8094328e4df018637a1af2558991b67a432fe1c5b8df9b2ffc862eb0"
+  }
+}

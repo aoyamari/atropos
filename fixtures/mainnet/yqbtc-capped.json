@@ -1,0 +1,130 @@
+{
+  "schema": "atropos.bundle/v1",
+  "generator": {
+    "name": "atropos",
+    "version": "0.1.0"
+  },
+  "network": {
+    "name": "mainnet",
+    "passphrase": "Public Global Stellar Network ; September 2015"
+  },
+  "target": {
+    "kind": "asset",
+    "code": "yQBTC",
+    "issuer": "GBMUGKI6P4QKNHX5GMKKWDD746WP3HUM5SPH5MSNZUW3VXDTA6S4ALDZ",
+    "contractId": "CBH5FAS7EPGM4KGSUHTGMJYGNAMUUMFDXLFD7CWDWWG4JLSXBCCPAXTZ",
+    "input": "yQBTC:GBMUGKI6P4QKNHX5GMKKWDD746WP3HUM5SPH5MSNZUW3VXDTA6S4ALDZ"
+  },
+  "pin": {
+    "ledger": 66100856,
+    "rpcs": [
+      {
+        "url": "https://mainnet.sorobanrpc.com",
+        "latestLedger": 66100856
+      },
+      {
+        "url": "https://rpc.lightsail.network",
+        "latestLedger": 66100856
+      }
+    ],
+    "horizon": "https://horizon.stellar.org"
+  },
+  "evidence": {
+    "entries": [
+      {
+        "role": "issuer_account",
+        "key": "AAAAAAAAAABZQykefyCmnv0zFKsMf+es/Z6M7J5+sk3NLbrccwelwA==",
+        "xdr": "AAAAAAAAAABZQykefyCmnv0zFKsMf+es/Z6M7J5+sk3NLbrccwelwAAAAAAAmJaBA0SOzQAAAAAAAAAAAAAAAAAAAAAAAAAQcWZzc3lzLmdpdGh1Yi5pbwAAAAAAAAAAAAAAAA==",
+        "lastModifiedLedgerSeq": 56065357,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 66100856,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      },
+      {
+        "role": "sac_instance",
+        "key": "AAAABgAAAAFP0oJfI8zOKNKh5mYnBmgZSjCjuso/isO1jcSuVwiE8AAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAABT9KCXyPMzijSoeZmJwZoGUowo7rKP4rDtY3ErlcIhPAAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD55UUJUQzpHQk1VR0tJNlA0UUtOSFg1R01LS1dERDc0NldQM0hVTTVTUEg1TVNOWlVXM1ZYRFRBNlM0QUxEWgAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAFeVFCVEMAAAAAAAAQAAAAAQAAAAEAAAAPAAAABUFkbWluAAAAAAAAEgAAAAAAAAAAWUMpHn8gpp79MxSrDH/nrP2ejOyefrJNzS263HMHpcAAAAAQAAAAAQAAAAEAAAAPAAAACUFzc2V0SW5mbwAAAAAAABAAAAABAAAAAgAAAA8AAAAKQWxwaGFOdW0xMgAAAAAAEQAAAAEAAAACAAAADwAAAAphc3NldF9jb2RlAAAAAAAOAAAADHlRQlRDAAAAAAAAAAAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIFlDKR5/IKae/TMUqwx/56z9nozsnn6yTc0tutxzB6XA",
+        "lastModifiedLedgerSeq": 64216681,
+        "liveUntilLedgerSeq": 66290280,
+        "observedAtLedger": 66100856,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      }
+    ],
+    "sacDeploySimulation": [],
+    "offers": {
+      "source": "https://horizon.stellar.org/accounts/GBMUGKI6P4QKNHX5GMKKWDD746WP3HUM5SPH5MSNZUW3VXDTA6S4ALDZ/offers",
+      "complete": true,
+      "listedIds": []
+    }
+  },
+  "result": {
+    "status": "CAPPED",
+    "exitCode": 0,
+    "reasons": [],
+    "paths": [
+      {
+        "id": "P1",
+        "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
+        "state": "closed",
+        "detail": "issuer GBMU…ALDZ: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
+      },
+      {
+        "id": "P2",
+        "title": "pre-auth-tx signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no pre-auth signers"
+      },
+      {
+        "id": "P3",
+        "title": "hash(x) signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no hash(x) signers"
+      },
+      {
+        "id": "P4",
+        "title": "SAC Admin account (instance storage Vec[Symbol(\"Admin\")])",
+        "state": "closed",
+        "detail": "SAC Admin = issuer; SAC.mint needs issuer MED auth (see P1–P3/P7)"
+      },
+      {
+        "id": "P5",
+        "title": "SAC instance state (live / archived / never-deployed proof)",
+        "state": "closed",
+        "detail": "SAC instance live and readable at the pinned ledger"
+      },
+      {
+        "id": "P6",
+        "title": "open classic sell offers of the asset by its issuer",
+        "state": "closed",
+        "detail": "issuer has no open sell offers of this asset"
+      },
+      {
+        "id": "P7",
+        "title": "merged / non-existent issuer (re-creatable by key holder)",
+        "state": "closed",
+        "detail": "issuer GBMU…ALDZ exists"
+      },
+      {
+        "id": "P8",
+        "title": "contract admin or non-SAC token contract (delegated issuance)",
+        "state": "n/a",
+        "detail": "SAC admin is not a contract"
+      }
+    ]
+  },
+  "notes": [
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR."
+  ],
+  "digest": {
+    "alg": "sha-256",
+    "canonicalization": "RFC8785-JCS",
+    "over": "bundle-without-digest",
+    "value": "6beb6aa40cf2126a17a6c4ee3f9630b62e2312d719490b5dbbe4494725185fd2"
+  }
+}
