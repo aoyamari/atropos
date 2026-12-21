@@ -21,6 +21,10 @@ import {
   type Target,
   type TxEvidence,
   type TxRole,
+  b0Naive,
+  b1Strict,
+  b2HorizonPlus,
+  type BaselineVerdict,
 } from '@atropos/core';
 import { Account, Address, Asset, Networks, Operation, TransactionBuilder, xdr } from '@stellar/stellar-sdk/base';
 
@@ -238,7 +242,9 @@ export async function scanApproveEvents(net: NetworkConfig, sac: string, issuer:
     // read retention start from an empty probe query
     const first = await rpcCall(url, 'getEvents', { startLedger: latest, filters: [], pagination: { limit: 1 } }, o);
     const oldest = Number(first.oldestLedger);
-    const startLedger = Math.max(oldest, maxEntryTTL ? latest - maxEntryTTL + 1 : oldest);
+    // +64: retention keeps moving between this probe and the first query; starting slightly later only shortens the
+    // recorded window (fail closed), while starting before retention is refused by the RPC.
+    const startLedger = Math.max(oldest + 64, maxEntryTTL ? latest - maxEntryTTL + 1 : oldest + 64);
     const filter = { type: 'contract', contractIds: [sac], topics: [[APPROVE_TOPIC(), Address.fromString(issuer).toScVal().toXdr('base64'), '*', '*']] };
     const events: AllowanceScanEvidence['events'] = [];
     let cursor: string | undefined;
@@ -289,6 +295,40 @@ export async function getTxEvidence(net: NetworkConfig, role: TxRole, hash: stri
     }
   }
   throw new Error(`${role} tx ${h.slice(0, 8)} not available as SUCCESS on any RPC (${last})`);
+}
+
+export interface HorizonOnlyView {
+  account: { found: boolean; masterWeight: number | null; otherSigners: number; thresholds: { low: number; med: number; high: number } | null; flags: Record<string, boolean> | null };
+  issuerSellOffers: number | null;
+  b0: { verdict: BaselineVerdict; why: string };
+  b1: { verdict: BaselineVerdict; why: string };
+  b2: { verdict: BaselineVerdict; why: string };
+}
+
+/** What a Horizon-only checker sees for an issuer (B0 naive / B1 strict / B2 Horizon+). Read-only, for comparison. */
+export async function horizonOnlyView(net: NetworkConfig, asset: { code: string; issuer: string }, o: FetchOptions = {}): Promise<HorizonOnlyView> {
+  const acc = await withRetry('horizon account', () => httpJson(`${net.horizon}/accounts/${asset.issuer}`, undefined, o), o);
+  const account = acc.status === 200 ? acc.body : null;
+  let offers: any[] | null = null;
+  if (account) {
+    const r = await withRetry('horizon offers', () => httpJson(`${net.horizon}/accounts/${asset.issuer}/offers?limit=200`, undefined, o), o).catch(() => null);
+    offers = r && r.status === 200 && Array.isArray(r.body?._embedded?.records) ? r.body._embedded.records : null;
+  }
+  const master = account ? (account.signers?.find((x: any) => x.key === asset.issuer)?.weight ?? 0) : null;
+  const t = account?.thresholds;
+  return {
+    account: {
+      found: !!account,
+      masterWeight: master,
+      otherSigners: account ? (account.signers ?? []).filter((x: any) => x.key !== asset.issuer && x.weight > 0).length : 0,
+      thresholds: t ? { low: t.low_threshold, med: t.med_threshold, high: t.high_threshold } : null,
+      flags: account?.flags ?? null,
+    },
+    issuerSellOffers: offers ? offers.filter((x) => x?.selling?.asset_code === asset.code && x?.selling?.asset_issuer === asset.issuer).length : null,
+    b0: b0Naive(asset.issuer, account),
+    b1: b1Strict(asset.issuer, account),
+    b2: b2HorizonPlus(asset.issuer, account, offers, asset),
+  };
 }
 
 export type ParsedTarget = { kind: 'asset'; code: string; issuer: string } | { kind: 'contract'; contractId: string };

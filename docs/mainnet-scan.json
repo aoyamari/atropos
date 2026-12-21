@@ -1,0 +1,458 @@
+{
+  "schema": "atropos.scan/v1",
+  "generator": {
+    "name": "atropos",
+    "version": "0.1.0"
+  },
+  "network": "mainnet",
+  "command": "atropos scan --network mainnet --list scan/mainnet.json --out-dir docs",
+  "list": "scan/mainnet.json",
+  "outDir": "docs",
+  "startedAt": "2026-12-21T02:02:21.976Z",
+  "finishedAt": "2026-12-21T02:03:22.315Z",
+  "rpcs": [
+    "https://mainnet.sorobanrpc.com",
+    "https://rpc.lightsail.network"
+  ],
+  "horizon": "https://horizon.stellar.org",
+  "summary": {
+    "assets": 11,
+    "CAPPED": 2,
+    "MINTABLE": 3,
+    "UNKNOWN": 6,
+    "errors": 0,
+    "allRpcsAgreed": true,
+    "allBundlesVerify": true,
+    "horizonOnlyFalseGreen": 9
+  },
+  "rows": [
+    {
+      "label": "BLND",
+      "target": "BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
+      "note": "Blend governance token; SAC admin is the Blend emitter contract",
+      "ceremonyTxs": [],
+      "status": "UNKNOWN",
+      "reasons": [
+        "DELEGATED_CONTRACT",
+        "UNVERIFIABLE_SAC_ALLOWANCES"
+      ],
+      "paths": {
+        "P1": "closed",
+        "P2": "closed",
+        "P3": "closed",
+        "P4": "n/a",
+        "P5": "closed",
+        "P6": "closed",
+        "P7": "closed",
+        "P8": "unknown",
+        "P9": "unknown"
+      },
+      "delegatedByDesign": true,
+      "horizonOnly": {
+        "b0": "green",
+        "b1": "green",
+        "b2": "green",
+        "masterWeight": 0,
+        "otherSigners": 0
+      },
+      "horizonFalseGreen": true,
+      "pinLedger": 66105432,
+      "rpcs": [
+        "https://mainnet.sorobanrpc.com",
+        "https://rpc.lightsail.network"
+      ],
+      "rpcAgreement": "2/2",
+      "bundle": "scan-bundles/mainnet/blnd.json",
+      "digest": "1da89887894ffe9745e9afe184324944a234466160ce687d4d3735b930882bf4",
+      "verifyOffline": true
+    },
+    {
+      "label": "USDT0",
+      "target": "USDT0:GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q",
+      "note": "bridged stablecoin; SAC admin is a contract",
+      "ceremonyTxs": [],
+      "status": "UNKNOWN",
+      "reasons": [
+        "DELEGATED_CONTRACT",
+        "UNVERIFIABLE_SAC_ALLOWANCES"
+      ],
+      "paths": {
+        "P1": "closed",
+        "P2": "closed",
+        "P3": "closed",
+        "P4": "n/a",
+        "P5": "closed",
+        "P6": "closed",
+        "P7": "closed",
+        "P8": "unknown",
+        "P9": "unknown"
+      },
+      "delegatedByDesign": true,
+      "horizonOnly": {
+        "b0": "green",
+        "b1": "green",
+        "b2": "green",
+        "masterWeight": 0,
+        "otherSigners": 0
+      },
+      "horizonFalseGreen": true,
+      "pinLedger": 66105432,
+      "rpcs": [
+        "https://mainnet.sorobanrpc.com",
+        "https://rpc.lightsail.network"
+      ],
+      "rpcAgreement": "2/2",
+      "bundle": "scan-bundles/mainnet/usdt0.json",
+      "digest": "6476cfb077975d32206020f404fd03b2897c6f4c745ef18a75b462daaac7a187",
+      "verifyOffline": true
+    },
+    {
+      "label": "BLNT",
+      "target": "BLNT:GAP2ACGH3O6TRFAERGM4USJ6XWU3U2BFIK224JPV6NI3CUNEEEGTBTFB",
+      "ceremonyTxs": [],
+      "status": "UNKNOWN",
+      "reasons": [
+        "DELEGATED_CONTRACT",
+        "UNVERIFIABLE_SAC_ALLOWANCES"
+      ],
+      "paths": {
+        "P1": "closed",
+        "P2": "closed",
+        "P3": "closed",
+        "P4": "n/a",
+        "P5": "closed",
+        "P6": "closed",
+        "P7": "closed",
+        "P8": "unknown",
+        "P9": "unknown"
+      },
+      "delegatedByDesign": true,
+      "horizonOnly": {
+        "b0": "green",
+        "b1": "green",
+        "b2": "green",
+        "masterWeight": 0,
+        "otherSigners": 0
+      },
+      "horizonFalseGreen": true,
+      "pinLedger": 66105433,
+      "rpcs": [
+        "https://mainnet.sorobanrpc.com",
+        "https://rpc.lightsail.network"
+      ],
+      "rpcAgreement": "2/2",
+      "bundle": "scan-bundles/mainnet/blnt.json",
+      "digest": "66f35b842ef447ceec1bf2843b7b9e1124cabf93b9728bc7189c282b87ee0c1c",
+      "verifyOffline": true
+    },
+    {
+      "label": "XLD",
+      "target": "XLD:GDLIIWZ7T4WE4SZ4YLTFSHWLU3NXVFLWOPGASXXK4WLUD675C74M4GH3",
+      "note": "XLD issuer with the most trustlines",
+      "ceremonyTxs": [],
+      "status": "MINTABLE",
+      "reasons": [
+        "MERGED_ISSUER"
+      ],
+      "paths": {
+        "P1": "n/a",
+        "P2": "n/a",
+        "P3": "n/a",
+        "P4": "open",
+        "P5": "closed",
+        "P6": "closed",
+        "P7": "open",
+        "P8": "n/a",
+        "P9": "n/a"
+      },
+      "delegatedByDesign": false,
+      "horizonOnly": {
+        "b0": "green",
+        "b1": "green",
+        "b2": "red",
+        "masterWeight": null,
+        "otherSigners": 0
+      },
+      "horizonFalseGreen": true,
+      "pinLedger": 66105434,
+      "rpcs": [
+        "https://mainnet.sorobanrpc.com",
+        "https://rpc.lightsail.network"
+      ],
+      "rpcAgreement": "2/2",
+      "bundle": "scan-bundles/mainnet/xld.json",
+      "digest": "3264356a97feb773f62560dda8859f334820df29c92bb4960715e715f69c76ea",
+      "verifyOffline": true
+    },
+    {
+      "label": "XLD (TXLD issuer)",
+      "target": "XLD:GBE6IZPK5MPLVPMD3NZ2YW5BY4GBB5IDYDXTIERGA3A5S2XANCUCTXLD",
+      "note": "vanity issuer ...TXLD, has a SAC",
+      "ceremonyTxs": [],
+      "status": "UNKNOWN",
+      "reasons": [
+        "DELEGATED_CONTRACT"
+      ],
+      "paths": {
+        "P1": "closed",
+        "P2": "closed",
+        "P3": "closed",
+        "P4": "n/a",
+        "P5": "closed",
+        "P6": "closed",
+        "P7": "closed",
+        "P8": "unknown",
+        "P9": "closed"
+      },
+      "delegatedByDesign": true,
+      "horizonOnly": {
+        "b0": "green",
+        "b1": "green",
+        "b2": "green",
+        "masterWeight": 0,
+        "otherSigners": 0
+      },
+      "horizonFalseGreen": true,
+      "pinLedger": 66105434,
+      "rpcs": [
+        "https://mainnet.sorobanrpc.com",
+        "https://rpc.lightsail.network"
+      ],
+      "rpcAgreement": "2/2",
+      "bundle": "scan-bundles/mainnet/xld-txld-issuer.json",
+      "digest": "f6b59b9f29c362e795002136eb4d8a113ea609f759acff3c22d65a418f0e6ad6",
+      "verifyOffline": true
+    },
+    {
+      "label": "ZOMB",
+      "target": "ZOMB:GBGMZVSIHG7QPMD2I7DYLNTYN3KSFEP47E32C7YCDGCWV4X5NLYVM3M7",
+      "ceremonyTxs": [],
+      "status": "CAPPED",
+      "reasons": [],
+      "paths": {
+        "P1": "closed",
+        "P2": "closed",
+        "P3": "closed",
+        "P4": "closed",
+        "P5": "closed",
+        "P6": "closed",
+        "P7": "closed",
+        "P8": "n/a",
+        "P9": "closed"
+      },
+      "delegatedByDesign": false,
+      "horizonOnly": {
+        "b0": "green",
+        "b1": "green",
+        "b2": "green",
+        "masterWeight": 0,
+        "otherSigners": 0
+      },
+      "horizonFalseGreen": false,
+      "pinLedger": 66105436,
+      "rpcs": [
+        "https://mainnet.sorobanrpc.com",
+        "https://rpc.lightsail.network"
+      ],
+      "rpcAgreement": "2/2",
+      "bundle": "scan-bundles/mainnet/zomb.json",
+      "digest": "f3c661191bb08aefdfec7cab3c771f90ddcf956cfc4b472c59fc008eff4db5c9",
+      "verifyOffline": true
+    },
+    {
+      "label": "yQBTC",
+      "target": "yQBTC:GBMUGKI6P4QKNHX5GMKKWDD746WP3HUM5SPH5MSNZUW3VXDTA6S4ALDZ",
+      "ceremonyTxs": [],
+      "status": "CAPPED",
+      "reasons": [],
+      "paths": {
+        "P1": "closed",
+        "P2": "closed",
+        "P3": "closed",
+        "P4": "closed",
+        "P5": "closed",
+        "P6": "closed",
+        "P7": "closed",
+        "P8": "n/a",
+        "P9": "closed"
+      },
+      "delegatedByDesign": false,
+      "horizonOnly": {
+        "b0": "green",
+        "b1": "green",
+        "b2": "green",
+        "masterWeight": 0,
+        "otherSigners": 0
+      },
+      "horizonFalseGreen": false,
+      "pinLedger": 66105438,
+      "rpcs": [
+        "https://mainnet.sorobanrpc.com",
+        "https://rpc.lightsail.network"
+      ],
+      "rpcAgreement": "2/2",
+      "bundle": "scan-bundles/mainnet/yqbtc.json",
+      "digest": "60950c803906a7c01e2e1c1330b7bd821d344a4a375272e0c85caa027ed50ceb",
+      "verifyOffline": true
+    },
+    {
+      "label": "USDC",
+      "target": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "note": "regulated stablecoin, issuer active by design",
+      "ceremonyTxs": [],
+      "status": "MINTABLE",
+      "reasons": [
+        "ACTIVE_SIGNERS",
+        "OPEN_ISSUER_OFFERS",
+        "DELEGATED_CONTRACT"
+      ],
+      "paths": {
+        "P1": "open",
+        "P2": "closed",
+        "P3": "closed",
+        "P4": "n/a",
+        "P5": "closed",
+        "P6": "open",
+        "P7": "closed",
+        "P8": "unknown",
+        "P9": "n/a"
+      },
+      "delegatedByDesign": true,
+      "horizonOnly": {
+        "b0": "green",
+        "b1": "red",
+        "b2": "red",
+        "masterWeight": 0,
+        "otherSigners": 4
+      },
+      "horizonFalseGreen": true,
+      "pinLedger": 66105439,
+      "rpcs": [
+        "https://mainnet.sorobanrpc.com",
+        "https://rpc.lightsail.network"
+      ],
+      "rpcAgreement": "2/2",
+      "bundle": "scan-bundles/mainnet/usdc.json",
+      "digest": "e9e2a0382806630b48853d6ca209020b1ba614ae2d29150d56ff060b80441854",
+      "verifyOffline": true
+    },
+    {
+      "label": "EURC",
+      "target": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "note": "regulated stablecoin, issuer active by design",
+      "ceremonyTxs": [],
+      "status": "MINTABLE",
+      "reasons": [
+        "ACTIVE_SIGNERS",
+        "OPEN_ISSUER_OFFERS",
+        "DELEGATED_CONTRACT"
+      ],
+      "paths": {
+        "P1": "open",
+        "P2": "closed",
+        "P3": "closed",
+        "P4": "n/a",
+        "P5": "closed",
+        "P6": "open",
+        "P7": "closed",
+        "P8": "unknown",
+        "P9": "n/a"
+      },
+      "delegatedByDesign": true,
+      "horizonOnly": {
+        "b0": "green",
+        "b1": "red",
+        "b2": "red",
+        "masterWeight": 0,
+        "otherSigners": 4
+      },
+      "horizonFalseGreen": true,
+      "pinLedger": 66105440,
+      "rpcs": [
+        "https://mainnet.sorobanrpc.com",
+        "https://rpc.lightsail.network"
+      ],
+      "rpcAgreement": "2/2",
+      "bundle": "scan-bundles/mainnet/eurc.json",
+      "digest": "c858731b78e21c6c22f2ebc277aeb767ca28ac8ac85563a3d8b7bb8183ffbf07",
+      "verifyOffline": true
+    },
+    {
+      "label": "AQUA",
+      "target": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "ceremonyTxs": [],
+      "status": "UNKNOWN",
+      "reasons": [
+        "UNVERIFIABLE_SAC_ALLOWANCES"
+      ],
+      "paths": {
+        "P1": "closed",
+        "P2": "closed",
+        "P3": "closed",
+        "P4": "closed",
+        "P5": "closed",
+        "P6": "closed",
+        "P7": "closed",
+        "P8": "n/a",
+        "P9": "unknown"
+      },
+      "delegatedByDesign": false,
+      "horizonOnly": {
+        "b0": "green",
+        "b1": "green",
+        "b2": "green",
+        "masterWeight": 0,
+        "otherSigners": 0
+      },
+      "horizonFalseGreen": true,
+      "pinLedger": 66105442,
+      "rpcs": [
+        "https://mainnet.sorobanrpc.com",
+        "https://rpc.lightsail.network"
+      ],
+      "rpcAgreement": "2/2",
+      "bundle": "scan-bundles/mainnet/aqua.json",
+      "digest": "8f5812473f95cc4de1214356c32feaae1a82f382173bf3ccd0cc86ebb2af3e17",
+      "verifyOffline": true
+    },
+    {
+      "label": "ZYW (archived SAC)",
+      "target": "ZYW:GC4PARNQUIT3HPS2RZ2QA45RPM6KEPHW4VWCFLFZGGUIYFQJW72OGZW7",
+      "note": "locked issuer, SAC archived",
+      "ceremonyTxs": [],
+      "status": "UNKNOWN",
+      "reasons": [
+        "ARCHIVED_OR_UNVERIFIABLE_SAC"
+      ],
+      "paths": {
+        "P1": "closed",
+        "P2": "closed",
+        "P3": "closed",
+        "P4": "closed",
+        "P5": "unknown",
+        "P6": "closed",
+        "P7": "closed",
+        "P8": "n/a",
+        "P9": "closed"
+      },
+      "delegatedByDesign": false,
+      "horizonOnly": {
+        "b0": "green",
+        "b1": "green",
+        "b2": "green",
+        "masterWeight": 0,
+        "otherSigners": 0
+      },
+      "horizonFalseGreen": true,
+      "pinLedger": 66105443,
+      "rpcs": [
+        "https://mainnet.sorobanrpc.com",
+        "https://rpc.lightsail.network"
+      ],
+      "rpcAgreement": "2/2",
+      "bundle": "scan-bundles/mainnet/zyw-archived-sac.json",
+      "digest": "04af0771844db77d3eefecc91fa26502d8dfb902eceba014f3e3afccc5d7cca1",
+      "verifyOffline": true
+    }
+  ]
+}

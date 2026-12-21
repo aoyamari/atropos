@@ -108,7 +108,7 @@ describe('scanApproveEvents (cursor-following, regression for a false "complete"
     const ev = { ledger: 950, contractId: SACID, topic: ['t'], value: 'v' };
     mockEvents([{ events: [], cursor: cur(400) }, { events: [], cursor: cur(800) }, { events: [ev], cursor: cur(1001) }]);
     const r = await scanApproveEvents(NET, SACID, ISS, null, { retries: 0 });
-    expect(r).toMatchObject({ complete: true, startLedger: 100, endLedger: 1000 });
+    expect(r).toMatchObject({ complete: true, startLedger: 164, endLedger: 1000 });
     expect(r!.events).toHaveLength(1);
   });
   it('a missing cursor leaves the scan incomplete', async () => {

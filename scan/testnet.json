@@ -1,0 +1,40 @@
+{
+  "description": "Testnet assets scanned by `atropos scan --network testnet`: the golden demo and the two ceremony runs, each with a plain check and with the recorded lock/deploy transactions. RPC getTransaction retention is ~7 days, so the +tx rows need a re-run within that window.",
+  "assets": [
+    {
+      "label": "golden demo A (SAC admin = dave)",
+      "target": "ATRA:GCZLJSKB6H2LEBRNH2KDIVBYD3JFYD3UYJ36G6JA2GJA3L7L7BQJUS35"
+    },
+    {
+      "label": "golden demo B, plain check",
+      "target": "ATRB:GC4PK2YQUOVZKWLGB35LE3BMOJL6XKLBBTITRMQ6BALEYKQF3FG3IA2G",
+      "note": "issuer locked, SAC deployed after the lock by dave"
+    },
+    {
+      "label": "golden demo B + lock/deploy tx",
+      "target": "ATRB:GC4PK2YQUOVZKWLGB35LE3BMOJL6XKLBBTITRMQ6BALEYKQF3FG3IA2G",
+      "lockTx": "24d37c1f98dbd4a680520ab00ca86701fda373c95547058c80842cb35e4b1d93",
+      "deployTx": "956dd7ea77678ca1d43d8c4a6527531da493a597f7bcb0497f042e6498d9cec7"
+    },
+    {
+      "label": "ceremony run-1, plain check",
+      "target": "ATRC:GD7HT45DVAHEYOAWVIYSEGKSSCNOP3AWKIATE2RDF5DEZALJI43NWASZ"
+    },
+    {
+      "label": "ceremony run-1 + lock/deploy tx",
+      "target": "ATRC:GD7HT45DVAHEYOAWVIYSEGKSSCNOP3AWKIATE2RDF5DEZALJI43NWASZ",
+      "lockTx": "c84af3b1e4ef5bd1e75ce5eb7e03b7499699b2e058db63147507618bf3afec90",
+      "deployTx": "198db7d03547d37021d9faae4bba01e3a618ca79097b54861dc362d1c7813796"
+    },
+    {
+      "label": "ceremony run-2, plain check",
+      "target": "ATRC:GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR"
+    },
+    {
+      "label": "ceremony run-2 + lock/deploy tx",
+      "target": "ATRC:GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR",
+      "lockTx": "d59a5432bbe3261f1274be83d21f910e86dd77349dd0ae3fb3c5da70df6eb102",
+      "deployTx": "c1a30eb50b7afe6793299465ed102d58468b15132a7ccfdec517ab54ecb86888"
+    }
+  ]
+}

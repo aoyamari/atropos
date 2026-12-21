@@ -1,0 +1,166 @@
+{
+  "schema": "atropos.bundle/v2",
+  "generator": {
+    "name": "atropos",
+    "version": "0.1.0"
+  },
+  "network": {
+    "name": "testnet",
+    "passphrase": "Test SDF Network ; September 2015"
+  },
+  "target": {
+    "kind": "asset",
+    "code": "ATRC",
+    "issuer": "GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR",
+    "contractId": "CAZJYUSS46IXLFIKEUIOPLHJL7FPX3NB7DIQE6TK32JLMPJHCSWPXRSZ",
+    "input": "ATRC:GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR"
+  },
+  "pin": {
+    "ledger": 6358990,
+    "rpcs": [
+      {
+        "url": "https://soroban-testnet.stellar.org",
+        "latestLedger": 6358990
+      }
+    ],
+    "horizon": "https://horizon-testnet.stellar.org"
+  },
+  "evidence": {
+    "entries": [
+      {
+        "role": "issuer_account",
+        "key": "AAAAAAAAAADlzbkENgAhAOfimR299i38ykrYHUVtU7bQ4iLxtuEhxA==",
+        "xdr": "AAAAAAAAAADlzbkENgAhAOfimR299i38ykrYHUVtU7bQ4iLxtuEhxAAAAAAC+vCAAGEHYQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "lastModifiedLedgerSeq": 6358883,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 6358990,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      },
+      {
+        "role": "sac_instance",
+        "key": "AAAABgAAAAEynFJS55F1lQolEOes6V/K++2h+NECemrekrY9JxSs+wAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAABMpxSUueRdZUKJRDnrOlfyvvtofjRAnpq3pK2PScUrPsAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1BVFJDOkdEUzQzT0lFR1lBQ0NBSEg0S01SM1BQV0ZYNk1VU1dZRFZDVzJVNVcyRFJDRjROVzRFUTRKTkZSAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEQVRSQwAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAAAAAADlzbkENgAhAOfimR299i38ykrYHUVtU7bQ4iLxtuEhxAAAABAAAAABAAAAAQAAAA8AAAAJQXNzZXRJbmZvAAAAAAAAEAAAAAEAAAACAAAADwAAAAlBbHBoYU51bTQAAAAAAAARAAAAAQAAAAIAAAAPAAAACmFzc2V0X2NvZGUAAAAAAA4AAAAEQVRSQwAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIOXNuQQ2ACEA5+KZHb32LfzKStgdRW1TttDiIvG24SHE",
+        "lastModifiedLedgerSeq": 6358885,
+        "liveUntilLedgerSeq": 6479844,
+        "observedAtLedger": 6358990,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      },
+      {
+        "role": "network_config",
+        "key": "AAAACAAAAAo=",
+        "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
+        "lastModifiedLedgerSeq": 2332,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 6358990,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      }
+    ],
+    "sacDeploySimulation": [],
+    "offers": {
+      "source": "https://horizon-testnet.stellar.org/accounts/GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR/offers",
+      "complete": true,
+      "listedIds": [],
+      "horizonLedger": 6358990,
+      "horizonAccount": {
+        "lastModifiedLedger": 6358883,
+        "subentryCount": 0
+      }
+    },
+    "allowanceScan": {
+      "rpc": "https://soroban-testnet.stellar.org",
+      "startLedger": 6238095,
+      "endLedger": 6358990,
+      "oldestLedger": 6238031,
+      "complete": true,
+      "events": []
+    }
+  },
+  "result": {
+    "status": "UNKNOWN",
+    "integrity": {
+      "ok": true,
+      "errors": []
+    },
+    "exitCode": 20,
+    "reasons": [
+      {
+        "code": "UNVERIFIABLE_SAC_ALLOWANCES",
+        "path": "P9",
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 9469282 (events scanned 6238095..6358990, need from 3248591; no live allowance found among spenders seen)"
+      }
+    ],
+    "paths": [
+      {
+        "id": "P1",
+        "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
+        "state": "closed",
+        "detail": "issuer GDS4…JNFR: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
+      },
+      {
+        "id": "P2",
+        "title": "pre-auth-tx signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no pre-auth signers"
+      },
+      {
+        "id": "P3",
+        "title": "hash(x) signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no hash(x) signers"
+      },
+      {
+        "id": "P4",
+        "title": "SAC Admin account (instance storage Vec[Symbol(\"Admin\")])",
+        "state": "closed",
+        "detail": "SAC Admin = issuer; SAC.mint needs issuer MED auth (see P1–P3/P7)"
+      },
+      {
+        "id": "P5",
+        "title": "SAC instance state (live / archived / never-deployed proof)",
+        "state": "closed",
+        "detail": "SAC instance live and readable at the pinned ledger"
+      },
+      {
+        "id": "P6",
+        "title": "open classic sell offers of the asset by its issuer",
+        "state": "closed",
+        "detail": "issuer has no open sell offers of this asset"
+      },
+      {
+        "id": "P7",
+        "title": "merged / non-existent issuer (re-creatable by key holder)",
+        "state": "closed",
+        "detail": "issuer GDS4…JNFR exists"
+      },
+      {
+        "id": "P8",
+        "title": "contract admin or non-SAC token contract (delegated issuance)",
+        "state": "n/a",
+        "detail": "SAC admin is not a contract"
+      },
+      {
+        "id": "P9",
+        "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
+        "state": "unknown",
+        "reason": "UNVERIFIABLE_SAC_ALLOWANCES",
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 9469282 (events scanned 6238095..6358990, need from 3248591; no live allowance found among spenders seen)"
+      }
+    ]
+  },
+  "notes": [
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 6238095..6358990 (RPC retention starts at 6238031)."
+  ],
+  "digest": {
+    "alg": "sha-256",
+    "canonicalization": "RFC8785-JCS",
+    "over": "bundle-without-digest",
+    "value": "2fb837f6b7f11fd2f3e9390894b4fcae4e828bb2fe0c0c2c43b84dc4be5bb7db"
+  }
+}

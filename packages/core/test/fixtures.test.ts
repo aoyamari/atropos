@@ -295,6 +295,20 @@ describe('recorded testnet runs (golden demo + benchmark) re-verify offline', ()
       });
     }
   }
+  for (const n of ['mainnet', 'testnet']) {
+    const sr = JSON.parse(readFileSync(join(repo, `docs/${n}-scan.json`), 'utf8')) as { summary: { allRpcsAgreed: boolean }; rows: { label: string; status: string; bundle: string; digest: string; rpcAgreement: string }[] };
+    it(`${n} scan: every RPC agreed`, () => expect(sr.summary.allRpcsAgreed).toBe(true));
+    for (const r of sr.rows) {
+      it(`${n} scan ${r.label} => ${r.status}`, () => {
+        const b = JSON.parse(readFileSync(join(repo, 'docs', r.bundle), 'utf8')) as Bundle;
+        const v = verifyBundleOffline(b);
+        expect(v.ok).toBe(true);
+        expect(v.recomputed!.status).toBe(r.status);
+        expect(v.recomputedDigest).toBe(r.digest);
+        if (n === 'mainnet') expect(new Set(b.evidence.entries.flatMap((e) => e.sources)).size).toBeGreaterThanOrEqual(2);
+      });
+    }
+  }
   const bench = JSON.parse(readFileSync(join(repo, 'bench/testnet/results.json'), 'utf8')) as { results: { id: string; atropos: { status: string; bundle: string; digest: string } }[] };
   for (const r of bench.results) {
     it(`bench ${r.id} bundle => ${r.atropos.status}`, () => {

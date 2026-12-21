@@ -11,6 +11,10 @@ for (const d of ['run-1', 'run-2']) {
   const cr = JSON.parse(readFileSync(new URL(`../docs/ceremony/${d}/ceremony-run.json`, import.meta.url)));
   for (const b of cr.bundles) m[`docs/ceremony/${d}/${b.file}`] = { expectStatus: 'CAPPED' };
 }
+for (const n of ['mainnet', 'testnet']) {
+  const sr = JSON.parse(readFileSync(new URL(`../docs/${n}-scan.json`, import.meta.url)));
+  for (const r of sr.rows) if (r.bundle) m[`docs/${r.bundle}`] = { expectStatus: r.status };
+}
 let fail = 0;
 for (const name of Object.keys(m)) {
   try {
@@ -21,5 +25,5 @@ for (const name of Object.keys(m)) {
     console.log(`${ok ? 'PASS' : 'FAIL'} ${name.padEnd(46)} ${r.recomputedStatus}`);
   } catch (e) { fail++; console.log(`FAIL ${name} ${e.message.split('\n')[0]}`); }
 }
-console.log(fail ? `${fail} failed` : `all ${Object.keys(m).length} bundles (fixtures + golden demo + ceremony + bench) verify offline`);
+console.log(fail ? `${fail} failed` : `all ${Object.keys(m).length} bundles (fixtures + golden demo + ceremony + scans + bench) verify offline`);
 process.exit(fail ? 1 : 0);

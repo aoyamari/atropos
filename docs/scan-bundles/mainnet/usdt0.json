@@ -1,0 +1,191 @@
+{
+  "schema": "atropos.bundle/v2",
+  "generator": {
+    "name": "atropos",
+    "version": "0.1.0"
+  },
+  "network": {
+    "name": "mainnet",
+    "passphrase": "Public Global Stellar Network ; September 2015"
+  },
+  "target": {
+    "kind": "asset",
+    "code": "USDT0",
+    "issuer": "GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q",
+    "contractId": "CBSJZEIO5C7KC2SF3MKSNXXJSW5G3VTNBX4ATMKUI3B2MR4JKM4R26YF",
+    "input": "USDT0:GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q"
+  },
+  "pin": {
+    "ledger": 66105432,
+    "rpcs": [
+      {
+        "url": "https://mainnet.sorobanrpc.com",
+        "latestLedger": 66105432
+      },
+      {
+        "url": "https://rpc.lightsail.network",
+        "latestLedger": 66105432
+      }
+    ],
+    "horizon": "https://horizon.stellar.org"
+  },
+  "evidence": {
+    "entries": [
+      {
+        "role": "issuer_account",
+        "key": "AAAAAAAAAAAmiV7+DnzRfQqAcb+JI+SdlexYym1yDN5NUY5YMvKukw==",
+        "xdr": "AAAAAAAAAAAmiV7+DnzRfQqAcb+JI+SdlexYym1yDN5NUY5YMvKukwAAAAAC+tJjA8oeYgAAAAMAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAAPLZ+wAAAAAamZzDQ==",
+        "lastModifiedLedgerSeq": 63662060,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 66105432,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      },
+      {
+        "role": "sac_instance",
+        "key": "AAAABgAAAAFknJEO6L6hakXbFSbe6ZW6bdZtDfgJsVRGw6ZHiVM5HQAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAABZJyRDui+oWpF2xUm3umVum3WbQ34CbFURsOmR4lTOR0AAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD5VU0RUMDpHQVRJU1hYNkJaNk5DN0lLUUJZMzdDSkQ0U09aTDNDWVpKV1hFREc2SlZJWTRXQlM2S1hKSE42UQAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAFVVNEVDAAAAAAAAAQAAAAAQAAAAEAAAAPAAAABUFkbWluAAAAAAAAEgAAAAE2alluluCm+s2ICLlQclLHOs7EGnalmAk25IsYHV7VnAAAABAAAAABAAAAAQAAAA8AAAAJQXNzZXRJbmZvAAAAAAAAEAAAAAEAAAACAAAADwAAAApBbHBoYU51bTEyAAAAAAARAAAAAQAAAAIAAAAPAAAACmFzc2V0X2NvZGUAAAAAAA4AAAAMVVNEVDAAAAAAAAAAAAAADwAAAAZpc3N1ZXIAAAAAAA0AAAAgJole/g580X0KgHG/iSPknZXsWMptcgzeTVGOWDLyrpM=",
+        "lastModifiedLedgerSeq": 63662024,
+        "liveUntilLedgerSeq": 68431644,
+        "observedAtLedger": 66105432,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      },
+      {
+        "role": "network_config",
+        "key": "AAAACAAAAAo=",
+        "xdr": "AAAACAAAAAoAL3YAAABDgAAfpAAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
+        "lastModifiedLedgerSeq": 59516381,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 66105432,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      },
+      {
+        "role": "admin_contract_instance",
+        "key": "AAAABgAAAAE2alluluCm+s2ICLlQclLHOs7EGnalmAk25IsYHV7VnAAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAABNmpZbpbgpvrNiAi5UHJSxzrOxBp2pZgJNuSLGB1e1ZwAAAAUAAAAAQAAABMAAAAAgq68af+DmN6vTOAxu3Ykr5Sa3pksTL6JBlVzXNoNLNoAAAABAAAABAAAABAAAAABAAAAAQAAAA8AAAAISW5zdGFuY2UAAAARAAAAAQAAAAIAAAAPAAAACWV4dGVuZF90bwAAAAAAAAMAB+kAAAAADwAAAAl0aHJlc2hvbGQAAAAAAAADAAelgAAAABAAAAABAAAAAQAAAA8AAAAFT3duZXIAAAAAAAASAAAAAUWeiJM27x6zNRi/AI3TQfz/scuh9SkLuk7bUOEV50fIAAAAEAAAAAEAAAABAAAADwAAAApQZXJzaXN0ZW50AAAAAAARAAAAAQAAAAIAAAAPAAAACWV4dGVuZF90bwAAAAAAAAMAB+kAAAAADwAAAAl0aHJlc2hvbGQAAAAAAAADAAelgAAAABAAAAABAAAAAQAAAA8AAAAIU2FjVG9rZW4AAAASAAAAAWSckQ7ovqFqRdsVJt7plbpt1m0N+AmxVEbDpkeJUzkd",
+        "lastModifiedLedgerSeq": 63652614,
+        "liveUntilLedgerSeq": 68431644,
+        "observedAtLedger": 66105432,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      }
+    ],
+    "sacDeploySimulation": [],
+    "offers": {
+      "source": "https://horizon.stellar.org/accounts/GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q/offers",
+      "complete": true,
+      "listedIds": [],
+      "horizonLedger": 66105432,
+      "horizonAccount": {
+        "lastModifiedLedger": 63662060,
+        "subentryCount": 0
+      }
+    },
+    "allowanceScan": {
+      "rpc": "https://mainnet.sorobanrpc.com",
+      "startLedger": 65984538,
+      "endLedger": 66105432,
+      "oldestLedger": 65984474,
+      "complete": true,
+      "events": []
+    }
+  },
+  "result": {
+    "status": "UNKNOWN",
+    "integrity": {
+      "ok": true,
+      "errors": []
+    },
+    "exitCode": 20,
+    "reasons": [
+      {
+        "code": "DELEGATED_CONTRACT",
+        "path": "P8",
+        "detail": "SAC admin is contract CA3G…YWGJ: delegated issuance by design; mint rules live in contract code (not audited)"
+      },
+      {
+        "code": "UNVERIFIABLE_SAC_ALLOWANCES",
+        "path": "P9",
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 66772459 (events scanned 65984538..66105432, need from 62995033; no live allowance found among spenders seen)"
+      }
+    ],
+    "paths": [
+      {
+        "id": "P1",
+        "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
+        "state": "closed",
+        "detail": "issuer GATI…HN6Q: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
+      },
+      {
+        "id": "P2",
+        "title": "pre-auth-tx signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no pre-auth signers"
+      },
+      {
+        "id": "P3",
+        "title": "hash(x) signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no hash(x) signers"
+      },
+      {
+        "id": "P4",
+        "title": "SAC Admin account (instance storage Vec[Symbol(\"Admin\")])",
+        "state": "n/a",
+        "detail": "SAC admin is contract CA3G…YWGJ (see P8)"
+      },
+      {
+        "id": "P5",
+        "title": "SAC instance state (live / archived / never-deployed proof)",
+        "state": "closed",
+        "detail": "SAC instance live and readable at the pinned ledger"
+      },
+      {
+        "id": "P6",
+        "title": "open classic sell offers of the asset by its issuer",
+        "state": "closed",
+        "detail": "issuer has no open sell offers of this asset"
+      },
+      {
+        "id": "P7",
+        "title": "merged / non-existent issuer (re-creatable by key holder)",
+        "state": "closed",
+        "detail": "issuer GATI…HN6Q exists"
+      },
+      {
+        "id": "P8",
+        "title": "contract admin or non-SAC token contract (delegated issuance)",
+        "state": "unknown",
+        "reason": "DELEGATED_CONTRACT",
+        "detail": "SAC admin is contract CA3G…YWGJ: delegated issuance by design; mint rules live in contract code (not audited)"
+      },
+      {
+        "id": "P9",
+        "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
+        "state": "unknown",
+        "reason": "UNVERIFIABLE_SAC_ALLOWANCES",
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 66772459 (events scanned 65984538..66105432, need from 62995033; no live allowance found among spenders seen)"
+      }
+    ]
+  },
+  "notes": [
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65984538..66105432 (RPC retention starts at 65984474)."
+  ],
+  "digest": {
+    "alg": "sha-256",
+    "canonicalization": "RFC8785-JCS",
+    "over": "bundle-without-digest",
+    "value": "6476cfb077975d32206020f404fd03b2897c6f4c745ef18a75b462daaac7a187"
+  }
+}

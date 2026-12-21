@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BUNDLE_SCHEMA, jcs, verifyBundleOffline, type Bundle, type Classification } from '@atropos/core';
 import { collectBundle, NETWORKS, networkByName, VERSION } from '@atropos/fetch';
-import { runBench, runCeremony, runDemo } from '@atropos/lab';
+import { runBench, runCeremony, runDemo, runScan } from '@atropos/lab';
 
 const EXIT_ERROR = 1;
 
@@ -225,6 +225,17 @@ async function cmdCeremony(a: Args): Promise<number> {
   return run.passed ? 0 : 2;
 }
 
+async function cmdScan(a: Args): Promise<number> {
+  if (a.network === 'local') throw new Error('scan: use --network mainnet or testnet');
+  const outDir = a.outDir ?? 'docs';
+  const listPath = a.list ?? `scan/${a.network}.json`;
+  process.stdout.write(`atropos scan ${a.network}: ${listPath} -> ${outDir}/${a.network}-scan.{json,md}\n`);
+  const r = await runScan({ network: a.network, listPath, outDir, print: (s) => process.stdout.write(s + '\n'), log: (s) => process.stderr.write(c('2', `[scan] ${s}\n`)) });
+  const s = r.summary;
+  process.stdout.write(`${s.assets} assets: ${s.CAPPED} CAPPED, ${s.MINTABLE} MINTABLE, ${s.UNKNOWN} UNKNOWN, ${s.errors} errors; RPCs agreed: ${s.allRpcsAgreed}; bundles verify: ${s.allBundlesVerify}\n`);
+  return s.errors === 0 && s.allBundlesVerify && s.allRpcsAgreed ? 0 : 2;
+}
+
 async function cmdBench(a: Args): Promise<number> {
   if (a.pos[0] !== 'testnet') throw new Error('usage: atropos bench testnet');
   const outDir = a.outDir ?? 'bench/testnet';
@@ -249,6 +260,7 @@ async function main(): Promise<number> {
   if (a.cmd === 'demo') return cmdDemo(a);
   if (a.cmd === 'bench') return cmdBench(a);
   if (a.cmd === 'ceremony') return cmdCeremony(a);
+  if (a.cmd === 'scan') return cmdScan(a);
   if (a.cmd === 'version' || a.cmd === '--version') {
     process.stdout.write(`${VERSION}\n`);
     return 0;

@@ -1,0 +1,184 @@
+{
+  "schema": "atropos.bundle/v2",
+  "generator": {
+    "name": "atropos",
+    "version": "0.1.0"
+  },
+  "network": {
+    "name": "mainnet",
+    "passphrase": "Public Global Stellar Network ; September 2015"
+  },
+  "target": {
+    "kind": "asset",
+    "code": "XLD",
+    "issuer": "GDLIIWZ7T4WE4SZ4YLTFSHWLU3NXVFLWOPGASXXK4WLUD675C74M4GH3",
+    "contractId": "CDPOKKSIJBF5TZGNFGJ6RHPBBDBBRDMJK7VCJJIDWA3LQUOZNOX3JJ3Q",
+    "input": "XLD:GDLIIWZ7T4WE4SZ4YLTFSHWLU3NXVFLWOPGASXXK4WLUD675C74M4GH3"
+  },
+  "pin": {
+    "ledger": 66105434,
+    "rpcs": [
+      {
+        "url": "https://mainnet.sorobanrpc.com",
+        "latestLedger": 66105434
+      },
+      {
+        "url": "https://rpc.lightsail.network",
+        "latestLedger": 66105434
+      }
+    ],
+    "horizon": "https://horizon.stellar.org"
+  },
+  "evidence": {
+    "entries": [
+      {
+        "role": "issuer_account",
+        "key": "AAAAAAAAAADWhFs/nyxOSzzC5lkey6bbepV2c8wJXurll0H7/Rf4zg==",
+        "xdr": null,
+        "lastModifiedLedgerSeq": null,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 66105434,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      },
+      {
+        "role": "sac_instance",
+        "key": "AAAABgAAAAHe5SpISEvZ5M0pk+id4QjCGI2JV+okpQOwNrhR2WuvtAAAABQAAAAB",
+        "xdr": null,
+        "lastModifiedLedgerSeq": null,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 66105434,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      },
+      {
+        "role": "network_config",
+        "key": "AAAACAAAAAo=",
+        "xdr": "AAAACAAAAAoAL3YAAABDgAAfpAAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
+        "lastModifiedLedgerSeq": 59516381,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 66105434,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      }
+    ],
+    "sacDeploySimulation": [
+      {
+        "op": "createStellarAssetContract",
+        "rpc": "https://mainnet.sorobanrpc.com",
+        "latestLedger": 66105434,
+        "ok": true,
+        "error": null
+      },
+      {
+        "op": "createStellarAssetContract",
+        "rpc": "https://rpc.lightsail.network",
+        "latestLedger": 66105434,
+        "ok": true,
+        "error": null
+      }
+    ],
+    "offers": {
+      "source": "https://horizon.stellar.org/accounts/GDLIIWZ7T4WE4SZ4YLTFSHWLU3NXVFLWOPGASXXK4WLUD675C74M4GH3/offers",
+      "complete": true,
+      "listedIds": [],
+      "horizonLedger": 66105434,
+      "horizonAccount": null
+    },
+    "allowanceScan": null
+  },
+  "result": {
+    "status": "MINTABLE",
+    "integrity": {
+      "ok": true,
+      "errors": []
+    },
+    "exitCode": 10,
+    "reasons": [
+      {
+        "code": "MERGED_ISSUER",
+        "path": "P4",
+        "detail": "SAC Admin = issuer (at future deploy); SAC.mint needs issuer MED auth (see P1–P3/P7)"
+      },
+      {
+        "code": "MERGED_ISSUER",
+        "path": "P7",
+        "detail": "issuer GDLI…4GH3 does not exist on-ledger: its key holder can re-create it (master weight 1) and mint"
+      }
+    ],
+    "paths": [
+      {
+        "id": "P1",
+        "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
+        "state": "n/a",
+        "detail": "issuer missing"
+      },
+      {
+        "id": "P2",
+        "title": "pre-auth-tx signers on issuer or G admin",
+        "state": "n/a",
+        "detail": "issuer missing"
+      },
+      {
+        "id": "P3",
+        "title": "hash(x) signers on issuer or G admin",
+        "state": "n/a",
+        "detail": "issuer missing"
+      },
+      {
+        "id": "P4",
+        "title": "SAC Admin account (instance storage Vec[Symbol(\"Admin\")])",
+        "state": "open",
+        "reason": "MERGED_ISSUER",
+        "detail": "SAC Admin = issuer (at future deploy); SAC.mint needs issuer MED auth (see P1–P3/P7)"
+      },
+      {
+        "id": "P5",
+        "title": "SAC instance state (live / archived / never-deployed proof)",
+        "state": "closed",
+        "detail": "SAC never deployed: no instance entry and createStellarAssetContract simulates OK at the pinned ledger; a future deploy sets Admin = issuer"
+      },
+      {
+        "id": "P6",
+        "title": "open classic sell offers of the asset by its issuer",
+        "state": "closed",
+        "detail": "issuer has no open sell offers of this asset"
+      },
+      {
+        "id": "P7",
+        "title": "merged / non-existent issuer (re-creatable by key holder)",
+        "state": "open",
+        "reason": "MERGED_ISSUER",
+        "detail": "issuer GDLI…4GH3 does not exist on-ledger: its key holder can re-create it (master weight 1) and mint"
+      },
+      {
+        "id": "P8",
+        "title": "contract admin or non-SAC token contract (delegated issuance)",
+        "state": "n/a",
+        "detail": "SAC admin is not a contract"
+      },
+      {
+        "id": "P9",
+        "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
+        "state": "n/a",
+        "detail": "issuer account missing (see P7)"
+      }
+    ]
+  },
+  "notes": [
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
+    "\"never deployed\" for the SAC rests on createStellarAssetContract simulation results recorded at the given ledgers (re-check with verify --online)."
+  ],
+  "digest": {
+    "alg": "sha-256",
+    "canonicalization": "RFC8785-JCS",
+    "over": "bundle-without-digest",
+    "value": "3264356a97feb773f62560dda8859f334820df29c92bb4960715e715f69c76ea"
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "schema": "atropos.bundle/v2",
+  "generator": {
+    "name": "atropos",
+    "version": "0.1.0"
+  },
+  "network": {
+    "name": "testnet",
+    "passphrase": "Test SDF Network ; September 2015"
+  },
+  "target": {
+    "kind": "asset",
+    "code": "ATRC",
+    "issuer": "GD7HT45DVAHEYOAWVIYSEGKSSCNOP3AWKIATE2RDF5DEZALJI43NWASZ",
+    "contractId": "CAKU4L5KFJ263G7LRVC2T5FKGKKQZTU3GLG2VX3KDOLEPV6ABSHCIMEL",
+    "input": "ATRC:GD7HT45DVAHEYOAWVIYSEGKSSCNOP3AWKIATE2RDF5DEZALJI43NWASZ"
+  },
+  "pin": {
+    "ledger": 6358989,
+    "rpcs": [
+      {
+        "url": "https://soroban-testnet.stellar.org",
+        "latestLedger": 6358989
+      }
+    ],
+    "horizon": "https://horizon-testnet.stellar.org"
+  },
+  "evidence": {
+    "entries": [
+      {
+        "role": "issuer_account",
+        "key": "AAAAAAAAAAD+efOjqA5MOBaqMSIZUpCa5+wWUgEyaiMvRkyBaUc22w==",
+        "xdr": "AAAAAAAAAAD+efOjqA5MOBaqMSIZUpCa5+wWUgEyaiMvRkyBaUc22wAAAAAC+vCAAGEHWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "lastModifiedLedgerSeq": 6358874,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 6358989,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      },
+      {
+        "role": "sac_instance",
+        "key": "AAAABgAAAAEVTi+qKnXtm+uNRan0qjKVDM6bMs2q32oblkfXwAyOJAAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAABFU4vqip17ZvrjUWp9KoylQzOmzLNqt9qG5ZH18AMjiQAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1BVFJDOkdEN0hUNDVEVkFIRVlPQVdWSVlTRUdLU1NDTk9QM0FXS0lBVEUyUkRGNURFWkFMSkk0M05XQVNaAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEQVRSQwAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAAAAAAD+efOjqA5MOBaqMSIZUpCa5+wWUgEyaiMvRkyBaUc22wAAABAAAAABAAAAAQAAAA8AAAAJQXNzZXRJbmZvAAAAAAAAEAAAAAEAAAACAAAADwAAAAlBbHBoYU51bTQAAAAAAAARAAAAAQAAAAIAAAAPAAAACmFzc2V0X2NvZGUAAAAAAA4AAAAEQVRSQwAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIP5586OoDkw4FqoxIhlSkJrn7BZSATJqIy9GTIFpRzbb",
+        "lastModifiedLedgerSeq": 6358876,
+        "liveUntilLedgerSeq": 6479835,
+        "observedAtLedger": 6358989,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      },
+      {
+        "role": "network_config",
+        "key": "AAAACAAAAAo=",
+        "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
+        "lastModifiedLedgerSeq": 2332,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 6358989,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      }
+    ],
+    "sacDeploySimulation": [],
+    "offers": {
+      "source": "https://horizon-testnet.stellar.org/accounts/GD7HT45DVAHEYOAWVIYSEGKSSCNOP3AWKIATE2RDF5DEZALJI43NWASZ/offers",
+      "complete": true,
+      "listedIds": [],
+      "horizonLedger": 6358989,
+      "horizonAccount": {
+        "lastModifiedLedger": 6358874,
+        "subentryCount": 0
+      }
+    },
+    "allowanceScan": {
+      "rpc": "https://soroban-testnet.stellar.org",
+      "startLedger": 6238094,
+      "endLedger": 6358989,
+      "oldestLedger": 6238030,
+      "complete": true,
+      "events": []
+    },
+    "ceremonyTxs": [
+      {
+        "role": "issuer_lock",
+        "hash": "c84af3b1e4ef5bd1e75ce5eb7e03b7499699b2e058db63147507618bf3afec90",
+        "ledger": 6358874,
+        "envelopeXdr": "AAAAAgAAAADF9Y7N1M/sqHPmWzNGYzN3X7IiwAuiIvO7R+k5/0bGVAAAJxAAYQdXAAAAAwAAAAEAAAAAAAAAAAAAAABrKIdaAAAAAAAAAAEAAAABAAAAAP5586OoDkw4FqoxIhlSkJrn7BZSATJqIy9GTIFpRzbbAAAABQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAv9GxlQAAABARlhoVPr9dreDoZl0II4IYH5DjapvPHx+ZijA4/tMDtqtPL3K9Pzcdy9tGXh0pqsSDUBtknvQRAQ6Y7dUWCCWBGlHNtsAAABAuMMTJDtCvoBu6HxTVU6sdCHdjmifG5WeSB7yszIL00yzfROZIqFKUiUX4BawLjofJWB7NPCB7c+DUeCA+SF7AQ==",
+        "resultXdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAFAAAAAAAAAAA=",
+        "resultMetaXdr": "AAAABAAAAAAAAAACAAAAAwBhB1oAAAAAAAAAAMX1js3Uz+yoc+ZbM0ZjM3dfsiLAC6Ii87tH6Tn/RsZUAAAAF0KBBQwAYQdXAAAAAgAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAMAAAAAAGEHWQAAAABrKIalAAAAAAAAAAEAYQdaAAAAAAAAAADF9Y7N1M/sqHPmWzNGYzN3X7IiwAuiIvO7R+k5/0bGVAAAABdCgQUMAGEHVwAAAAMAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhB1oAAAAAayiGqgAAAAAAAAABAAAAAAAAAAIAAAADAGEHWAAAAAAAAAAA/nnzo6gOTDgWqjEiGVKQmufsFlIBMmojL0ZMgWlHNtsAAAAAAvrwgABhB1gAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAABAGEHWgAAAAAAAAAA/nnzo6gOTDgWqjEiGVKQmufsFlIBMmojL0ZMgWlHNtsAAAAAAvrwgABhB1gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAIAAAAPAAAAA2ZlZQAAAAASAAAAAAAAAADF9Y7N1M/sqHPmWzNGYzN3X7IiwAuiIvO7R+k5/0bGVAAAAAoAAAAAAAAAAAAAAAAAAABkAAAAAA==",
+        "rpc": "https://soroban-testnet.stellar.org"
+      },
+      {
+        "role": "sac_deploy",
+        "hash": "198db7d03547d37021d9faae4bba01e3a618ca79097b54861dc362d1c7813796",
+        "ledger": 6358876,
+        "envelopeXdr": "AAAAAgAAAAChxnvk5IOEqZ7AnFB1XX5DZWiPgqpZosSc1w0Ahp0tWQAlIzIAYQdbAAAAAQAAAAEAAAAAAAAAAAAAAABrKIdkAAAAAAAAAAEAAAAAAAAAGAAAAAEAAAABAAAAAUFUUkMAAAAA/nnzo6gOTDgWqjEiGVKQmufsFlIBMmojL0ZMgWlHNtsAAAABAAAAAAAAAAEAAAAAAAAAAAAAAAEAAAAGAAAAARVOL6oqde2b641FqfSqMpUMzpsyzarfahuWR9fADI4kAAAAFAAAAAEAAqieAAAAAAAAAdwAAAAAAAaesgAAAAGGnS1ZAAAAQNFg95a8/KJTi/ytffdy/ldf4SVeVKSoFOCtCLFEg5F8CFAx1HmS9Z0wdPRBIU+u+Yi710amXz+yQIEPJnmyTQA=",
+        "resultXdr": "AAAAAAAFsyQAAAAAAAAAAQAAAAAAAAAYAAAAANgVmf+hT8jJlJPAZrtQyoREUXFyqmR2xXgnTDDTXGqHAAAAAA==",
+        "resultMetaXdr": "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",
+        "rpc": "https://soroban-testnet.stellar.org"
+      }
+    ]
+  },
+  "result": {
+    "status": "CAPPED",
+    "integrity": {
+      "ok": true,
+      "errors": []
+    },
+    "exitCode": 0,
+    "reasons": [],
+    "paths": [
+      {
+        "id": "P1",
+        "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
+        "state": "closed",
+        "detail": "issuer GD7H…WASZ: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
+      },
+      {
+        "id": "P2",
+        "title": "pre-auth-tx signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no pre-auth signers"
+      },
+      {
+        "id": "P3",
+        "title": "hash(x) signers on issuer or G admin",
+        "state": "closed",
+        "detail": "issuer: no hash(x) signers"
+      },
+      {
+        "id": "P4",
+        "title": "SAC Admin account (instance storage Vec[Symbol(\"Admin\")])",
+        "state": "closed",
+        "detail": "SAC Admin = issuer; SAC.mint needs issuer MED auth (see P1–P3/P7)"
+      },
+      {
+        "id": "P5",
+        "title": "SAC instance state (live / archived / never-deployed proof)",
+        "state": "closed",
+        "detail": "SAC instance live and readable at the pinned ledger"
+      },
+      {
+        "id": "P6",
+        "title": "open classic sell offers of the asset by its issuer",
+        "state": "closed",
+        "detail": "issuer has no open sell offers of this asset"
+      },
+      {
+        "id": "P7",
+        "title": "merged / non-existent issuer (re-creatable by key holder)",
+        "state": "closed",
+        "detail": "issuer GD7H…WASZ exists"
+      },
+      {
+        "id": "P8",
+        "title": "contract admin or non-SAC token contract (delegated issuance)",
+        "state": "n/a",
+        "detail": "SAC admin is not a contract"
+      },
+      {
+        "id": "P9",
+        "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
+        "state": "closed",
+        "detail": "ceremony: issuer locked at ledger 6358874 (lock tx meta), SAC instance created at ledger 6358876 (deploy tx meta); the issuer could never authorize approve() on this SAC"
+      }
+    ]
+  },
+  "notes": [
+    "Ceremony transactions (issuer lock / SAC deploy) are recorded as raw getTransaction XDR; their hashes, success and ledger-entry changes are re-checked offline.",
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 6238094..6358989 (RPC retention starts at 6238030)."
+  ],
+  "digest": {
+    "alg": "sha-256",
+    "canonicalization": "RFC8785-JCS",
+    "over": "bundle-without-digest",
+    "value": "34f6141755d22b53f0cf2db030402f472cb739d4f04f3f2d22d0352c15bcc5df"
+  }
+}
