@@ -1,6 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- JSON-RPC payloads */
 import {
   accountKey,
+  allowanceKey,
+  APPROVE_TOPIC,
+  stateArchivalConfigKey,
+  decodeMaxEntryTTL,
+  type AllowanceScanEvidence,
+  type OffersEvidence,
   BUNDLE_SCHEMA,
   decodeInstance,
   deriveResult,
@@ -14,7 +20,7 @@ import {
   type SimDeployEvidence,
   type Target,
 } from '@atropos/core';
-import { Account, Asset, Networks, Operation, TransactionBuilder } from '@stellar/stellar-sdk/base';
+import { Account, Address, Asset, Networks, Operation, TransactionBuilder, xdr } from '@stellar/stellar-sdk/base';
 
 export const VERSION = '0.1.0';
 
@@ -166,25 +172,99 @@ export async function simulateSacDeploy(net: NetworkConfig, code: string, issuer
   return out;
 }
 
-/** Horizon: list ALL offer ids of an account (any asset). complete=false on any error. */
-export async function listOffers(net: NetworkConfig, account: string, o: FetchOptions = {}): Promise<{ ids: string[]; complete: boolean; source: string }> {
+/**
+ * Horizon: list ALL offer ids of an account (any asset), then record Horizon's own view of the account
+ * (last_modified_ledger, subentry_count) and its latest ledger, so the offline check can require that
+ * Horizon saw the same account version RPC pinned. 404, a missing _embedded.records, a non-200 or a
+ * pagination cap all leave complete=false (fail closed); never "empty and complete".
+ */
+export async function listOffers(net: NetworkConfig, account: string, o: FetchOptions = {}): Promise<OffersEvidence> {
   const source = `${net.horizon}/accounts/${account}/offers`;
   const ids: string[] = [];
+  let complete = false;
   let url: string | undefined = `${source}?limit=200&order=asc`;
   try {
     for (let page = 0; url && page < 50; page++) {
       const { status, body } = await withRetry(`horizon offers`, () => httpJson(url!, undefined, o), o);
-      if (status === 404) return { ids: [], complete: true, source };
-      if (status !== 200) return { ids, complete: false, source };
-      const recs: any[] = body?._embedded?.records ?? [];
+      if (status !== 200) break; // includes 404: not proof of "no offers"
+      const recs = body?._embedded?.records;
+      if (!Array.isArray(recs)) break;
       for (const r of recs) ids.push(String(r.id));
-      if (recs.length < 200) return { ids, complete: true, source };
+      if (recs.length < 200) {
+        complete = true;
+        break;
+      }
       url = body?._links?.next?.href;
     }
   } catch (e) {
     o.log?.(`horizon offers: ${(e as Error).message}`);
   }
-  return { ids, complete: false, source };
+  let horizonLedger: number | null = null;
+  let horizonAccount: OffersEvidence['horizonAccount'] = null;
+  try {
+    const acc = await withRetry('horizon account', () => httpJson(`${net.horizon}/accounts/${account}`, undefined, o), o);
+    if (acc.status === 200 && Number.isSafeInteger(acc.body?.last_modified_ledger) && Number.isSafeInteger(acc.body?.subentry_count)) horizonAccount = { lastModifiedLedger: acc.body.last_modified_ledger, subentryCount: acc.body.subentry_count };
+    const root = await withRetry('horizon root', () => httpJson(`${net.horizon}/`, undefined, o), o);
+    if (root.status === 200 && Number.isSafeInteger(root.body?.history_latest_ledger)) horizonLedger = root.body.history_latest_ledger;
+  } catch (e) {
+    o.log?.(`horizon freshness: ${(e as Error).message}`);
+  }
+  return { source, complete, listedIds: ids, horizonLedger, horizonAccount };
+}
+
+/**
+ * getEvents scan for approve(from = issuer) on the SAC over the RPC's whole retention window (or from
+ * pin - maxEntryTTL + 1 if that is later). Used to DETECT live allowances; it can prove absence only if
+ * the window reaches back far enough, which public RPC retention (~7 days) normally does not.
+ */
+/** stellar-rpc event cursors are "<TOID>-<index>" with TOID = ledger << 32 | tx << 12 | op. */
+export function cursorToLedger(cursor: string): number | null {
+  const m = /^(\d+)-\d+$/.exec(cursor);
+  if (!m) return null;
+  const l = Number(BigInt(m[1]!) >> 32n);
+  return Number.isSafeInteger(l) ? l : null;
+}
+
+export async function scanApproveEvents(net: NetworkConfig, sac: string, issuer: string, maxEntryTTL: number | null, o: FetchOptions = {}): Promise<AllowanceScanEvidence | null> {
+  const url = net.rpcs[0]!;
+  try {
+    const probe = await rpcCall(url, 'getLatestLedger', {}, o);
+    const latest = Number(probe.sequence);
+    // read retention start from an empty probe query
+    const first = await rpcCall(url, 'getEvents', { startLedger: latest, filters: [], pagination: { limit: 1 } }, o);
+    const oldest = Number(first.oldestLedger);
+    const startLedger = Math.max(oldest, maxEntryTTL ? latest - maxEntryTTL + 1 : oldest);
+    const filter = { type: 'contract', contractIds: [sac], topics: [[APPROVE_TOPIC(), Address.fromString(issuer).toScVal().toXdr('base64'), '*', '*']] };
+    const events: AllowanceScanEvidence['events'] = [];
+    let cursor: string | undefined;
+    // stellar-rpc scans a bounded ledger range per request (~10k ledgers) and returns a cursor even when it
+    // found nothing: "fewer events than the limit" does NOT mean the window is done. Follow the cursor until
+    // it passes the latest ledger; record only the range actually scanned.
+    let scannedTo = startLedger - 1;
+    let complete = false;
+    for (let page = 0; page < 400; page++) {
+      const params = cursor ? { filters: [filter], pagination: { limit: 200, cursor } } : { startLedger, endLedger: latest + 1, filters: [filter], pagination: { limit: 200 } };
+      const r = await rpcCall(url, 'getEvents', params, o);
+      for (const e of r.events ?? []) if (Number(e.ledger) <= latest) events.push({ ledger: Number(e.ledger), contractId: String(e.contractId), topic: e.topic, value: e.value });
+      const next = typeof r.cursor === 'string' ? r.cursor : undefined;
+      const cursorLedger = next ? cursorToLedger(next) : null;
+      if (cursorLedger === null) break; // cannot tell how far the RPC scanned: incomplete
+      const full = (r.events ?? []).length >= 200;
+      // a full page stops mid-ledger; otherwise the RPC finished every ledger up to cursorLedger
+      scannedTo = Math.max(scannedTo, Math.min(full ? cursorLedger - 1 : cursorLedger, latest));
+      if (!full && cursorLedger >= latest) {
+        complete = true;
+        break;
+      }
+      if (next === cursor) break;
+      cursor = next;
+    }
+    const endLedger = scannedTo;
+    return { rpc: url, startLedger, endLedger, oldestLedger: oldest, complete, events };
+  } catch (e) {
+    o.log?.(`approve event scan failed: ${(e as Error).message}`);
+    return null;
+  }
 }
 
 export type ParsedTarget = { kind: 'asset'; code: string; issuer: string } | { kind: 'contract'; contractId: string };
@@ -217,6 +297,7 @@ export async function collectBundle(input: string, net: NetworkConfig, o: FetchO
     track(await getEntries(net, [
       { key: accountKey(parsed.issuer), role: 'issuer_account' },
       { key: instanceKey(contractId), role: 'sac_instance' },
+      { key: stateArchivalConfigKey(), role: 'network_config' },
     ], o));
   } else {
     target = { kind: 'contract', contractId: parsed.contractId };
@@ -226,14 +307,15 @@ export async function collectBundle(input: string, net: NetworkConfig, o: FetchO
       const info = decodeInstance(tc.xdr);
       if (info.isStellarAsset && info.asset) {
         asset = info.asset;
-        track(await getEntries(net, [{ key: accountKey(info.asset.issuer), role: 'issuer_account' }], o));
+        track(await getEntries(net, [{ key: accountKey(info.asset.issuer), role: 'issuer_account' }, { key: stateArchivalConfigKey(), role: 'network_config' }], o));
       }
     }
   }
 
   const sacEntry = entries.find((e) => e.role === 'sac_instance' || e.role === 'target_contract_instance');
   const sims: SimDeployEvidence[] = [];
-  const offers = { source: '', complete: true, listedIds: [] as string[] };
+  let offers: OffersEvidence = { source: '', complete: true, listedIds: [], horizonLedger: null, horizonAccount: null };
+  let allowanceScan: AllowanceScanEvidence | null = null;
   if (asset) {
     // SAC admin
     if (sacEntry?.xdr) {
@@ -244,25 +326,45 @@ export async function collectBundle(input: string, net: NetworkConfig, o: FetchO
       // Source account is irrelevant to the result (simulation only); the issuer is used as a stable choice.
       sims.push(...(await simulateSacDeploy(net, asset.code, asset.issuer, asset.issuer, o)));
     }
-    // Offers
-    const lo = await listOffers(net, asset.issuer, o);
-    offers.source = lo.source;
-    offers.complete = lo.complete;
-    offers.listedIds = lo.ids;
-    if (lo.ids.length) {
-      const r = await getEntries(net, lo.ids.slice(0, 200).map((id) => ({ key: offerKey(asset!.issuer, id), role: 'issuer_offer' as const })), o);
+    // Offers (P6). Wait (briefly) for Horizon to reach the RPC observation so the two views can match.
+    const issuerEntry = entries.find((e) => e.role === 'issuer_account');
+    for (let i = 0; i < 6; i++) {
+      offers = await listOffers(net, asset.issuer, o);
+      if (!issuerEntry || (offers.horizonLedger !== null && offers.horizonLedger >= issuerEntry.observedAtLedger)) break;
+      await sleep(2000);
+    }
+    if (offers.listedIds.length) {
+      const r = await getEntries(net, offers.listedIds.slice(0, 200).map((id) => ({ key: offerKey(asset!.issuer, id), role: 'issuer_offer' as const })), o);
       track(r);
-      if (lo.ids.length > 200) {
+      if (offers.listedIds.length > 200) {
         offers.complete = false;
-        notes.push(`issuer has ${lo.ids.length} offers; only first 200 fetched`);
+        notes.push(`issuer has ${offers.listedIds.length} offers; only first 200 fetched`);
       }
+    }
+    // Allowances (P9): scan approve(from = issuer) events and read each spender's allowance entry.
+    if (sacEntry?.xdr) {
+      const cfg = entries.find((e) => e.role === 'network_config');
+      const maxTTL = cfg?.xdr ? decodeMaxEntryTTL(cfg.xdr) : null;
+      allowanceScan = await scanApproveEvents(net, target.contractId, asset.issuer, maxTTL, o);
+      const spenders = new Set<string>();
+      for (const e of allowanceScan?.events ?? []) {
+        try {
+          const t = xdr.ScVal.fromXdr(e.topic[2]!, 'base64') as unknown as { type: string; address: unknown };
+          if (t.type === 'scvAddress') spenders.add(Address.fromScAddress(t.address as never).toString());
+        } catch {
+          /* undecodable topic: left to the offline check */
+        }
+      }
+      const cid = target.contractId;
+      if (spenders.size) track(await getEntries(net, [...spenders].slice(0, 200).map((sp) => ({ key: allowanceKey(cid, asset!.issuer, sp), role: 'issuer_allowance' as const })), o));
     }
   }
 
-  const evidence: Evidence = { entries, sacDeploySimulation: sims, offers };
-  const pinLedger = Math.max(...entries.map((e) => e.observedAtLedger), ...sims.map((s) => s.latestLedger));
+  const evidence: Evidence = { entries, sacDeploySimulation: sims, offers, allowanceScan };
+  const pinLedger = Math.max(...entries.map((e) => e.observedAtLedger), ...sims.map((s) => s.latestLedger), allowanceScan?.endLedger ?? 0);
   if (net.rpcs.length > 1 && entries.some((e) => e.sources.length < net.rpcs.length)) notes.push('not every RPC answered; evidence from a subset of RPCs');
-  notes.push('Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR.');
+  notes.push('Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.');
+  if (allowanceScan) notes.push(`SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers ${allowanceScan.startLedger}..${allowanceScan.endLedger} (RPC retention starts at ${allowanceScan.oldestLedger}).`);
   if (sims.length) notes.push('"never deployed" for the SAC rests on createStellarAssetContract simulation results recorded at the given ledgers (re-check with verify --online).');
   const base = {
     schema: BUNDLE_SCHEMA,
