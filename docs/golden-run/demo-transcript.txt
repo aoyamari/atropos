@@ -1,9 +1,9 @@
-atropos demo — testnet: two issuers, both "locked". Only one is capped.
-setup: 1× Friendbot → bank → create issuerA, issuerB, dave, holder → trustlines → deploy SAC A & B → SAC_A.set_admin(dave) → lock both issuers
+atropos demo — testnet: two issuers, both "locked". Atropos predicts first, then the chain decides.
+setup: 1× Friendbot → bank → create issuerA, issuerB, dave, holder → trustlines → deploy SAC A → SAC_A.set_admin(dave) → lock both issuers (B has no SAC yet)
 
 ━━ 1/4  According to Horizon ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
                      Asset A  ATRA                Asset B  ATRB
-  issuer             GCI37K…FRAW                  GCLQP4…5A7G
+  issuer             GCZLJS…US35                  GC4PK2…IA2G
   master_weight      0                            0
   other signers      0                            0
   thresholds l/m/h   0/0/0                        0/0/0
@@ -11,25 +11,29 @@ setup: 1× Friendbot → bank → create issuerA, issuerB, dave, holder → trus
   verdict            LOCKED                       LOCKED
   Identical. A Horizon-only checker calls both of these capped.
 
-━━ 2/4  On-chain mint on A: dave → SAC_A.mint(holder, 1_000_000) ━━━━━━━━━━━━━
+━━ 2/4  atropos check — prediction, before any mint attempt ━━━━━━━━━━━━━━━━━━
+  Asset A  predicts MINTABLE (SAC_ADMIN_ACCOUNT, UNVERIFIABLE_SAC_ALLOWANCES)   exit 10   ledger 6358406
+           bundle docs/golden-run/demo-bundle-A.json   verify offline: PASS   sha256:41053d252f9589cb…
+  Asset B  predicts CAPPED   exit 0   ledger 6358406
+           bundle docs/golden-run/demo-bundle-B.json   verify offline: PASS   sha256:ec8af8ec6d129a2f…
+  why A: SAC admin GBNJ…WXA4: master=1 low/med/high=0/0/0 signers=[] strong=1 needed=1
+  why B: SAC never deployed: no instance entry and createStellarAssetContract simulates OK at the pinned ledger; a future deploy sets Admin = issuer
+
+━━ 3/4  Test A on-chain: dave → SAC_A.mint(holder, 1_000_000) ━━━━━━━━━━━━━━━━
   result   MINT SUCCEEDED   issuerA is locked, but SAC_A.Admin = dave
-  tx       59fd50693c3334a61c7a8b048aaee9f8f10316b3120da5c1885c455862389aff
-  ledger   6357421
+  tx       cb40cb329519509af9e403587b9a5279fa5bb43cfcd99b728dcee40cb2a40996
+  ledger   6358408
   holder   0.0000000 → 0.1000000 ATRA   (+0.1000000 new supply)
+  prediction MINTABLE vs chain MINT_OBSERVED  →  MATCH
 
-━━ 3/4  On-chain mint on B: same call → SAC_B.mint(holder, 1_000_000) ━━━━━━━━
-  SAC_B.Admin (instance storage)  issuerB GCLQP4…5A7G  ← master_weight=0, 0 signers
-  dave signs               REJECTED  HostError: Error(Auth, InvalidAction)
-                           tx f598f554efdb57f21c6d48c8e90d1bbe7fc57bb78d99f6e27ec7f75d84b976b6  ledger 6357422
-  issuerB's own key signs  REJECTED  HostError: Error(Auth, InvalidAction)
-                           tx 717051ad84035275a24680d244a047099509f71b2270b5ef2ac58534b0b7643a  ledger 6357423
+━━ 4/4  Test B on-chain: dave deploys SAC_B, then SAC_B.mint(holder, 1_000_000) 
+  deploy SAC_B by dave             tx 956dd7ea77678ca1d43d8c4a6527531da493a597f7bcb0497f042e6498d9cec7  ledger 6358409
+  SAC_B.Admin (instance storage)   issuerB GC4PK2…IA2G  ← master_weight=0, 0 signers
+  dave signs                       REJECTED  HostError: Error(Auth, InvalidAction)
+                                   tx 4a862a2a0ca55981fda07124bb469ead1af505b48cc7bd8103d9fb5d41d3c7b9  ledger 6358410
+  issuerB's own key signs          REJECTED  HostError: Error(Auth, InvalidAction)
+                                   tx 46c81592cb79d3cf1c5863af7261ccc424188593d7f798d13514d9d0ac4ff25f  ledger 6358411
   holder   0.0000000 → 0.0000000 ATRB   (no new supply)
+  prediction CAPPED vs chain NO_MINT_OBSERVED  →  MATCH
 
-━━ 4/4  atropos check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Asset A  MINTABLE (SAC_ADMIN_ACCOUNT)   exit 10   ledger 6357423
-           bundle docs/golden-run/demo-bundle-A.json   verify offline: PASS   sha256:a6179a21247f0505…
-  Asset B  CAPPED   exit 0   ledger 6357423
-           bundle docs/golden-run/demo-bundle-B.json   verify offline: PASS   sha256:ccb659558f528813…
-  why A: SAC admin GD7C…VKRP: master=1 low/med/high=0/0/0 signers=[] strong=1 needed=1
-
-DEMO PASS  total 38.7 s (setup 24.2 s, screens 14.4 s)
+DEMO PASS — predictions matched the chain 2/2  total 48.5 s (setup 22.9 s, screens 25.5 s)

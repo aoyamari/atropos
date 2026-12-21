@@ -1,0 +1,40 @@
+// P0.1 / P9: does an SAC allowance granted by the issuer BEFORE the lock still create supply AFTER the lock?
+// Testnet only, ephemeral keys (memory). Writes evidence/uji-p9-allowance-testnet.json (public keys + tx hashes only).
+import { writeFileSync } from 'node:fs';
+import { Chain, labNetwork, Keypair, Asset, Operation } from '@atropos/lab';
+import { rpcCall } from '@atropos/fetch';
+import * as S from '@stellar/stellar-sdk';
+const c = new Chain(labNetwork('testnet'), (m) => console.error(m));
+const out = { network: 'testnet', at: new Date().toISOString(), steps: [] };
+const log = (step, v) => { out.steps.push({ step, ...v }); console.log(step, JSON.stringify(v, (k, x) => typeof x === 'bigint' ? x.toString() : x)); return v; };
+const bank = Keypair.random(), issuer = Keypair.random(), spender = Keypair.random(), holder = Keypair.random(), ops = Keypair.random(), spender2 = Keypair.random();
+out.accounts = { issuer: issuer.publicKey(), spender: spender.publicKey(), spender2: spender2.publicKey(), holder: holder.publicKey(), ops: ops.publicKey() };
+await c.friendbot(bank.publicKey());
+log('create', await c.classic(bank, [issuer, spender, holder, ops, spender2].map(k => Operation.createAccount({ destination: k.publicKey(), startingBalance: '30' })), [bank]));
+const asset = new Asset('ATALW', issuer.publicKey()); const sac = asset.contractId(c.net.passphrase); out.sac = sac;
+log('trustline', await c.classic(holder, [Operation.changeTrust({ asset })], [holder]));
+log('deploy_sac', await c.deploySac(ops, asset));
+const latest = (await c.r.getLatestLedger()).sequence;
+const approve = (spd, amt, until) => new S.Contract(sac).call('approve', new S.Address(issuer.publicKey()).toScVal(), new S.Address(spd).toScVal(), S.nativeToScVal(amt, { type: 'i128' }), S.nativeToScVal(until, { type: 'u32' }));
+const until = latest + 20000;
+log('issuer_approve_spender_100', { ...(await c.soroban(ops, approve(spender.publicKey(), 1_000_000_000n, until), new Map([[issuer.publicKey(), issuer]]))), liveUntil: until });
+log('issuer_approve_spender2_then_revoke', await c.soroban(ops, approve(spender2.publicKey(), 1_000_000_000n, until), new Map([[issuer.publicKey(), issuer]])));
+log('issuer_revoke_spender2 (amount 0)', await c.soroban(ops, approve(spender2.publicKey(), 0n, latest), new Map([[issuer.publicKey(), issuer]])));
+const lock = log('lock_issuer', await c.classic(issuer, [Operation.setOptions({ masterWeight: 0, lowThreshold: 0, medThreshold: 0, highThreshold: 0 })], [issuer]));
+const acct = await c.horizonAccount(issuer.publicKey());
+log('issuer_after_lock', { signers: acct.signers, thresholds: acct.thresholds, sacAdmin: (await c.sacAdmin(sac)).admin });
+// allowance entry (temporary storage): key Vec[Symbol("Allowance"), Map{from, spender}]
+const X = S.xdr;
+const allowKey = (spd) => X.LedgerKey.contractData(new X.LedgerKeyContractData({ contract: new S.Address(sac).toScAddress(), key: X.ScVal.scvVec([X.ScVal.scvSymbol('Allowance'), X.ScVal.scvMap([new X.ScMapEntry({ key: X.ScVal.scvSymbol('from'), val: new S.Address(issuer.publicKey()).toScVal() }), new X.ScMapEntry({ key: X.ScVal.scvSymbol('spender'), val: new S.Address(spd).toScVal() })])]), durability: X.ContractDataDurability.temporary })).toXdr('base64');
+const ents = await rpcCall(c.net.rpc, 'getLedgerEntries', { keys: [allowKey(spender.publicKey()), allowKey(spender2.publicKey())] });
+log('allowance_entries_after_lock', { found: ents.entries.map(e => ({ key: e.key.slice(0, 24), liveUntilLedgerSeq: e.liveUntilLedgerSeq, val: S.scValToNative(X.LedgerEntryData.fromXdr(e.xdr, 'base64').contractData.val) })), latestLedger: ents.latestLedger });
+const ev = await rpcCall(c.net.rpc, 'getEvents', { startLedger: latest - 5, filters: [{ type: 'contract', contractIds: [sac], topics: [['AAAADwAAAAdhcHByb3ZlAA==', '*', '*', '*']] }], pagination: { limit: 20 } });
+log('approve_events', { count: ev.events?.length, oldestLedger: ev.oldestLedger, events: (ev.events ?? []).map(e => ({ ledger: e.ledger, topic: e.topic.map(t => { try { return S.scValToNative(X.ScVal.fromXdr(t, 'base64')); } catch { return t; } }), value: S.scValToNative(X.ScVal.fromXdr(e.value, 'base64')) })), error: ev.error });
+const b0 = await c.balance(holder.publicKey(), asset);
+const tf = (spd, signer) => c.soroban(ops, new S.Contract(sac).call('transfer_from', new S.Address(spd).toScVal(), new S.Address(issuer.publicKey()).toScVal(), new S.Address(holder.publicKey()).toScVal(), S.nativeToScVal(50_000_000n, { type: 'i128' })), new Map([[spd, signer]]), { forceSubmit: true });
+log('AFTER_LOCK_spender_transfer_from_issuer_to_holder_5', await tf(spender.publicKey(), spender));
+const b1 = await c.balance(holder.publicKey(), asset);
+log('AFTER_LOCK_spender2_transfer_from_after_revoke', await tf(spender2.publicKey(), spender2));
+const b2 = await c.balance(holder.publicKey(), asset);
+log('holder_balances', { before: String(b0), afterSpender: String(b1), afterSpender2: String(b2), supplyIncreasedAfterLock: b1 > b0 });
+writeFileSync(new URL('../../evidence/uji-p9-allowance-testnet.json', import.meta.url), JSON.stringify(out, (k, x) => typeof x === 'bigint' ? x.toString() : x, 2));

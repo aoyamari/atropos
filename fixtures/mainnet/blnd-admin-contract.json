@@ -1,5 +1,5 @@
 {
-  "schema": "atropos.bundle/v1",
+  "schema": "atropos.bundle/v2",
   "generator": {
     "name": "atropos",
     "version": "0.1.0"
@@ -14,15 +14,15 @@
     "input": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR"
   },
   "pin": {
-    "ledger": 66100857,
+    "ledger": 66104836,
     "rpcs": [
       {
         "url": "https://mainnet.sorobanrpc.com",
-        "latestLedger": 66100857
+        "latestLedger": 66104836
       },
       {
         "url": "https://rpc.lightsail.network",
-        "latestLedger": 66100857
+        "latestLedger": 66104836
       }
     ],
     "horizon": "https://horizon.stellar.org"
@@ -35,7 +35,7 @@
         "xdr": "AAAABgAAAAAAAAABnQZ6X0CRSwNa67r5JtQJGXMWUrafArvFfwcCKZLowSgAAAAUAAAAAQAAABMAAAAAQ4pVKM/xft5v5RXwlcQ8XxVyevF9AGlxSF5SRi5+e4kAAAABAAAABAAAAA8AAAAHQkxORFRrbgAAAAASAAAAAfXWNrPI18xu4RPEm5rgnXtqHO6zMFLzASGp0onmZidTAAAADwAAAAZCVG9rZW4AAAAAABIAAAABJbKv015UMxpIkMNjGfee2xjweJ5H/Dh7OzDvLmmlTRoAAAAPAAAACEJhY2tzdG9wAAAAEgAAAAEhCPZWDdSDZU8ORn2pnTQ6ak3qD9ICiQ1eQi7a70qibQAAAA8AAAAGSXNJbml0AAAAAAAAAAAAAQ==",
         "lastModifiedLedgerSeq": 64793964,
         "liveUntilLedgerSeq": 66867563,
-        "observedAtLedger": 66100857,
+        "observedAtLedger": 66104836,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -46,11 +46,18 @@
     "offers": {
       "source": "",
       "complete": true,
-      "listedIds": []
-    }
+      "listedIds": [],
+      "horizonLedger": null,
+      "horizonAccount": null
+    },
+    "allowanceScan": null
   },
   "result": {
     "status": "UNKNOWN",
+    "integrity": {
+      "ok": true,
+      "errors": []
+    },
     "exitCode": 20,
     "reasons": [
       {
@@ -108,16 +115,22 @@
         "state": "unknown",
         "reason": "DELEGATED_CONTRACT",
         "detail": "contract CCOQ…RGRR is a custom token: mint rules live in its code (delegated issuance, not audited by Atropos)"
+      },
+      {
+        "id": "P9",
+        "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
+        "state": "n/a",
+        "detail": "target is not a Stellar Asset Contract"
       }
     ]
   },
   "notes": [
-    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR."
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "f0186529bd4a5556d4129a0ab197300c7f5e5dcdec9329a531ef90cf805315b6"
+    "value": "89871db80a111216b70dca115a1897b28377cf9ac184b5c88f1aeb752a7866c3"
   }
 }

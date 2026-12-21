@@ -1,5 +1,5 @@
 {
-  "description": "Real read-only snapshots recorded with `atropos check --out`. Testnet scenarios were built by scripts/probes/testnet-scenarios.mjs (see evidence/testnet-scenarios.json).",
+  "description": "Real read-only snapshots (bundle schema v2) (bundle schema v2) recorded with `atropos check --out`. Testnet scenarios were built by scripts/probes/testnet-scenarios.mjs (see evidence/testnet-scenarios.json).",
   "fixtures": {
     "mainnet/blnd-admin-contract.json": {
       "target": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
@@ -7,23 +7,25 @@
       "expectReasons": [
         "DELEGATED_CONTRACT"
       ],
-      "pinLedger": 66100857
+      "pinLedger": 66104836
     },
     "mainnet/blnd-sac-by-contract-id.json": {
       "target": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY",
       "expectStatus": "UNKNOWN",
       "expectReasons": [
-        "DELEGATED_CONTRACT"
+        "DELEGATED_CONTRACT",
+        "UNVERIFIABLE_SAC_ALLOWANCES"
       ],
-      "pinLedger": 66100857
+      "pinLedger": 66104837
     },
     "mainnet/blnd.json": {
       "target": "BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
       "expectStatus": "UNKNOWN",
       "expectReasons": [
-        "DELEGATED_CONTRACT"
+        "DELEGATED_CONTRACT",
+        "UNVERIFIABLE_SAC_ALLOWANCES"
       ],
-      "pinLedger": 66100855
+      "pinLedger": 66104838
     },
     "mainnet/usdc.json": {
       "target": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
@@ -33,27 +35,28 @@
         "DELEGATED_CONTRACT",
         "OPEN_ISSUER_OFFERS"
       ],
-      "pinLedger": 66100856
+      "pinLedger": 66104840
     },
     "mainnet/usdt0.json": {
       "target": "USDT0:GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q",
       "expectStatus": "UNKNOWN",
       "expectReasons": [
-        "DELEGATED_CONTRACT"
+        "DELEGATED_CONTRACT",
+        "UNVERIFIABLE_SAC_ALLOWANCES"
       ],
-      "pinLedger": 66100856
+      "pinLedger": 66104841
     },
     "mainnet/yqbtc-capped.json": {
       "target": "yQBTC:GBMUGKI6P4QKNHX5GMKKWDD746WP3HUM5SPH5MSNZUW3VXDTA6S4ALDZ",
       "expectStatus": "CAPPED",
       "expectReasons": [],
-      "pinLedger": 66100856
+      "pinLedger": 66104842
     },
     "mainnet/zomb-capped.json": {
       "target": "ZOMB:GBGMZVSIHG7QPMD2I7DYLNTYN3KSFEP47E32C7YCDGCWV4X5NLYVM3M7",
       "expectStatus": "CAPPED",
       "expectReasons": [],
-      "pinLedger": 66100856
+      "pinLedger": 66104843
     },
     "mainnet/zyw-archived.json": {
       "target": "ZYW:GC4PARNQUIT3HPS2RZ2QA45RPM6KEPHW4VWCFLFZGGUIYFQJW72OGZW7",
@@ -61,41 +64,47 @@
       "expectReasons": [
         "ARCHIVED_OR_UNVERIFIABLE_SAC"
       ],
-      "pinLedger": 66100857
+      "pinLedger": 66104844
     },
     "testnet/c16-uji-b-locked.json": {
       "target": "ATRB:GCI5V7Y4XOBE2KGXGLPDOS6SELSMKJIA45SHQPPAWXBEH2UTENTBOPEO",
-      "expectStatus": "CAPPED",
-      "expectReasons": [],
-      "pinLedger": 6354404
+      "expectStatus": "UNKNOWN",
+      "expectReasons": [
+        "UNVERIFIABLE_SAC_ALLOWANCES"
+      ],
+      "pinLedger": 6358390
     },
     "testnet/delegated-admin-account.json": {
       "target": "ATDLG:GBLV2G63MSTTJKB3UQOXMRJZBOYQLJHKGGQFEQWQH4IOB335LH3DZNWR",
       "expectStatus": "MINTABLE",
       "expectReasons": [
-        "SAC_ADMIN_ACCOUNT"
+        "SAC_ADMIN_ACCOUNT",
+        "UNVERIFIABLE_SAC_ALLOWANCES"
       ],
-      "pinLedger": 6354402
+      "pinLedger": 6358393
     },
     "testnet/locked-issuer-open-offer.json": {
       "target": "ATOFR:GCCU62GRFLJPYMRFOC65XKFH34I54LRCOX5QM7RHBQCF4YSELE7M3XLH",
       "expectStatus": "MINTABLE",
       "expectReasons": [
-        "OPEN_ISSUER_OFFERS"
+        "OPEN_ISSUER_OFFERS",
+        "UNVERIFIABLE_SAC_ALLOWANCES"
       ],
-      "pinLedger": 6354403
+      "pinLedger": 6358395
     },
     "testnet/locked-no-sac.json": {
       "target": "ATNOS:GBLWQUBGAJFWHIP2GSAXZOMMPQCULT4Q3KD6DOEIVROIBV4UZVR2HVLR",
       "expectStatus": "CAPPED",
       "expectReasons": [],
-      "pinLedger": 6354403
+      "pinLedger": 6358397
     },
     "testnet/locked-sac-admin-issuer.json": {
       "target": "ATCAP:GBQ2LWQDQNLPD42VFDIWXFP72KHYU4XBJW545NBT7IAV6K3J7U7CQQ7C",
-      "expectStatus": "CAPPED",
-      "expectReasons": [],
-      "pinLedger": 6354402
+      "expectStatus": "UNKNOWN",
+      "expectReasons": [
+        "UNVERIFIABLE_SAC_ALLOWANCES"
+      ],
+      "pinLedger": 6358397
     },
     "testnet/merged-issuer.json": {
       "target": "ATMRG:GBQRDEEYMORN66UDU6LEHOC3NGVBJRRHE757LUF6H7ASEIEZJO6IL5SJ",
@@ -103,7 +112,7 @@
       "expectReasons": [
         "MERGED_ISSUER"
       ],
-      "pinLedger": 6354403
+      "pinLedger": 6358399
     },
     "testnet/preauth-signer.json": {
       "target": "ATPRE:GB3YA32TNMEIMDQSK7FTC2FKTHJJQK27M45W2LDE4HYI3NM7QEWHKTIP",
@@ -111,7 +120,7 @@
       "expectReasons": [
         "PREAUTH_OR_HASHX_SIGNER"
       ],
-      "pinLedger": 6354403
+      "pinLedger": 6358399
     }
   }
 }

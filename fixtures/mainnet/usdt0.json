@@ -1,5 +1,5 @@
 {
-  "schema": "atropos.bundle/v1",
+  "schema": "atropos.bundle/v2",
   "generator": {
     "name": "atropos",
     "version": "0.1.0"
@@ -16,15 +16,15 @@
     "input": "USDT0:GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q"
   },
   "pin": {
-    "ledger": 66100856,
+    "ledger": 66104841,
     "rpcs": [
       {
         "url": "https://mainnet.sorobanrpc.com",
-        "latestLedger": 66100856
+        "latestLedger": 66104841
       },
       {
         "url": "https://rpc.lightsail.network",
-        "latestLedger": 66100856
+        "latestLedger": 66104841
       }
     ],
     "horizon": "https://horizon.stellar.org"
@@ -37,7 +37,7 @@
         "xdr": "AAAAAAAAAAAmiV7+DnzRfQqAcb+JI+SdlexYym1yDN5NUY5YMvKukwAAAAAC+tJjA8oeYgAAAAMAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAAPLZ+wAAAAAamZzDQ==",
         "lastModifiedLedgerSeq": 63662060,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66100856,
+        "observedAtLedger": 66104841,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -49,7 +49,19 @@
         "xdr": "AAAABgAAAAAAAAABZJyRDui+oWpF2xUm3umVum3WbQ34CbFURsOmR4lTOR0AAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD5VU0RUMDpHQVRJU1hYNkJaNk5DN0lLUUJZMzdDSkQ0U09aTDNDWVpKV1hFREc2SlZJWTRXQlM2S1hKSE42UQAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAFVVNEVDAAAAAAAAAQAAAAAQAAAAEAAAAPAAAABUFkbWluAAAAAAAAEgAAAAE2alluluCm+s2ICLlQclLHOs7EGnalmAk25IsYHV7VnAAAABAAAAABAAAAAQAAAA8AAAAJQXNzZXRJbmZvAAAAAAAAEAAAAAEAAAACAAAADwAAAApBbHBoYU51bTEyAAAAAAARAAAAAQAAAAIAAAAPAAAACmFzc2V0X2NvZGUAAAAAAA4AAAAMVVNEVDAAAAAAAAAAAAAADwAAAAZpc3N1ZXIAAAAAAA0AAAAgJole/g580X0KgHG/iSPknZXsWMptcgzeTVGOWDLyrpM=",
         "lastModifiedLedgerSeq": 63662024,
         "liveUntilLedgerSeq": 68431644,
-        "observedAtLedger": 66100856,
+        "observedAtLedger": 66104841,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      },
+      {
+        "role": "network_config",
+        "key": "AAAACAAAAAo=",
+        "xdr": "AAAACAAAAAoAL3YAAABDgAAfpAAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
+        "lastModifiedLedgerSeq": 59516381,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 66104841,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -61,7 +73,7 @@
         "xdr": "AAAABgAAAAAAAAABNmpZbpbgpvrNiAi5UHJSxzrOxBp2pZgJNuSLGB1e1ZwAAAAUAAAAAQAAABMAAAAAgq68af+DmN6vTOAxu3Ykr5Sa3pksTL6JBlVzXNoNLNoAAAABAAAABAAAABAAAAABAAAAAQAAAA8AAAAISW5zdGFuY2UAAAARAAAAAQAAAAIAAAAPAAAACWV4dGVuZF90bwAAAAAAAAMAB+kAAAAADwAAAAl0aHJlc2hvbGQAAAAAAAADAAelgAAAABAAAAABAAAAAQAAAA8AAAAFT3duZXIAAAAAAAASAAAAAUWeiJM27x6zNRi/AI3TQfz/scuh9SkLuk7bUOEV50fIAAAAEAAAAAEAAAABAAAADwAAAApQZXJzaXN0ZW50AAAAAAARAAAAAQAAAAIAAAAPAAAACWV4dGVuZF90bwAAAAAAAAMAB+kAAAAADwAAAAl0aHJlc2hvbGQAAAAAAAADAAelgAAAABAAAAABAAAAAQAAAA8AAAAIU2FjVG9rZW4AAAASAAAAAWSckQ7ovqFqRdsVJt7plbpt1m0N+AmxVEbDpkeJUzkd",
         "lastModifiedLedgerSeq": 63652614,
         "liveUntilLedgerSeq": 68431644,
-        "observedAtLedger": 66100856,
+        "observedAtLedger": 66104841,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -72,17 +84,39 @@
     "offers": {
       "source": "https://horizon.stellar.org/accounts/GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q/offers",
       "complete": true,
-      "listedIds": []
+      "listedIds": [],
+      "horizonLedger": 66104841,
+      "horizonAccount": {
+        "lastModifiedLedger": 63662060,
+        "subentryCount": 0
+      }
+    },
+    "allowanceScan": {
+      "rpc": "https://mainnet.sorobanrpc.com",
+      "startLedger": 65983882,
+      "endLedger": 66104841,
+      "oldestLedger": 65983882,
+      "complete": true,
+      "events": []
     }
   },
   "result": {
     "status": "UNKNOWN",
+    "integrity": {
+      "ok": true,
+      "errors": []
+    },
     "exitCode": 20,
     "reasons": [
       {
         "code": "DELEGATED_CONTRACT",
         "path": "P8",
         "detail": "SAC admin is contract CA3G…YWGJ: delegated issuance by design; mint rules live in contract code (not audited)"
+      },
+      {
+        "code": "UNVERIFIABLE_SAC_ALLOWANCES",
+        "path": "P9",
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 66772459 (events scanned 65983882..66104841, need from 62994442; no live allowance found among spenders seen)"
       }
     ],
     "paths": [
@@ -134,16 +168,24 @@
         "state": "unknown",
         "reason": "DELEGATED_CONTRACT",
         "detail": "SAC admin is contract CA3G…YWGJ: delegated issuance by design; mint rules live in contract code (not audited)"
+      },
+      {
+        "id": "P9",
+        "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
+        "state": "unknown",
+        "reason": "UNVERIFIABLE_SAC_ALLOWANCES",
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 66772459 (events scanned 65983882..66104841, need from 62994442; no live allowance found among spenders seen)"
       }
     ]
   },
   "notes": [
-    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR."
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65983882..66104841 (RPC retention starts at 65983882)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "b30a658d17bce669b8b860e318560f8a05de0f9c9ea1afdb1663f104c9b30125"
+    "value": "54d5a97b43111ae82085a1d13bc657d472b9d56606e99a600e95bd74e92c7a69"
   }
 }

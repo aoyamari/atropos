@@ -1,70 +1,70 @@
 {
   "network": "testnet",
-  "startedAt": "2026-12-20T23:52:13.519Z",
+  "startedAt": "2026-12-21T01:14:24.816Z",
   "seconds": {
-    "setup": 24.244,
-    "screens": 14.437,
-    "total": 38.681
+    "setup": 22.945,
+    "screens": 25.512,
+    "total": 48.457
   },
   "accounts": {
-    "bank": "GDXPXSNBAVNKIFI7RXKNZGK4DCOETUQF5ONVCVY3LQ2PMKVE5TP7KYI6",
-    "issuerA": "GCI37KQTSKSLZKJN565NIXVZ4ODHHPVVSPR4BFXQQKR5G7Y3RIVKFRAW",
-    "issuerB": "GCLQP4DGI7VZWTBRGSV2X72NHGH3OTVEFOTHKJZCEKVLEAUU6B525A7G",
-    "dave": "GD7CBBETMG32IXJ5ZUQDDZZCACLIPJBCMQDMWTVYRD64EKOHJFSVVKRP",
-    "holder": "GBBLMZZ2J2LZRCA6GI3VYGZSPHO537APCP6R4HVG5RYD5EFN3C2JHBUA"
+    "bank": "GDEH2VKSYLM2ZDRWCJQPSAUSSQ6DRK7TWDBZNF6JSLSN3L3MUSTW7FCG",
+    "issuerA": "GCZLJSKB6H2LEBRNH2KDIVBYD3JFYD3UYJ36G6JA2GJA3L7L7BQJUS35",
+    "issuerB": "GC4PK2YQUOVZKWLGB35LE3BMOJL6XKLBBTITRMQ6BALEYKQF3FG3IA2G",
+    "dave": "GBNJT63EKPTKTMKIKRXGOD4IS7Y4HWZAKK32CNUALTAJFFXNSZZLWXA4",
+    "holder": "GB7ZTNIGTTPVJ3QOU5MLK3FTGHJSD6AJSPEXUVUQO6A7GXG7PABTGEOU"
   },
   "assets": {
-    "A": "ATRA:GCI37KQTSKSLZKJN565NIXVZ4ODHHPVVSPR4BFXQQKR5G7Y3RIVKFRAW",
-    "B": "ATRB:GCLQP4DGI7VZWTBRGSV2X72NHGH3OTVEFOTHKJZCEKVLEAUU6B525A7G",
-    "sacA": "CAJPW5GPZRFY6Q7GAMY3V2ZOEOPSH7ZXDM7N764HX22ITVN7WZU3IQLO",
-    "sacB": "CAGCSWWXTVFA3DAWBL2JSBRAK7IZNXDJFHKMCYIDXKTVXJHF3EMQ22MZ"
+    "A": "ATRA:GCZLJSKB6H2LEBRNH2KDIVBYD3JFYD3UYJ36G6JA2GJA3L7L7BQJUS35",
+    "B": "ATRB:GC4PK2YQUOVZKWLGB35LE3BMOJL6XKLBBTITRMQ6BALEYKQF3FG3IA2G",
+    "sacA": "CBB76A4THE3QGDGNKFRYFGAZM5AO6E537NZYIH4SESPT3JZMOSHCFGKT",
+    "sacB": "CDT4W7GLZDQV5B7SO3CSZIAKQ2KB5UUP22GHIHJIWQ5UB4JJVMZLN5SD"
   },
   "tx": {
     "create_accounts": {
-      "hash": "6cfb8ea41cf9a6a1dba8f642fb1ef5dca10f2febd27be801d7b9b65fdedf18b6",
+      "hash": "3722697f6ed6784dee58f03af7b40a59446f141f7f0b62cd43cec1ca7cdd302d",
       "ok": true,
-      "ledger": 6357417
+      "ledger": 6358403
     },
     "trustlines": {
-      "hash": "399392d86053d02d457c4f38fcd4ab6f566ff10c6e8f780afc393f9ed0b01f9c",
+      "hash": "520477d2a45f07ae89e7c004a5de317ca81d64e2fd08af234cd996b1e8ab32b9",
       "ok": true,
-      "ledger": 6357418
+      "ledger": 6358404
     },
     "deploy_sac_A": {
-      "hash": "cdc5e7f2a8762ebf548ba96563b223b102bde43bd897efa0782a75c1a01eeb41",
+      "hash": "f61ddaeb81747bb73f95358265a0dbfea0b5d7dae43da9cc24fc8c4fda30d082",
       "ok": true,
-      "ledger": 6357418
-    },
-    "deploy_sac_B": {
-      "hash": "82b777dc2918246b3827774e1601b4f35f229d0cb85da916d6b4393d12bfe1a1",
-      "ok": true,
-      "ledger": 6357418
+      "ledger": 6358404
     },
     "sac_A_set_admin_dave": {
-      "hash": "3c9d99ad50f22717b4acbd1b3612a28c303aefe4f22c8b2ca99bc4f8e315272b",
+      "hash": "a980ef7c79d64c6e6123458c45da9401b4682793b16f73e75fd62c0800b5d7b6",
       "ok": true,
-      "ledger": 6357419
+      "ledger": 6358405
     },
     "lock_issuers": {
-      "hash": "8c906aa96e7e8ab86a00154a21dcad4e5e236ee1bf42ff9dc273f331ccbf89c3",
+      "hash": "24d37c1f98dbd4a680520ab00ca86701fda373c95547058c80842cb35e4b1d93",
       "ok": true,
-      "ledger": 6357420
+      "ledger": 6358406
     },
     "mint_A_by_dave": {
-      "hash": "59fd50693c3334a61c7a8b048aaee9f8f10316b3120da5c1885c455862389aff",
+      "hash": "cb40cb329519509af9e403587b9a5279fa5bb43cfcd99b728dcee40cb2a40996",
       "ok": true,
-      "ledger": 6357421
+      "ledger": 6358408
+    },
+    "deploy_sac_B_by_dave": {
+      "hash": "956dd7ea77678ca1d43d8c4a6527531da493a597f7bcb0497f042e6498d9cec7",
+      "ok": true,
+      "ledger": 6358409
     },
     "mint_B_by_dave": {
-      "hash": "f598f554efdb57f21c6d48c8e90d1bbe7fc57bb78d99f6e27ec7f75d84b976b6",
+      "hash": "4a862a2a0ca55981fda07124bb469ead1af505b48cc7bd8103d9fb5d41d3c7b9",
       "ok": false,
-      "ledger": 6357422,
+      "ledger": 6358410,
       "detail": "HostError: Error(Auth, InvalidAction)"
     },
     "mint_B_signed_by_issuerB_key": {
-      "hash": "717051ad84035275a24680d244a047099509f71b2270b5ef2ac58534b0b7643a",
+      "hash": "46c81592cb79d3cf1c5863af7261ccc424188593d7f798d13514d9d0ac4ff25f",
       "ok": false,
-      "ledger": 6357423,
+      "ledger": 6358411,
       "detail": "HostError: Error(Auth, InvalidAction)"
     }
   },
@@ -101,54 +101,67 @@
         }
       }
     },
-    "mintA": {
-      "ok": true,
-      "hash": "59fd50693c3334a61c7a8b048aaee9f8f10316b3120da5c1885c455862389aff",
-      "ledger": 6357421,
-      "balanceBefore": "0",
-      "balanceAfter": "1000000"
-    },
-    "mintB": {
-      "attempts": [
-        {
-          "by": "dave",
-          "ok": false,
-          "hash": "f598f554efdb57f21c6d48c8e90d1bbe7fc57bb78d99f6e27ec7f75d84b976b6",
-          "ledger": 6357422,
-          "detail": "HostError: Error(Auth, InvalidAction)"
-        },
-        {
-          "by": "issuerB master key (weight 0)",
-          "ok": false,
-          "hash": "717051ad84035275a24680d244a047099509f71b2270b5ef2ac58534b0b7643a",
-          "ledger": 6357423,
-          "detail": "HostError: Error(Auth, InvalidAction)"
-        }
-      ],
-      "sacBAdmin": "GCLQP4DGI7VZWTBRGSV2X72NHGH3OTVEFOTHKJZCEKVLEAUU6B525A7G",
-      "issuerB": "GCLQP4DGI7VZWTBRGSV2X72NHGH3OTVEFOTHKJZCEKVLEAUU6B525A7G",
-      "balanceBefore": "0",
-      "balanceAfter": "0"
-    },
-    "check": {
+    "prediction": {
       "A": {
         "status": "MINTABLE",
         "reasons": [
-          "SAC_ADMIN_ACCOUNT"
+          "SAC_ADMIN_ACCOUNT",
+          "UNVERIFIABLE_SAC_ALLOWANCES"
         ],
-        "ledger": 6357423,
-        "digest": "a6179a21247f050513e94f64d1e98ad6d7739da91afd271425d2ec4cee448d0b",
+        "ledger": 6358406,
+        "digest": "41053d252f9589cb0eadbb3b3f1f566600cdfb219e69b95e055b8d681b505112",
         "bundle": "demo-bundle-A.json",
         "verifyOffline": true
       },
       "B": {
         "status": "CAPPED",
         "reasons": [],
-        "ledger": 6357423,
-        "digest": "ccb659558f528813c825fef1d5c54260af538238bfb5acad9031614cf314cfa2",
+        "ledger": 6358406,
+        "digest": "ec8af8ec6d129a2f241aae28763b2351b915ee5c33ae663418b3ee40ad713f40",
         "bundle": "demo-bundle-B.json",
         "verifyOffline": true
       }
+    },
+    "mintA": {
+      "ok": true,
+      "verdict": "accepted",
+      "hash": "cb40cb329519509af9e403587b9a5279fa5bb43cfcd99b728dcee40cb2a40996",
+      "ledger": 6358408,
+      "balanceBefore": "0",
+      "balanceAfter": "1000000"
+    },
+    "mintB": {
+      "deploySacB": {
+        "by": "dave",
+        "hash": "956dd7ea77678ca1d43d8c4a6527531da493a597f7bcb0497f042e6498d9cec7",
+        "ledger": 6358409
+      },
+      "sacBAdmin": "GC4PK2YQUOVZKWLGB35LE3BMOJL6XKLBBTITRMQ6BALEYKQF3FG3IA2G",
+      "issuerB": "GC4PK2YQUOVZKWLGB35LE3BMOJL6XKLBBTITRMQ6BALEYKQF3FG3IA2G",
+      "attempts": [
+        {
+          "by": "dave",
+          "ok": false,
+          "verdict": "rejected",
+          "hash": "4a862a2a0ca55981fda07124bb469ead1af505b48cc7bd8103d9fb5d41d3c7b9",
+          "ledger": 6358410,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        },
+        {
+          "by": "issuerB master key (weight 0)",
+          "ok": false,
+          "verdict": "rejected",
+          "hash": "46c81592cb79d3cf1c5863af7261ccc424188593d7f798d13514d9d0ac4ff25f",
+          "ledger": 6358411,
+          "detail": "HostError: Error(Auth, InvalidAction)"
+        }
+      ],
+      "balanceBefore": "0",
+      "balanceAfter": "0"
+    },
+    "matched": {
+      "A": true,
+      "B": true
     }
   },
   "passed": true

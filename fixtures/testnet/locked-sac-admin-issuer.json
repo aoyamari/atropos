@@ -1,5 +1,5 @@
 {
-  "schema": "atropos.bundle/v1",
+  "schema": "atropos.bundle/v2",
   "generator": {
     "name": "atropos",
     "version": "0.1.0"
@@ -16,11 +16,11 @@
     "input": "ATCAP:GBQ2LWQDQNLPD42VFDIWXFP72KHYU4XBJW545NBT7IAV6K3J7U7CQQ7C"
   },
   "pin": {
-    "ledger": 6354402,
+    "ledger": 6358397,
     "rpcs": [
       {
         "url": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6354402
+        "latestLedger": 6358397
       }
     ],
     "horizon": "https://horizon-testnet.stellar.org"
@@ -33,7 +33,7 @@
         "xdr": "AAAAAAAAAABhpdoDg1bx81Uo0WuV/9KPinLhTbvOtDP6AV8raf0+KAAAABdIduc4AGD1twAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABg9bwAAAAAaygulA==",
         "lastModifiedLedgerSeq": 6354364,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6354402,
+        "observedAtLedger": 6358397,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -44,7 +44,18 @@
         "xdr": "AAAABgAAAAAAAAAB1YV0BVP8Zypk4Ph4f2LeRnyBkPElLGUZzuHmr9+ObfEAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD5BVENBUDpHQlEyTFdRRFFOTFBENDJWRkRJV1hGUDcyS0hZVTRYQkpXNTQ1TkJUN0lBVjZLM0o3VTdDUVE3QwAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAFQVRDQVAAAAAAAAAQAAAAAQAAAAEAAAAPAAAABUFkbWluAAAAAAAAEgAAAAAAAAAAYaXaA4NW8fNVKNFrlf/Sj4py4U27zrQz+gFfK2n9PigAAAAQAAAAAQAAAAEAAAAPAAAACUFzc2V0SW5mbwAAAAAAABAAAAABAAAAAgAAAA8AAAAKQWxwaGFOdW0xMgAAAAAAEQAAAAEAAAACAAAADwAAAAphc3NldF9jb2RlAAAAAAAOAAAADEFUQ0FQAAAAAAAAAAAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIGGl2gODVvHzVSjRa5X/0o+KcuFNu860M/oBXytp/T4o",
         "lastModifiedLedgerSeq": 6354363,
         "liveUntilLedgerSeq": 6475322,
-        "observedAtLedger": 6354402,
+        "observedAtLedger": 6358397,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      },
+      {
+        "role": "network_config",
+        "key": "AAAACAAAAAo=",
+        "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
+        "lastModifiedLedgerSeq": 2332,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 6358397,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -54,13 +65,36 @@
     "offers": {
       "source": "https://horizon-testnet.stellar.org/accounts/GBQ2LWQDQNLPD42VFDIWXFP72KHYU4XBJW545NBT7IAV6K3J7U7CQQ7C/offers",
       "complete": true,
-      "listedIds": []
+      "listedIds": [],
+      "horizonLedger": 6358397,
+      "horizonAccount": {
+        "lastModifiedLedger": 6354364,
+        "subentryCount": 0
+      }
+    },
+    "allowanceScan": {
+      "rpc": "https://soroban-testnet.stellar.org",
+      "startLedger": 6237438,
+      "endLedger": 6358397,
+      "oldestLedger": 6237438,
+      "complete": true,
+      "events": []
     }
   },
   "result": {
-    "status": "CAPPED",
-    "exitCode": 0,
-    "reasons": [],
+    "status": "UNKNOWN",
+    "integrity": {
+      "ok": true,
+      "errors": []
+    },
+    "exitCode": 20,
+    "reasons": [
+      {
+        "code": "UNVERIFIABLE_SAC_ALLOWANCES",
+        "path": "P9",
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 9464763 (events scanned 6237438..6358397, need from 3247998; no live allowance found among spenders seen)"
+      }
+    ],
     "paths": [
       {
         "id": "P1",
@@ -109,16 +143,24 @@
         "title": "contract admin or non-SAC token contract (delegated issuance)",
         "state": "n/a",
         "detail": "SAC admin is not a contract"
+      },
+      {
+        "id": "P9",
+        "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
+        "state": "unknown",
+        "reason": "UNVERIFIABLE_SAC_ALLOWANCES",
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 9464763 (events scanned 6237438..6358397, need from 3247998; no live allowance found among spenders seen)"
       }
     ]
   },
   "notes": [
-    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR."
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 6237438..6358397 (RPC retention starts at 6237438)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "77c75d8c069a32f3c371c0565aebedc3f896b27c7e2a59e20a00f0c2d870cf9c"
+    "value": "2fb857238960ebcf47d7afc718c31346ee15dd3b77b872079e9722229eec3b51"
   }
 }

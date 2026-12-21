@@ -1,5 +1,5 @@
 {
-  "schema": "atropos.bundle/v1",
+  "schema": "atropos.bundle/v2",
   "generator": {
     "name": "atropos",
     "version": "0.1.0"
@@ -11,16 +11,16 @@
   "target": {
     "kind": "asset",
     "code": "BC02",
-    "issuer": "GCEF7D2TB2KR56LZG4RFECOSPO7IBO6O3HJ4NOXB3KU3S567MWOVQCFS",
-    "contractId": "CAFFVHCQSLJMLJXTGAUFC5Y3DCXUKQJICIF4OONYEXCPTR455V3DPKHS",
-    "input": "BC02:GCEF7D2TB2KR56LZG4RFECOSPO7IBO6O3HJ4NOXB3KU3S567MWOVQCFS"
+    "issuer": "GC5HDIC2PWIM27X5KALZOXZQRXLGHQTJNTGKZUOZKOZ4RCION6GTVZ23",
+    "contractId": "CDSBAVMT4ZSPDS2HL4BESUEBWUD6P3GZTR54HGXKCTUZSPKQDOXIVXQN",
+    "input": "BC02:GC5HDIC2PWIM27X5KALZOXZQRXLGHQTJNTGKZUOZKOZ4RCION6GTVZ23"
   },
   "pin": {
-    "ledger": 6357392,
+    "ledger": 6358435,
     "rpcs": [
       {
         "url": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6357392
+        "latestLedger": 6358435
       }
     ],
     "horizon": "https://horizon-testnet.stellar.org"
@@ -29,22 +29,33 @@
     "entries": [
       {
         "role": "issuer_account",
-        "key": "AAAAAAAAAACIX49TDpUe+Xk3IlIJ0nu+gLvO2dPGuuHaqbl332WdWA==",
-        "xdr": "AAAAAAAAAACIX49TDpUe+Xk3IlIJ0nu+gLvO2dPGuuHaqbl332WdWAAAAAAL68GcAGEBjQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhAZAAAAAAayhpuA==",
-        "lastModifiedLedgerSeq": 6357392,
+        "key": "AAAAAAAAAAC6caBafZDNfv1QF5dfMI3WY8JpbMys0dlTs8iJDm+NOg==",
+        "xdr": "AAAAAAAAAAC6caBafZDNfv1QF5dfMI3WY8JpbMys0dlTs8iJDm+NOgAAAAAL68GcAGEFoAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhBaMAAAAAayh+Fw==",
+        "lastModifiedLedgerSeq": 6358435,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6357392,
+        "observedAtLedger": 6358435,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
       },
       {
         "role": "sac_instance",
-        "key": "AAAABgAAAAEKWpxQktLFpvMwKFF3GxivRUEoEgvHObglxPnHne12NwAAABQAAAAB",
+        "key": "AAAABgAAAAHkEFWT5mTxy0dfAklQgbUH5+zZnHvDmuoU6Zk9UBuuigAAABQAAAAB",
         "xdr": null,
         "lastModifiedLedgerSeq": null,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6357392,
+        "observedAtLedger": 6358435,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      },
+      {
+        "role": "network_config",
+        "key": "AAAACAAAAAo=",
+        "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
+        "lastModifiedLedgerSeq": 2332,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 6358435,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -54,19 +65,29 @@
       {
         "op": "createStellarAssetContract",
         "rpc": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6357392,
+        "latestLedger": 6358435,
         "ok": true,
         "error": null
       }
     ],
     "offers": {
-      "source": "https://horizon-testnet.stellar.org/accounts/GCEF7D2TB2KR56LZG4RFECOSPO7IBO6O3HJ4NOXB3KU3S567MWOVQCFS/offers",
+      "source": "https://horizon-testnet.stellar.org/accounts/GC5HDIC2PWIM27X5KALZOXZQRXLGHQTJNTGKZUOZKOZ4RCION6GTVZ23/offers",
       "complete": true,
-      "listedIds": []
-    }
+      "listedIds": [],
+      "horizonLedger": 6358435,
+      "horizonAccount": {
+        "lastModifiedLedger": 6358435,
+        "subentryCount": 0
+      }
+    },
+    "allowanceScan": null
   },
   "result": {
     "status": "CAPPED",
+    "integrity": {
+      "ok": true,
+      "errors": []
+    },
     "exitCode": 0,
     "reasons": [],
     "paths": [
@@ -74,7 +95,7 @@
         "id": "P1",
         "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
         "state": "closed",
-        "detail": "issuer GCEF…QCFS: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
+        "detail": "issuer GC5H…VZ23: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
       },
       {
         "id": "P2",
@@ -110,24 +131,30 @@
         "id": "P7",
         "title": "merged / non-existent issuer (re-creatable by key holder)",
         "state": "closed",
-        "detail": "issuer GCEF…QCFS exists"
+        "detail": "issuer GC5H…VZ23 exists"
       },
       {
         "id": "P8",
         "title": "contract admin or non-SAC token contract (delegated issuance)",
         "state": "n/a",
         "detail": "SAC admin is not a contract"
+      },
+      {
+        "id": "P9",
+        "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
+        "state": "closed",
+        "detail": "SAC never deployed: no allowance can exist, and the locked issuer can never sign approve() on a future SAC"
       }
     ]
   },
   "notes": [
-    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR.",
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
     "\"never deployed\" for the SAC rests on createStellarAssetContract simulation results recorded at the given ledgers (re-check with verify --online)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "161b0051cda696d7751f01e46483b11d937fe0dbd1a703b42e2936672c69de0b"
+    "value": "84c08753feb11a13249e594ecd1a75d40112dc466aa40ce6b97c0a3492a25d7a"
   }
 }

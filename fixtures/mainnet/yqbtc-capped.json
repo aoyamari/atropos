@@ -1,5 +1,5 @@
 {
-  "schema": "atropos.bundle/v1",
+  "schema": "atropos.bundle/v2",
   "generator": {
     "name": "atropos",
     "version": "0.1.0"
@@ -16,15 +16,15 @@
     "input": "yQBTC:GBMUGKI6P4QKNHX5GMKKWDD746WP3HUM5SPH5MSNZUW3VXDTA6S4ALDZ"
   },
   "pin": {
-    "ledger": 66100856,
+    "ledger": 66104842,
     "rpcs": [
       {
         "url": "https://mainnet.sorobanrpc.com",
-        "latestLedger": 66100856
+        "latestLedger": 66104842
       },
       {
         "url": "https://rpc.lightsail.network",
-        "latestLedger": 66100856
+        "latestLedger": 66104842
       }
     ],
     "horizon": "https://horizon.stellar.org"
@@ -37,7 +37,7 @@
         "xdr": "AAAAAAAAAABZQykefyCmnv0zFKsMf+es/Z6M7J5+sk3NLbrccwelwAAAAAAAmJaBA0SOzQAAAAAAAAAAAAAAAAAAAAAAAAAQcWZzc3lzLmdpdGh1Yi5pbwAAAAAAAAAAAAAAAA==",
         "lastModifiedLedgerSeq": 56065357,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66100856,
+        "observedAtLedger": 66104842,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -49,7 +49,19 @@
         "xdr": "AAAABgAAAAAAAAABT9KCXyPMzijSoeZmJwZoGUowo7rKP4rDtY3ErlcIhPAAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD55UUJUQzpHQk1VR0tJNlA0UUtOSFg1R01LS1dERDc0NldQM0hVTTVTUEg1TVNOWlVXM1ZYRFRBNlM0QUxEWgAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAFeVFCVEMAAAAAAAAQAAAAAQAAAAEAAAAPAAAABUFkbWluAAAAAAAAEgAAAAAAAAAAWUMpHn8gpp79MxSrDH/nrP2ejOyefrJNzS263HMHpcAAAAAQAAAAAQAAAAEAAAAPAAAACUFzc2V0SW5mbwAAAAAAABAAAAABAAAAAgAAAA8AAAAKQWxwaGFOdW0xMgAAAAAAEQAAAAEAAAACAAAADwAAAAphc3NldF9jb2RlAAAAAAAOAAAADHlRQlRDAAAAAAAAAAAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIFlDKR5/IKae/TMUqwx/56z9nozsnn6yTc0tutxzB6XA",
         "lastModifiedLedgerSeq": 64216681,
         "liveUntilLedgerSeq": 66290280,
-        "observedAtLedger": 66100856,
+        "observedAtLedger": 66104842,
+        "sources": [
+          "https://mainnet.sorobanrpc.com",
+          "https://rpc.lightsail.network"
+        ]
+      },
+      {
+        "role": "network_config",
+        "key": "AAAACAAAAAo=",
+        "xdr": "AAAACAAAAAoAL3YAAABDgAAfpAAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
+        "lastModifiedLedgerSeq": 59516381,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 66104842,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -60,11 +72,28 @@
     "offers": {
       "source": "https://horizon.stellar.org/accounts/GBMUGKI6P4QKNHX5GMKKWDD746WP3HUM5SPH5MSNZUW3VXDTA6S4ALDZ/offers",
       "complete": true,
-      "listedIds": []
+      "listedIds": [],
+      "horizonLedger": 66104842,
+      "horizonAccount": {
+        "lastModifiedLedger": 56065357,
+        "subentryCount": 0
+      }
+    },
+    "allowanceScan": {
+      "rpc": "https://mainnet.sorobanrpc.com",
+      "startLedger": 65983883,
+      "endLedger": 66104842,
+      "oldestLedger": 65983883,
+      "complete": true,
+      "events": []
     }
   },
   "result": {
     "status": "CAPPED",
+    "integrity": {
+      "ok": true,
+      "errors": []
+    },
     "exitCode": 0,
     "reasons": [],
     "paths": [
@@ -115,16 +144,23 @@
         "title": "contract admin or non-SAC token contract (delegated issuance)",
         "state": "n/a",
         "detail": "SAC admin is not a contract"
+      },
+      {
+        "id": "P9",
+        "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
+        "state": "closed",
+        "detail": "issuer unable to sign since <= ledger 56065357; every allowance it ever granted expired by ledger 59175756 < pin 66104842"
       }
     ]
   },
   "notes": [
-    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR."
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65983883..66104842 (RPC retention starts at 65983883)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "6beb6aa40cf2126a17a6c4ee3f9630b62e2312d719490b5dbbe4494725185fd2"
+    "value": "47edc4b296ac12406c31fade397dcea6ebb8fc8e5ff8134d5f4d3d6147f68a12"
   }
 }

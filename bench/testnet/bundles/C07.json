@@ -1,5 +1,5 @@
 {
-  "schema": "atropos.bundle/v1",
+  "schema": "atropos.bundle/v2",
   "generator": {
     "name": "atropos",
     "version": "0.1.0"
@@ -11,16 +11,16 @@
   "target": {
     "kind": "asset",
     "code": "BC07",
-    "issuer": "GCYEM55MKW2AGBWRTR5UOVZ5NYNOXIAZD643WUHGU2Z7ZWVG5EITQXWW",
-    "contractId": "CAAMOJHIRZHEDKJVTP6DP72VR4I5OBECMOLBVR25YFWWEV5CU5VOVUVX",
-    "input": "BC07:GCYEM55MKW2AGBWRTR5UOVZ5NYNOXIAZD643WUHGU2Z7ZWVG5EITQXWW"
+    "issuer": "GB577RGDA5B6XLUGL4ZLMGOES73BFZMKYSXYV3SVE3JZPUNMKKPS7BRB",
+    "contractId": "CCMZJAXZPKQI6SW64E7O655B4DOSH4XTYYYZ7W5X4TXUATVBHX7OGVHM",
+    "input": "BC07:GB577RGDA5B6XLUGL4ZLMGOES73BFZMKYSXYV3SVE3JZPUNMKKPS7BRB"
   },
   "pin": {
-    "ledger": 6357400,
+    "ledger": 6358443,
     "rpcs": [
       {
         "url": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6357400
+        "latestLedger": 6358443
       }
     ],
     "horizon": "https://horizon-testnet.stellar.org"
@@ -29,33 +29,44 @@
     "entries": [
       {
         "role": "issuer_account",
-        "key": "AAAAAAAAAACwRnesVbQDBtGce0dXPW4a66AZH7m7UOams/zapukROA==",
-        "xdr": "AAAAAAAAAACwRnesVbQDBtGce0dXPW4a66AZH7m7UOams/zapukROAAAAAAL68GcAGEBjQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhAZgAAAAAayhp4A==",
-        "lastModifiedLedgerSeq": 6357400,
+        "key": "AAAAAAAAAAB7/8TDB0PrroZfMrYZxJf2EuWKxK+K7lUm05fRrFKfLw==",
+        "xdr": "AAAAAAAAAAB7/8TDB0PrroZfMrYZxJf2EuWKxK+K7lUm05fRrFKfLwAAAAAL68GcAGEFoAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhBasAAAAAayh+Pw==",
+        "lastModifiedLedgerSeq": 6358443,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6357400,
+        "observedAtLedger": 6358443,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
       },
       {
         "role": "sac_instance",
-        "key": "AAAABgAAAAEAxyTojk5BqTWb/Df/VY8R1wSCY5Yax13BbWJXoqdq6gAAABQAAAAB",
-        "xdr": "AAAABgAAAAAAAAABAMck6I5OQak1m/w3/1WPEdcEgmOWGsddwW1iV6KnauoAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1CQzA3OkdDWUVNNTVNS1cyQUdCV1JUUjVVT1ZaNU5ZTk9YSUFaRDY0M1dVSEdVMlo3WldWRzVFSVRRWFdXAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEQkMwNwAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAARB09sh4ACbK6wpogpf/sblTQFNSv20bHugAR2//0X0lAAAAEAAAAAEAAAABAAAADwAAAAlBc3NldEluZm8AAAAAAAAQAAAAAQAAAAIAAAAPAAAACUFscGhhTnVtNAAAAAAAABEAAAABAAAAAgAAAA8AAAAKYXNzZXRfY29kZQAAAAAADgAAAARCQzA3AAAADwAAAAZpc3N1ZXIAAAAAAA0AAAAgsEZ3rFW0AwbRnHtHVz1uGuugGR+5u1DmprP82qbpETg=",
-        "lastModifiedLedgerSeq": 6357399,
-        "liveUntilLedgerSeq": 6478355,
-        "observedAtLedger": 6357400,
+        "key": "AAAABgAAAAGZlIL5eqCPSt7hPu93oeDdI/LzxjGf27fk70BOoT3+4wAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAABmZSC+Xqgj0re4T7vd6Hg3SPy88Yxn9u35O9ATqE9/uMAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1CQzA3OkdCNTc3UkdEQTVCNlhMVUdMNFpMTUdPRVM3M0JGWk1LWVNYWVYzU1ZFM0paUFVOTUtLUFM3QlJCAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEQkMwNwAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAQPZbjNUCHaI9Cspmve7Q5u0Sflxh/UmvrgIGeTq223OAAAAEAAAAAEAAAABAAAADwAAAAlBc3NldEluZm8AAAAAAAAQAAAAAQAAAAIAAAAPAAAACUFscGhhTnVtNAAAAAAAABEAAAABAAAAAgAAAA8AAAAKYXNzZXRfY29kZQAAAAAADgAAAARCQzA3AAAADwAAAAZpc3N1ZXIAAAAAAA0AAAAge//EwwdD666GXzK2GcSX9hLlisSviu5VJtOX0axSny8=",
+        "lastModifiedLedgerSeq": 6358442,
+        "liveUntilLedgerSeq": 6479398,
+        "observedAtLedger": 6358443,
+        "sources": [
+          "https://soroban-testnet.stellar.org"
+        ]
+      },
+      {
+        "role": "network_config",
+        "key": "AAAACAAAAAo=",
+        "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
+        "lastModifiedLedgerSeq": 2332,
+        "liveUntilLedgerSeq": null,
+        "observedAtLedger": 6358443,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
       },
       {
         "role": "admin_contract_instance",
-        "key": "AAAABgAAAAEQdPbIeAAmyusKaIKX/7G5U0BTUr9tGx7oAEdv/9F9JQAAABQAAAAB",
-        "xdr": "AAAABgAAAAAAAAABEHT2yHgAJsrrCmiCl/+xuVNAU1K/bRse6ABHb//RfSUAAAAUAAAAAQAAABMAAAAAP0QViWC3FxMvU+/NIaHg29eJ76Q8iXkD7tjln2gaGcMAAAAA",
-        "lastModifiedLedgerSeq": 6357398,
-        "liveUntilLedgerSeq": 6478357,
-        "observedAtLedger": 6357400,
+        "key": "AAAABgAAAAED2W4zVAh2iPQrKZr3u0ObtEn5cYf1Jr64CBnk6tttzgAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAABA9luM1QIdoj0Kyma97tDm7RJ+XGH9Sa+uAgZ5Orbbc4AAAAUAAAAAQAAABMAAAAAP0QViWC3FxMvU+/NIaHg29eJ76Q8iXkD7tjln2gaGcMAAAAA",
+        "lastModifiedLedgerSeq": 6358441,
+        "liveUntilLedgerSeq": 6479400,
+        "observedAtLedger": 6358443,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -63,19 +74,41 @@
     ],
     "sacDeploySimulation": [],
     "offers": {
-      "source": "https://horizon-testnet.stellar.org/accounts/GCYEM55MKW2AGBWRTR5UOVZ5NYNOXIAZD643WUHGU2Z7ZWVG5EITQXWW/offers",
+      "source": "https://horizon-testnet.stellar.org/accounts/GB577RGDA5B6XLUGL4ZLMGOES73BFZMKYSXYV3SVE3JZPUNMKKPS7BRB/offers",
       "complete": true,
-      "listedIds": []
+      "listedIds": [],
+      "horizonLedger": 6358443,
+      "horizonAccount": {
+        "lastModifiedLedger": 6358443,
+        "subentryCount": 0
+      }
+    },
+    "allowanceScan": {
+      "rpc": "https://soroban-testnet.stellar.org",
+      "startLedger": 6237484,
+      "endLedger": 6358443,
+      "oldestLedger": 6237484,
+      "complete": true,
+      "events": []
     }
   },
   "result": {
     "status": "UNKNOWN",
+    "integrity": {
+      "ok": true,
+      "errors": []
+    },
     "exitCode": 20,
     "reasons": [
       {
         "code": "DELEGATED_CONTRACT",
         "path": "P8",
-        "detail": "SAC admin is contract CAIH…KVVD: delegated issuance by design; mint rules live in contract code (not audited)"
+        "detail": "SAC admin is contract CAB5…4CTY: delegated issuance by design; mint rules live in contract code (not audited)"
+      },
+      {
+        "code": "UNVERIFIABLE_SAC_ALLOWANCES",
+        "path": "P9",
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 9468842 (events scanned 6237484..6358443, need from 3248044; no live allowance found among spenders seen)"
       }
     ],
     "paths": [
@@ -83,7 +116,7 @@
         "id": "P1",
         "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
         "state": "closed",
-        "detail": "issuer GCYE…QXWW: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
+        "detail": "issuer GB57…7BRB: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
       },
       {
         "id": "P2",
@@ -101,7 +134,7 @@
         "id": "P4",
         "title": "SAC Admin account (instance storage Vec[Symbol(\"Admin\")])",
         "state": "n/a",
-        "detail": "SAC admin is contract CAIH…KVVD (see P8)"
+        "detail": "SAC admin is contract CAB5…4CTY (see P8)"
       },
       {
         "id": "P5",
@@ -119,24 +152,32 @@
         "id": "P7",
         "title": "merged / non-existent issuer (re-creatable by key holder)",
         "state": "closed",
-        "detail": "issuer GCYE…QXWW exists"
+        "detail": "issuer GB57…7BRB exists"
       },
       {
         "id": "P8",
         "title": "contract admin or non-SAC token contract (delegated issuance)",
         "state": "unknown",
         "reason": "DELEGATED_CONTRACT",
-        "detail": "SAC admin is contract CAIH…KVVD: delegated issuance by design; mint rules live in contract code (not audited)"
+        "detail": "SAC admin is contract CAB5…4CTY: delegated issuance by design; mint rules live in contract code (not audited)"
+      },
+      {
+        "id": "P9",
+        "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
+        "state": "unknown",
+        "reason": "UNVERIFIABLE_SAC_ALLOWANCES",
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 9468842 (events scanned 6237484..6358443, need from 3248044; no live allowance found among spenders seen)"
       }
     ]
   },
   "notes": [
-    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR."
+    "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 6237484..6358443 (RPC retention starts at 6237484)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "c423d866371b5fdf14b3b62747e0434e6dc6f1634bb500c9900b5e13b24ac5a7"
+    "value": "5b575b8d922dbfae113477d77e2f49273f42cdedfa8a82c93a23fde28357ef88"
   }
 }
