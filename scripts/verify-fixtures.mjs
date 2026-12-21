@@ -7,6 +7,10 @@ const run = JSON.parse(readFileSync(new URL('../docs/golden-run/demo-run.json', 
 for (const n of ['A', 'B']) m[`docs/golden-run/demo-bundle-${n}.json`] = { expectStatus: run.screens.prediction[n].status };
 const bench = JSON.parse(readFileSync(new URL('../bench/testnet/results.json', import.meta.url)));
 for (const r of bench.results) m[`bench/testnet/${r.atropos.bundle}`] = { expectStatus: r.atropos.status };
+for (const d of ['run-1', 'run-2']) {
+  const cr = JSON.parse(readFileSync(new URL(`../docs/ceremony/${d}/ceremony-run.json`, import.meta.url)));
+  for (const b of cr.bundles) m[`docs/ceremony/${d}/${b.file}`] = { expectStatus: 'CAPPED' };
+}
 let fail = 0;
 for (const name of Object.keys(m)) {
   try {
@@ -17,5 +21,5 @@ for (const name of Object.keys(m)) {
     console.log(`${ok ? 'PASS' : 'FAIL'} ${name.padEnd(46)} ${r.recomputedStatus}`);
   } catch (e) { fail++; console.log(`FAIL ${name} ${e.message.split('\n')[0]}`); }
 }
-console.log(fail ? `${fail} failed` : `all ${Object.keys(m).length} bundles (fixtures + golden demo + bench) verify offline`);
+console.log(fail ? `${fail} failed` : `all ${Object.keys(m).length} bundles (fixtures + golden demo + ceremony + bench) verify offline`);
 process.exit(fail ? 1 : 0);

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { computeDigest, jcs, sealBundle, validateBundle, verifyBundleOffline, type Bundle } from '../src/index.js';
+import { computeDigest, deriveResult, jcs, sealBundle, validateBundle, verifyBundleOffline, type Bundle } from '../src/index.js';
 
 const root = join(import.meta.dirname, '..', '..', '..', 'fixtures');
 const manifest = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8')) as { fixtures: Record<string, { target: string; expectStatus: string; expectReasons: string[] }> };
@@ -269,6 +269,31 @@ describe('recorded testnet runs (golden demo + benchmark) re-verify offline', ()
       expect(v.recomputed!.status).toBe(run.screens.prediction[n].status);
       expect(v.recomputedDigest).toBe(run.screens.prediction[n].digest);
     });
+  }
+  for (const runDir of ['run-1', 'run-2']) {
+    const cr = JSON.parse(readFileSync(join(repo, 'docs/ceremony', runDir, 'ceremony-run.json'), 'utf8')) as { passed: boolean; bundles: { file: string; status: string; digest: string }[] };
+    for (const cb of cr.bundles) {
+      it(`ceremony ${runDir} ${cb.file} => ${cb.status}`, () => {
+        expect(cr.passed).toBe(true);
+        const b = JSON.parse(readFileSync(join(repo, 'docs/ceremony', runDir, cb.file), 'utf8')) as Bundle;
+        const v = verifyBundleOffline(b);
+        expect(v.ok).toBe(true);
+        expect(v.recomputed!.status).toBe('CAPPED');
+        expect(v.recomputedDigest).toBe(cb.digest);
+        if (b.evidence.ceremonyTxs?.some((t) => t.role === 'sac_deploy')) {
+          // Without the ceremony transactions the same live-SAC evidence is UNKNOWN: the txs carry the P9 closure.
+          const { ceremonyTxs: _c, ...rest } = b.evidence;
+          void _c;
+          expect(deriveResult({ ...b, evidence: rest }).result.status).toBe('UNKNOWN');
+          // A ceremony tx tampered by one byte fails closed (P0).
+          const t0 = b.evidence.ceremonyTxs[0]!;
+          const bad = { ...b, evidence: { ...b.evidence, ceremonyTxs: [{ ...t0, hash: t0.hash.replace(/^./, (ch) => (ch === '0' ? '1' : '0')) }, ...b.evidence.ceremonyTxs.slice(1)] } };
+          const r = deriveResult(bad);
+          expect(r.result.status).toBe('UNKNOWN');
+          expect(r.integrityErrors.join()).toMatch(/hash does not match/);
+        }
+      });
+    }
   }
   const bench = JSON.parse(readFileSync(join(repo, 'bench/testnet/results.json'), 'utf8')) as { results: { id: string; atropos: { status: string; bundle: string; digest: string } }[] };
   for (const r of bench.results) {

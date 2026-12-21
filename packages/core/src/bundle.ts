@@ -1,6 +1,6 @@
-import { createHash } from 'node:crypto';
+import { sha256 } from '@noble/hashes/sha2.js';
 import { classify } from './classify.js';
-import { ENTRY_ROLES, factsFromEvidence, type Evidence, type Target } from './evidence.js';
+import { ENTRY_ROLES, TX_ROLES, factsFromEvidence, type Evidence, type Target } from './evidence.js';
 import type { Classification } from './types.js';
 
 /**
@@ -80,8 +80,9 @@ function cmpUtf16(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/** Pure-JS SHA-256 (works in Node and in the browser verifier). */
 export function sha256Hex(s: string): string {
-  return createHash('sha256').update(s, 'utf8').digest('hex');
+  return Array.from(sha256(new TextEncoder().encode(s)), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 export function computeDigest(b: Omit<Bundle, 'digest'> | Bundle): string {
@@ -131,6 +132,9 @@ export function validateBundle(b: unknown): string[] {
       e.push('evidence.offers malformed');
     const s = ev.allowanceScan;
     if (!(s === null || (isObj(s) && isInt(s.startLedger) && isInt(s.endLedger) && isInt(s.oldestLedger) && typeof s.complete === 'boolean' && Array.isArray(s.events)))) e.push('evidence.allowanceScan malformed');
+    const ct = ev.ceremonyTxs;
+    if (ct !== undefined && !(Array.isArray(ct) && ct.every((x) => isObj(x) && TX_ROLES.includes(x.role as never) && isStr(x.hash) && /^[0-9a-f]{64}$/.test(x.hash) && isInt(x.ledger) && isStr(x.envelopeXdr) && isStr(x.resultXdr) && isStr(x.resultMetaXdr) && isStr(x.rpc))))
+      e.push('evidence.ceremonyTxs malformed');
   }
   const r = b.result;
   if (!isObj(r) || !['CAPPED', 'MINTABLE', 'UNKNOWN'].includes(r.status as string) || !Array.isArray(r.paths) || !Array.isArray(r.reasons) || !isObj(r.integrity)) e.push('result malformed');

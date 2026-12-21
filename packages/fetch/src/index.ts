@@ -19,6 +19,8 @@ import {
   type Evidence,
   type SimDeployEvidence,
   type Target,
+  type TxEvidence,
+  type TxRole,
 } from '@atropos/core';
 import { Account, Address, Asset, Networks, Operation, TransactionBuilder, xdr } from '@stellar/stellar-sdk/base';
 
@@ -31,7 +33,8 @@ export interface NetworkConfig {
   horizon: string;
 }
 
-const LOCAL_BASE = (process.env.ATROPOS_LOCAL_URL ?? 'http://localhost:8000').replace(/\/$/, '');
+// Browser-safe: `process` does not exist in the web verifier.
+const LOCAL_BASE = ((typeof process !== 'undefined' ? process.env?.ATROPOS_LOCAL_URL : undefined) ?? 'http://localhost:8000').replace(/\/$/, '');
 
 export const NETWORKS: Record<'mainnet' | 'testnet' | 'local', NetworkConfig> = {
   mainnet: { name: 'mainnet', passphrase: Networks.PUBLIC, rpcs: ['https://mainnet.sorobanrpc.com', 'https://rpc.lightsail.network'], horizon: 'https://horizon.stellar.org' },
@@ -49,6 +52,8 @@ export interface FetchOptions {
   retries?: number;
   timeoutMs?: number;
   log?: (msg: string) => void;
+  /** Ceremony transactions to fetch with getTransaction and record in the bundle (issuer lock, SAC deploy). */
+  ceremonyTxs?: { role: TxRole; hash: string }[];
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -267,6 +272,25 @@ export async function scanApproveEvents(net: NetworkConfig, sac: string, issuer:
   }
 }
 
+/** getTransaction on each RPC until one returns SUCCESS; the raw XDR is recorded and re-checked offline. */
+export async function getTxEvidence(net: NetworkConfig, role: TxRole, hash: string, o: FetchOptions = {}): Promise<TxEvidence> {
+  const h = hash.toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(h)) throw new Error(`${role}: tx hash must be 64 hex chars`);
+  let last = '';
+  for (const url of net.rpcs) {
+    try {
+      const r = await rpcCall(url, 'getTransaction', { hash: h }, o);
+      if (r?.status === 'SUCCESS' && typeof r.envelopeXdr === 'string') {
+        return { role, hash: h, ledger: Number(r.ledger), envelopeXdr: r.envelopeXdr, resultXdr: r.resultXdr, resultMetaXdr: r.resultMetaXdr, rpc: url };
+      }
+      last = `${url}: ${r?.status ?? 'no result'}${r?.oldestLedger ? ` (retention from ledger ${r.oldestLedger})` : ''}`;
+    } catch (e) {
+      last = `${url}: ${(e as Error).message}`;
+    }
+  }
+  throw new Error(`${role} tx ${h.slice(0, 8)} not available as SUCCESS on any RPC (${last})`);
+}
+
 export type ParsedTarget = { kind: 'asset'; code: string; issuer: string } | { kind: 'contract'; contractId: string };
 
 export function parseTarget(input: string): ParsedTarget {
@@ -361,7 +385,12 @@ export async function collectBundle(input: string, net: NetworkConfig, o: FetchO
   }
 
   const evidence: Evidence = { entries, sacDeploySimulation: sims, offers, allowanceScan };
-  const pinLedger = Math.max(...entries.map((e) => e.observedAtLedger), ...sims.map((s) => s.latestLedger), allowanceScan?.endLedger ?? 0);
+  if (o.ceremonyTxs?.length) {
+    evidence.ceremonyTxs = [];
+    for (const t of o.ceremonyTxs) evidence.ceremonyTxs.push(await getTxEvidence(net, t.role, t.hash, o));
+    notes.push('Ceremony transactions (issuer lock / SAC deploy) are recorded as raw getTransaction XDR; their hashes, success and ledger-entry changes are re-checked offline.');
+  }
+  const pinLedger = Math.max(...entries.map((e) => e.observedAtLedger), ...sims.map((s) => s.latestLedger), allowanceScan?.endLedger ?? 0, ...(evidence.ceremonyTxs ?? []).map((t) => t.ledger));
   if (net.rpcs.length > 1 && entries.some((e) => e.sources.length < net.rpcs.length)) notes.push('not every RPC answered; evidence from a subset of RPCs');
   notes.push('Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.');
   if (allowanceScan) notes.push(`SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers ${allowanceScan.startLedger}..${allowanceScan.endLedger} (RPC retention starts at ${allowanceScan.oldestLedger}).`);

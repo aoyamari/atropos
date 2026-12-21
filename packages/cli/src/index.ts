@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BUNDLE_SCHEMA, jcs, verifyBundleOffline, type Bundle, type Classification } from '@atropos/core';
 import { collectBundle, NETWORKS, networkByName, VERSION } from '@atropos/fetch';
-import { runBench, runDemo } from '@atropos/lab';
+import { runBench, runCeremony, runDemo } from '@atropos/lab';
 
 const EXIT_ERROR = 1;
 
@@ -10,6 +10,9 @@ const HELP = `atropos ${VERSION} - Don't trust a locked issuer. Verify every min
 
 Usage:
   atropos check <CODE:ISSUER | C...> [--network mainnet|testnet] [--json] [--out bundle.json]
+                [--lock-tx HASH] [--deploy-tx HASH]
+  atropos ceremony [--network testnet|local] [--code ATRC] [--supply 1000000] [--deploy-sac-after-lock] [--out-dir DIR]
+  atropos scan [--network mainnet|testnet] [--out-dir docs] [--list FILE]
   atropos verify <bundle.json> [--online] [--json]
   atropos demo [--network testnet|local] [--keep] [--out-dir DIR]
   atropos bench testnet [--concurrency N] [--out-dir DIR] [--only C01,C04]
@@ -17,7 +20,9 @@ Usage:
 Exit codes (check): 0 = CAPPED, 10 = MINTABLE, 20 = UNKNOWN, 1 = error
 Exit codes (verify): 0 = bundle verifies (and, with --online, live verdict unchanged), 2 = mismatch, 1 = error
 check/verify network access is read-only (getLedgerEntries, simulateTransaction, Horizon GET).
-demo/bench WRITE to testnet (or a local quickstart) with ephemeral in-memory keys: 1 Friendbot call, nothing on disk.
+--lock-tx/--deploy-tx record those transactions (RPC getTransaction) so a SAC deployed after the issuer lock is CAPPED.
+ceremony issues a fixed supply, locks the issuer before any SAC exists, and writes CAPPED bundles + ceremony-run.json.
+demo/bench/ceremony WRITE to testnet (or a local quickstart) with ephemeral in-memory keys: 1 Friendbot call, nothing on disk.
   demo writes demo-bundle-A.json + demo-bundle-B.json to --out-dir (default .);
   --keep also writes demo-run.json (public keys, tx hashes, timings) and demo-transcript.txt.
   --network local uses stellar/quickstart at http://localhost:8000 (override: ATROPOS_LOCAL_URL).`;
@@ -34,10 +39,16 @@ interface Args {
   keep: boolean;
   concurrency: number;
   only?: string[];
+  lockTx?: string;
+  deployTx?: string;
+  code: string;
+  supply: bigint;
+  deploySacAfterLock: boolean;
+  list?: string;
 }
 
 function parseArgs(argv: string[]): Args {
-  const a: Args = { pos: [], network: 'mainnet', networkGiven: false, json: false, online: false, keep: false, concurrency: 4 };
+  const a: Args = { pos: [], network: 'mainnet', networkGiven: false, json: false, online: false, keep: false, concurrency: 4, code: 'ATRC', supply: 1_000_000n, deploySacAfterLock: false };
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i]!;
     if (t === '--network' || t === '-n') {
@@ -52,7 +63,16 @@ function parseArgs(argv: string[]): Args {
       const v = argv[++i];
       if (!v) throw new Error('--out-dir needs a path');
       a.outDir = v;
-    } else if (t === '--only') a.only = (argv[++i] ?? '').split(',').filter(Boolean);
+    } else if (t === '--lock-tx') a.lockTx = argv[++i];
+    else if (t === '--deploy-tx') a.deployTx = argv[++i];
+    else if (t === '--code') a.code = argv[++i] ?? '';
+    else if (t === '--supply') {
+      const v = argv[++i] ?? '';
+      if (!/^[1-9][0-9]{0,11}$/.test(v)) throw new Error('--supply must be a positive integer (whole units)');
+      a.supply = BigInt(v);
+    } else if (t === '--deploy-sac-after-lock') a.deploySacAfterLock = true;
+    else if (t === '--list') a.list = argv[++i];
+    else if (t === '--only') a.only = (argv[++i] ?? '').split(',').filter(Boolean);
     else if (t === '--concurrency') a.concurrency = Math.max(1, Number(argv[++i] ?? 4));
     else if (t === '--out' || t === '-o') {
       const v = argv[++i];
@@ -94,7 +114,8 @@ async function cmdCheck(a: Args): Promise<number> {
   const input = a.pos[0];
   if (!input) throw new Error('check needs a target: CODE:ISSUER or C...');
   const log = (m: string) => process.stderr.write(c('2', `[atropos] ${m}\n`));
-  const bundle = await collectBundle(input, NETWORKS[a.network], { log });
+  const ceremonyTxs = [...(a.lockTx ? [{ role: 'issuer_lock' as const, hash: a.lockTx }] : []), ...(a.deployTx ? [{ role: 'sac_deploy' as const, hash: a.deployTx }] : [])];
+  const bundle = await collectBundle(input, NETWORKS[a.network], { log, ...(ceremonyTxs.length ? { ceremonyTxs } : {}) });
   if (a.out) writeFileSync(a.out, JSON.stringify(bundle, null, 2) + '\n');
   if (a.json) process.stdout.write(JSON.stringify(bundle, null, 2) + '\n');
   else {
@@ -123,7 +144,9 @@ async function cmdVerify(a: Args): Promise<number> {
   if (a.online) {
     const net = networkByName(b.network.name);
     if (net.passphrase !== b.network.passphrase) throw new Error('bundle network passphrase does not match a known network');
-    const live = await collectBundle(b.target.input, net, { log: (m) => process.stderr.write(`[atropos] ${m}\n`) });
+    // Re-fetch the same ceremony transactions (by hash) so the live verdict is judged on the same kind of evidence.
+    const ceremonyTxs = (b.evidence.ceremonyTxs ?? []).map((t) => ({ role: t.role, hash: t.hash }));
+    const live = await collectBundle(b.target.input, net, { log: (m) => process.stderr.write(`[atropos] ${m}\n`), ...(ceremonyTxs.length ? { ceremonyTxs } : {}) });
     const recorded = new Map(b.evidence.entries.map((e) => [e.key, e]));
     const changed: { role: string; change: string }[] = [];
     for (const e of live.evidence.entries) {
@@ -180,6 +203,28 @@ async function cmdDemo(a: Args): Promise<number> {
   return run.passed ? 0 : 2;
 }
 
+async function cmdCeremony(a: Args): Promise<number> {
+  const network = a.networkGiven ? a.network : 'testnet';
+  if (network === 'mainnet') throw new Error('ceremony writes transactions: use --network testnet or local');
+  const transcript: string[] = [];
+  const outDir = a.outDir ?? '.';
+  const run = await runCeremony({
+    network,
+    outDir,
+    code: a.code,
+    supply: a.supply,
+    deploySacAfterLock: a.deploySacAfterLock,
+    color: !!color,
+    print: (s) => {
+      process.stdout.write(s + '\n');
+      transcript.push(stripAnsi(s));
+    },
+    log: (s) => process.stderr.write(c('2', `[atropos] ${s}\n`)),
+  });
+  writeFileSync(`${outDir}/ceremony-transcript.txt`, transcript.join('\n') + '\n');
+  return run.passed ? 0 : 2;
+}
+
 async function cmdBench(a: Args): Promise<number> {
   if (a.pos[0] !== 'testnet') throw new Error('usage: atropos bench testnet');
   const outDir = a.outDir ?? 'bench/testnet';
@@ -203,6 +248,7 @@ async function main(): Promise<number> {
   if (a.cmd === 'verify') return cmdVerify(a);
   if (a.cmd === 'demo') return cmdDemo(a);
   if (a.cmd === 'bench') return cmdBench(a);
+  if (a.cmd === 'ceremony') return cmdCeremony(a);
   if (a.cmd === 'version' || a.cmd === '--version') {
     process.stdout.write(`${VERSION}\n`);
     return 0;

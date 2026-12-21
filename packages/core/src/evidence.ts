@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- decoded XDR unions are walked structurally */
-import { Address, Asset, Contract, Keypair, StrKey, xdr } from '@stellar/stellar-sdk/base';
+import { Address, Asset, Contract, Keypair, StrKey, TransactionBuilder, xdr } from '@stellar/stellar-sdk/base';
 import type { AccountFacts, AdminRef, ContractFacts, Facts, SignerFact } from './types.js';
+import { authorityOf } from './weights.js';
 
 /** One raw ledger entry exactly as returned by Soroban RPC getLedgerEntries (or absent). */
 export type EntryRole =
@@ -52,11 +53,31 @@ export interface AllowanceScanEvidence {
   events: { ledger: number; contractId: string; topic: string[]; value: string }[]; // raw base64 ScVal
 }
 
+/**
+ * A transaction recorded by `atropos ceremony` (or `check --lock-tx/--deploy-tx`), exactly as RPC getTransaction
+ * returned it. Offline, its hash is recomputed from the envelope + network passphrase, its result must be success,
+ * and the ledger-entry changes in its meta must show what its role claims.
+ */
+export type TxRole = 'issuer_lock' | 'sac_deploy';
+export const TX_ROLES: TxRole[] = ['issuer_lock', 'sac_deploy'];
+
+export interface TxEvidence {
+  role: TxRole;
+  hash: string; // hex, = sha256(network id || envelope tagged tx)
+  ledger: number; // RPC-attested; must equal lastModifiedLedgerSeq of the entries the tx changed
+  envelopeXdr: string;
+  resultXdr: string;
+  resultMetaXdr: string;
+  rpc: string;
+}
+
 export interface Evidence {
   entries: EntryEvidence[];
   sacDeploySimulation: SimDeployEvidence[];
   offers: OffersEvidence;
   allowanceScan: AllowanceScanEvidence | null;
+  /** Optional (ceremony): the issuer-lock tx and, if any, the SAC-deploy tx. Absent in plain `check` bundles. */
+  ceremonyTxs?: TxEvidence[];
 }
 
 export type Target =
@@ -203,6 +224,118 @@ export function decodeOffer(dataB64: string): { seller: string; offerId: string;
     selling: sell.isNative() ? 'native' : { code: sell.getCode(), issuer: sell.getIssuer() ?? '' },
     amount: o.amount.toString(),
   };
+}
+
+
+// ---------------------------------------------------------------- transactions (ceremony)
+
+export interface EntryChange {
+  type: 'created' | 'updated' | 'restored' | 'removed' | 'state';
+  key: string; // base64 LedgerKey
+  data: string | null; // base64 LedgerEntryData (null for removed)
+  lastModifiedLedgerSeq: number | null;
+}
+
+/** Every ledger-entry change in a TransactionMeta (v1..v4), in apply order: txChangesBefore, per-op changes, txChangesAfter. */
+export function metaChanges(metaB64: string): EntryChange[] {
+  const m: any = xdr.TransactionMeta.fromXDR(metaB64, 'base64');
+  const arm: any = m[Object.keys(m).find((k) => k !== 'type') ?? ''];
+  if (!arm || typeof arm !== 'object') throw new Error('unsupported TransactionMeta');
+  const lists: any[][] = [];
+  if (Array.isArray(arm.txChangesBefore)) lists.push(arm.txChangesBefore);
+  for (const op of Array.isArray(arm.operations) ? arm.operations : []) if (Array.isArray(op?.changes)) lists.push(op.changes);
+  if (Array.isArray(arm.txChangesAfter)) lists.push(arm.txChangesAfter);
+  const out: EntryChange[] = [];
+  for (const list of lists) {
+    for (const c of list) {
+      const t: string = c.type;
+      if (t === 'ledgerEntryRemoved') {
+        out.push({ type: 'removed', key: c.removed.toXDR('base64'), data: null, lastModifiedLedgerSeq: null });
+        continue;
+      }
+      const arm2 = t === 'ledgerEntryCreated' ? c.created : t === 'ledgerEntryUpdated' ? c.updated : t === 'ledgerEntryRestored' ? c.restored : t === 'ledgerEntryState' ? c.state : undefined;
+      if (!arm2) continue;
+      const data: string = arm2.data.toXDR('base64');
+      const kind = t === 'ledgerEntryCreated' ? 'created' : t === 'ledgerEntryUpdated' ? 'updated' : t === 'ledgerEntryRestored' ? 'restored' : 'state';
+      let key: string;
+      try {
+        key = keyOfEntryData(data);
+      } catch {
+        continue; // entry types Atropos never needs (trustlines, ttl, ...)
+      }
+      out.push({ type: kind, key, data, lastModifiedLedgerSeq: Number(arm2.lastModifiedLedgerSeq) });
+    }
+  }
+  return out;
+}
+
+export function txHashHex(envelopeB64: string, passphrase: string): string {
+  const tx = TransactionBuilder.fromXDR(envelopeB64, passphrase);
+  return Array.from(tx.hash(), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export function txSucceeded(resultB64: string): boolean {
+  const r: any = xdr.TransactionResult.fromXDR(resultB64, 'base64');
+  const t = r?.result?.type ?? r?.result?.switch?.()?.name;
+  return t === 'txSuccess' || t === 'txFeeBumpInnerSuccess';
+}
+
+export interface CeremonyCheck {
+  lockLedger: number | null; // ledger where the issuer entry became unable to authorize (from tx meta)
+  deployLedger: number | null; // ledger where the SAC instance entry was CREATED (from tx meta)
+  errors: string[];
+}
+
+/**
+ * Validate ceremony transactions. A fully locked account (no signer weight can reach max(MED,1) or max(HIGH,1))
+ * can never change its own signers or thresholds again, so "locked in the post-state of tx L" means locked at
+ * every ledger >= L. If the SAC instance was created at D > L, no approve(from = issuer) was ever authorizable.
+ */
+export function checkCeremonyTxs(passphrase: string, pinLedger: number, issuer: string, contractId: string, txs: TxEvidence[]): CeremonyCheck {
+  const errors: string[] = [];
+  let lockLedger: number | null = null;
+  let deployLedger: number | null = null;
+  for (const r of TX_ROLES) if (txs.filter((t) => t.role === r).length > 1) errors.push(`ceremony tx role ${r} appears more than once`);
+  for (const t of txs) {
+    const tag = `ceremony ${t.role} tx ${t.hash.slice(0, 8)}`;
+    if (!TX_ROLES.includes(t.role)) {
+      errors.push(`unknown ceremony tx role ${String(t.role)}`);
+      continue;
+    }
+    try {
+      if (txHashHex(t.envelopeXdr, passphrase) !== t.hash) {
+        errors.push(`${tag}: hash does not match envelope on this network`);
+        continue;
+      }
+      if (!txSucceeded(t.resultXdr)) {
+        errors.push(`${tag}: transaction did not succeed`);
+        continue;
+      }
+      if (t.ledger > pinLedger) errors.push(`${tag}: ledger ${t.ledger} > pin ${pinLedger}`);
+      const changes = metaChanges(t.resultMetaXdr);
+      if (t.role === 'issuer_lock') {
+        const k = accountKey(issuer);
+        const post = changes.filter((c) => c.key === k && (c.type === 'updated' || c.type === 'created')).pop();
+        if (!post || !post.data) errors.push(`${tag}: meta does not change the issuer account`);
+        else if (post.lastModifiedLedgerSeq !== t.ledger) errors.push(`${tag}: issuer change lastModified ${post.lastModifiedLedgerSeq} != tx ledger ${t.ledger}`);
+        else {
+          const acc = decodeAccount(issuer, { role: 'issuer_account', key: k, xdr: post.data, lastModifiedLedgerSeq: t.ledger, liveUntilLedgerSeq: null, observedAtLedger: t.ledger, sources: [] });
+          if (authorityOf(acc).authority !== 'no') errors.push(`${tag}: issuer can still authorize after this tx`);
+          else lockLedger = t.ledger;
+        }
+      } else {
+        const k = instanceKey(contractId);
+        const created = changes.find((c) => c.key === k && c.type === 'created');
+        if (!created || !created.data) errors.push(`${tag}: meta does not CREATE the SAC instance entry`);
+        else if (created.lastModifiedLedgerSeq !== t.ledger) errors.push(`${tag}: instance created at ${created.lastModifiedLedgerSeq} != tx ledger ${t.ledger}`);
+        else if (!decodeInstance(created.data).isStellarAsset) errors.push(`${tag}: created instance is not a stellar_asset executable`);
+        else deployLedger = t.ledger;
+      }
+    } catch (err) {
+      errors.push(`${tag}: undecodable (${(err as Error).message})`);
+    }
+  }
+  return { lockLedger, deployLedger, errors };
 }
 
 // ---------------------------------------------------------------- evidence -> facts
@@ -414,12 +547,19 @@ export function factsFromEvidence(network: { name: string; passphrase: string },
     const v = decodeAllowance(ae.xdr);
     if (v.amount > 0n && v.liveUntil >= pinLedger) liveSpenders.push({ spender: sp, amount: v.amount.toString(), liveUntil: v.liveUntil });
   }
+  let sacCreatedAfterLock: { lockLedger: number; deployLedger: number } | null = null;
+  if (ev.ceremonyTxs && ev.ceremonyTxs.length) {
+    const cc = checkCeremonyTxs(network.passphrase, pinLedger, asset.issuer, contractId, ev.ceremonyTxs);
+    errs.push(...cc.errors);
+    if (!cc.errors.length && cc.lockLedger !== null && cc.deployLedger !== null && cc.lockLedger < cc.deployLedger) sacCreatedAfterLock = { lockLedger: cc.lockLedger, deployLedger: cc.deployLedger };
+  }
   facts.allowances = {
     maxEntryTTL,
     lockUpperBound: ie?.lastModifiedLedgerSeq ?? null,
     eventWindow: scan && scan.complete ? { from: scan.startLedger, to: scan.endLedger } : null,
     liveSpenders,
     unreadSpenders,
+    ...(sacCreatedAfterLock ? { sacCreatedAfterLock } : {}),
   };
   return done();
 }

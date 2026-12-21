@@ -108,6 +108,8 @@ export interface Facts {
     eventWindow: { from: number; to: number } | null; // ledgers fully scanned for approve(from = issuer) events
     liveSpenders: { spender: string; amount: string; liveUntil: number }[]; // amount > 0 and liveUntil >= pin
     unreadSpenders: string[]; // seen in approve events but allowance entry missing from evidence
+    /** Ceremony: tx meta shows the issuer locked at lockLedger and the SAC instance CREATED at deployLedger > lockLedger. */
+    sacCreatedAfterLock?: { lockLedger: number; deployLedger: number };
   };
   /** Evidence-integrity problems found while turning evidence into facts. Non-empty => UNKNOWN. */
   evidenceErrors?: string[];

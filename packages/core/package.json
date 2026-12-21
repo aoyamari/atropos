@@ -12,6 +12,7 @@
     }
   },
   "dependencies": {
+    "@noble/hashes": "2.5.1",
     "@stellar/stellar-sdk": "17.5.0"
   }
 }

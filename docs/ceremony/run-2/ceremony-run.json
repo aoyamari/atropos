@@ -1,0 +1,103 @@
+{
+  "network": "testnet",
+  "startedAt": "2026-12-21T01:54:14.578Z",
+  "seconds": 41.011,
+  "asset": "ATRC:GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR",
+  "sac": "CAZJYUSS46IXLFIKEUIOPLHJL7FPX3NB7DIQE6TK32JLMPJHCSWPXRSZ",
+  "supplyStroops": "10000000000000",
+  "accounts": {
+    "bank": "GAWJJWNCFD75TVPN4YHNI2RHVHYDHC2N4ZGXAXXQZ3RQEH5UDFHWHZ54",
+    "issuer": "GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR",
+    "treasury": "GBHSXDGTGSEOO6M6DS5N7HH55A4VKZVWUGOUTXOOM5VTVLUTRJSXBNFD",
+    "stranger": "GBSHIAKLA2R7AMIM4NOSM4FOBNHBMZLPZI3NZJXDHIYNWVYXBPO25VHD"
+  },
+  "tx": {
+    "create_accounts": {
+      "hash": "a59e2ff2c7d36687b0704f45c1a68c44c295c14a4199ef6f6f2197765ab3551b",
+      "ok": true,
+      "ledger": 6358881
+    },
+    "trust_and_issue": {
+      "hash": "7888da70fe3b14b97fdbdec1cf255365f68905fc6e837d939a44b88f4ad2eefd",
+      "ok": true,
+      "ledger": 6358882
+    },
+    "lock_issuer": {
+      "hash": "d59a5432bbe3261f1274be83d21f910e86dd77349dd0ae3fb3c5da70df6eb102",
+      "ok": true,
+      "ledger": 6358883
+    },
+    "create_stranger": {
+      "hash": "f25abfaab470a675038207448c04915dd776fab553fc06e2e390551e676621b2",
+      "ok": true,
+      "ledger": 6358884
+    },
+    "deploy_sac_by_stranger": {
+      "hash": "c1a30eb50b7afe6793299465ed102d58468b15132a7ccfdec517ab54ecb86888",
+      "ok": true,
+      "ledger": 6358885
+    },
+    "mint_signed_by_issuer_key": {
+      "hash": "0aee6e37b83f78814e20dea4e87319795a0156f218e7459cafeafd9538a51df6",
+      "ok": false,
+      "ledger": 6358886,
+      "detail": "HostError: Error(Auth, InvalidAction)",
+      "verdict": "rejected"
+    },
+    "approve_from_issuer_signed_by_issuer_key": {
+      "hash": "c4a22824d047e7b5272d0f3d0394c3d14e041eb004206c60f8348353bc84f80a",
+      "ok": false,
+      "ledger": 6358887,
+      "detail": "HostError: Error(Auth, InvalidAction)",
+      "verdict": "rejected"
+    }
+  },
+  "preflight": {
+    "flags": 0,
+    "numSubEntries": 0,
+    "signers": 0,
+    "sacAbsentBeforeLock": true,
+    "horizonOffers": 0
+  },
+  "bundles": [
+    {
+      "file": "ceremony-bundle.json",
+      "status": "CAPPED",
+      "reasons": [],
+      "ledger": 6358883,
+      "digest": "7e9cc38667ca39412c85cf18f22dc9f55ae634b0360c45c394a1b7c68a88c62a",
+      "verifyOffline": true,
+      "ceremonyTxs": [
+        "issuer_lock:d59a5432bbe3261f1274be83d21f910e86dd77349dd0ae3fb3c5da70df6eb102"
+      ]
+    },
+    {
+      "file": "ceremony-bundle-after-deploy.json",
+      "status": "CAPPED",
+      "reasons": [],
+      "ledger": 6358887,
+      "digest": "79fe3d9a873959c158c704891ee6a4b3dd260281b2f613187093a90206378c86",
+      "verifyOffline": true,
+      "ceremonyTxs": [
+        "issuer_lock:d59a5432bbe3261f1274be83d21f910e86dd77349dd0ae3fb3c5da70df6eb102",
+        "sac_deploy:c1a30eb50b7afe6793299465ed102d58468b15132a7ccfdec517ab54ecb86888"
+      ]
+    }
+  ],
+  "afterLock": {
+    "sacAdmin": "GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR",
+    "adminIsLockedIssuer": true,
+    "mint": "rejected",
+    "approve": "rejected",
+    "supplyBefore": "10000000000000",
+    "supplyAfter": "10000000000000",
+    "withoutCeremonyTxs": {
+      "status": "UNKNOWN",
+      "reasons": [
+        "UNVERIFIABLE_SAC_ALLOWANCES"
+      ]
+    }
+  },
+  "passed": true,
+  "failures": []
+}

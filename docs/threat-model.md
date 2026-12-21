@@ -84,8 +84,42 @@ Assumptions behind P9 (stated, not proven by the bundle):
   locked less than ~180 days before the pin, events can detect a live allowance but cannot prove absence. That case
   is `UNKNOWN`, by design. This is why freshly locked testnet assets with a live SAC show `UNKNOWN` and not `CAPPED`.
 
-A future `atropos ceremony` can turn this into a positive proof by locking the issuer **before** deploying the SAC
-(no SAC means no allowance) and recording both transactions.
+### Ceremony: lock before the SAC exists (`atropos ceremony`)
+
+`atropos ceremony` closes P9 with positive evidence instead of an event window:
+
+1. issue the supply, preflight on RPC (issuer flags 0, no subentries so no offers and no extra signers, SAC absent);
+2. **lock the issuer** (master 0, thresholds 0/0/0, no signers) while the SAC does not exist;
+3. `check` right away: SAC never deployed (proven) => P5 and P9 closed => `CAPPED`;
+4. optional `--deploy-sac-after-lock`: a third party deploys the SAC (Admin = the locked issuer). The bundle records the
+   lock tx and the deploy tx (`evidence.ceremonyTxs`, raw `getTransaction` XDR).
+
+Offline rules for `evidence.ceremonyTxs` (any failure is a P0 integrity error, so `UNKNOWN`):
+
+| check | why |
+|---|---|
+| hash = sha256(network id ‖ tagged tx) recomputed from the envelope and the bundle's passphrase | the tx is bound to this network and cannot be swapped |
+| `TransactionResult` is `txSUCCESS` (or fee-bump inner success) | a failed tx changes nothing |
+| tx ledger ≤ pin, at most one tx per role | same ordering rule as every other piece of evidence |
+| `issuer_lock`: the last created/updated issuer-account entry in the meta has `lastModifiedLedgerSeq` = tx ledger, and in that post-state no signer weight reaches `max(MED,1)` or `max(HIGH,1)` | locked at ledger L |
+| `sac_deploy`: the meta has a `created` (not `restored`) change for the SAC instance key of the target, a `stellar_asset` executable, with `lastModifiedLedgerSeq` = tx ledger | the instance first existed at ledger D |
+
+If both pass and L < D, P9 is closed: a fully locked account can never change its signers or thresholds again (that
+needs HIGH authority), so it is locked at every ledger ≥ L. Soroban checks a G account's `require_auth` against the
+account's signers **at execution time** (a signature made before the lock carries weight 0 after it), so no
+`approve(from = issuer)` was authorizable on a SAC that only exists from D > L. A live allowance found in the evidence
+still wins (MINTABLE): the ceremony never overrides a positive finding.
+
+Measured on testnet twice in a row (`docs/ceremony/run-1`, `run-2`): after the lock, a stranger deploys the SAC,
+`SAC.mint` and `SAC.approve(from = issuer)` signed with the issuer's own key are both rejected on-chain
+(`Error(Auth, InvalidAction)`), the treasury balance is unchanged, a plain `check` says `UNKNOWN
+(UNVERIFIABLE_SAC_ALLOWANCES)` and `check --lock-tx … --deploy-tx …` says `CAPPED`.
+
+Trust added by a ceremony bundle: that the RPC's `getTransaction` reported the real ledger of each tx (the ledger is
+cross-checked against `lastModifiedLedgerSeq` inside the meta, which is part of the hashed result set, but the meta
+itself is RPC-served). RPC transaction retention is about 7 days, so `--lock-tx/--deploy-tx` must be recorded soon
+after the ceremony; the bundle keeps the raw XDR forever. A bundle made before the SAC deploy correctly changes to
+`UNKNOWN` under `verify --online` once a SAC appears; re-check with both tx hashes.
 
 ## Out of scope
 
