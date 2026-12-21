@@ -40,6 +40,20 @@ await page.waitForTimeout(500);
 const tampered = await page.$$eval('.result', (els) => els.filter((e) => e.closest('[hidden]') === null).map((e) => ({ overall: e.querySelector('.overall')?.textContent, bad: [...e.querySelectorAll('.checks li.bad')].map((l) => l.textContent.slice(0, 60)) })));
 results.tampered = tampered;
 if (tampered[0]?.overall !== 'FAILED') fail(`tampered bundle not rejected: ${JSON.stringify(tampered)}`);
+const badgeOf = () => page.$$eval('.result', (els) => els.filter((e) => e.closest('[hidden]') === null).map((e) => ({ overall: e.querySelector('.overall')?.textContent, badge: e.querySelector('.verdict.big')?.textContent })));
+// digest-only tamper of a CAPPED bundle: the verdict still re-derives to CAPPED, the badge must say INVALID
+const j2 = JSON.parse(txt); j2.digest.value = (j2.digest.value[0] === '0' ? '1' : '0') + j2.digest.value.slice(1);
+await page.fill('textarea', JSON.stringify(j2));
+await page.getByRole('button', { name: 'Verify offline' }).click();
+await page.waitForTimeout(500);
+results.digestTamper = await badgeOf();
+if (results.digestTamper[0]?.overall !== 'FAILED' || results.digestTamper[0]?.badge !== 'INVALID') fail(`digest tamper not INVALID: ${JSON.stringify(results.digestTamper)}`);
+// duplicate JSON property name: rejected before JSON.parse, badge INVALID
+await page.fill('textarea', txt.replace(/^\{/, '{"digest":"x",'));
+await page.getByRole('button', { name: 'Verify offline' }).click();
+await page.waitForTimeout(500);
+results.duplicateKey = await badgeOf();
+if (results.duplicateKey[0]?.overall !== 'FAILED' || results.duplicateKey[0]?.badge !== 'INVALID') fail(`duplicate key not INVALID: ${JSON.stringify(results.duplicateKey)}`);
 
 if (live) {
   for (const [name, expect] of [['ZOMB', 'CAPPED'], ['BLND', 'UNKNOWN'], ['USDT0', 'UNKNOWN']]) {

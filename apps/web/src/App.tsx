@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { BUNDLE_SCHEMA, PATH_TITLES, verifyBundleOffline, type Bundle, type Classification, type OfflineVerify, type PathResult, type Status } from '@atropos/core';
+import { BUNDLE_SCHEMA, PATH_TITLES, verifyBundleOffline, verifyBundleText, type Bundle, type Classification, type OfflineVerify, type PathResult, type Status } from '@atropos/core';
 import { collectBundle, horizonOnlyView, NETWORKS, parseTarget, VERSION, type HorizonOnlyView } from '@atropos/fetch';
 
 type Net = 'mainnet' | 'testnet';
@@ -116,14 +116,14 @@ function DesignNote({ r }: { r: Classification }) {
 function HorizonCompare({ hz, status }: { hz: HorizonOnlyView; status: Status }) {
   const atroposGreen = status === 'CAPPED';
   const row = (name: string, desc: string, v: { verdict: string; why: string }) => {
-    const falseGreen = v.verdict === 'green' && !atroposGreen;
+    const differs = v.verdict === 'green' && !atroposGreen;
     return (
-      <tr key={name} className={falseGreen ? 'fg' : ''}>
+      <tr key={name} className={differs ? 'fg' : ''}>
         <td className="mono">{name}</td>
         <td className="muted small">{desc}</td>
         <td>
           <span className={`hv hv-${v.verdict}`}>{v.verdict === 'green' ? 'looks capped' : 'can mint'}</span>
-          {falseGreen && <span className="fgtag">false green</span>}
+          {differs && <span className="fgtag" title="Horizon-only says capped, Atropos does not. Not a mint test: on-chain ground truth is measured only in the testnet benchmark.">differs from Horizon-only</span>}
         </td>
         <td className="mono small">{v.why}</td>
       </tr>
@@ -323,12 +323,6 @@ interface OfflineItem {
 }
 
 function verifyCounted(name: string, text: string): OfflineItem {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch (e) {
-    return { name, raw: null, v: verifyBundleOffline(null), ms: 0, netRequests: 0, parseError: (e as Error).message };
-  }
   // Count network calls made while verifying (there should be none): wrap fetch for the duration.
   const orig = window.fetch;
   let n = 0;
@@ -337,13 +331,14 @@ function verifyCounted(name: string, text: string): OfflineItem {
     return orig(...a);
   }) as typeof fetch;
   const t0 = performance.now();
-  let v: OfflineVerify;
+  let v: OfflineVerify & { value: unknown };
   try {
-    v = verifyBundleOffline(raw);
+    // Same path as the CLI: duplicate JSON property names are refused before JSON.parse; never throws.
+    v = verifyBundleText(text);
   } finally {
     window.fetch = orig;
   }
-  return { name, raw, v, ms: performance.now() - t0, netRequests: n };
+  return { name, raw: v.value ?? null, v, ms: performance.now() - t0, netRequests: n };
 }
 
 function OfflineVerifier({ samples, load }: { samples: Sample[]; load: { id: string; n: number } | null }) {
@@ -447,20 +442,22 @@ function OfflineResult({ it }: { it: OfflineItem }) {
   if (it.parseError) return <div className="error">{it.name}: not valid JSON ({it.parseError})</div>;
   const recorded = b?.result?.status;
   const recomputed = v.recomputed?.status;
+  // A bundle that fails any check gets INVALID first: never show a green verdict for unverified bytes.
   return (
     <div className="result">
       <div className="head">
-        {recomputed ? <VerdictBadge status={recomputed} big /> : <VerdictBadge status="INVALID" big />}
+        <VerdictBadge status={v.ok && recomputed ? recomputed : 'INVALID'} big />
         <div>
           <div className="mono">{it.name}</div>
           <div className="muted small">
-            {b?.target?.input ?? '?'} · {b?.network?.name ?? '?'} · pinned ledger {b?.pin?.ledger ?? '?'}
+            {v.schemaOk ? `${b?.target?.input} · ${b?.network?.name} · pinned ledger ${b?.pin?.ledger}` : 'not a valid bundle: nothing in it is trusted'}
+            {!v.ok && recomputed ? ` · re-derived ${recomputed} from unverified evidence (shown for diagnosis only)` : ''}
           </div>
         </div>
         <span className={`overall ${v.ok ? 'ok' : 'bad'}`}>{v.ok ? 'VERIFIED' : 'FAILED'}</span>
       </div>
       <ul className="checks">
-        <Check ok={v.schemaOk} label={`schema ${BUNDLE_SCHEMA}`} detail={v.schemaErrors.length ? v.schemaErrors.join('; ') : undefined} />
+        <Check ok={v.schemaOk} label={`schema ${BUNDLE_SCHEMA} (strict; duplicate JSON keys refused before parsing)`} detail={v.schemaErrors.length ? v.schemaErrors.join('; ') : undefined} />
         <Check ok={v.digestOk} label="SHA-256 over RFC 8785 JCS matches the recorded digest" detail={v.recomputedDigest ? `recomputed sha256:${v.recomputedDigest}${b?.digest?.value && b.digest.value !== v.recomputedDigest ? `\nrecorded   sha256:${b.digest.value}` : ''}` : undefined} />
         <Check ok={v.integrityErrors.length === 0 && v.schemaOk} label="evidence integrity (keys recomputed from XDR, nothing after the pin, ceremony tx hashes + meta)" detail={v.integrityErrors.length ? v.integrityErrors.join('; ') : undefined} />
         <Check ok={v.resultOk} label={`verdict re-derived in the browser: ${recomputed ?? '-'} (recorded ${recorded ?? '-'})`} />
@@ -468,9 +465,9 @@ function OfflineResult({ it }: { it: OfflineItem }) {
       </ul>
       {v.recomputed && (
         <>
-          <Reasons r={v.recomputed} />
-          <DesignNote r={v.recomputed} />
-          <details open>
+          {v.ok && <Reasons r={v.recomputed} />}
+          {v.ok && <DesignNote r={v.recomputed} />}
+          <details open={v.ok}>
             <summary>Mint paths P1–P9 (re-derived)</summary>
             <PathTable paths={v.recomputed.paths} />
           </details>
