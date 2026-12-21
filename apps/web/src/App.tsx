@@ -358,6 +358,8 @@ function OfflineVerifier({ samples, load }: { samples: Sample[]; load: { id: str
       const s = samples.find((x) => x.id === id);
       if (!s) return;
       setErr(null);
+      setItems([]);
+      setBlurb(null);
       try {
         const texts = await Promise.all(s.files.map((f) => fetch(`${import.meta.env.BASE_URL}samples/${f}`).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${f}: HTTP ${r.status}`))))));
         setBlurb(`${s.title}: ${s.blurb}`);

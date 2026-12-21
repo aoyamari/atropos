@@ -1,5 +1,7 @@
+# The two sha256 sources allow only the inline script/style that Netlify's free-plan badge (/.netlify/scripts/hud,
+# injected at the edge, not removable on this plan) adds. No 'unsafe-inline'.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://mainnet.sorobanrpc.com https://rpc.lightsail.network https://soroban-testnet.stellar.org https://horizon.stellar.org https://horizon-testnet.stellar.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='; style-src 'self' 'sha256-9AJ8psxt7vhs/GkW/tUigvm6Yd5xqjNGJyZlJqRD2/Y='; img-src 'self' data:; connect-src 'self' https://mainnet.sorobanrpc.com https://rpc.lightsail.network https://soroban-testnet.stellar.org https://horizon.stellar.org https://horizon-testnet.stellar.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()

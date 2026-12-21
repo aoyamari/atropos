@@ -8,6 +8,9 @@ re-created, pre-auth / hash(x) signers authorize things you cannot see, and an a
 keeps minting after the lock (measured on testnet: `docs/p9-allowance-test.md`). Atropos checks every mint path (P1–P9) and
 returns one of three verdicts, with an **evidence bundle** anyone can re-check.
 
+**Web verifier (static, no backend): https://atropos-verifier.netlify.app**: live check from public RPCs, or drop a
+bundle to re-derive its verdict offline in the browser.
+
 It is not a generic risk scanner and it does not audit contract code. An evidence bundle is raw ledger XDR pinned to a
 ledger, canonicalized with RFC 8785 (JCS) and hashed with SHA-256. It is evidence you can re-derive, not a cryptographic proof.
 
@@ -57,6 +60,48 @@ All network calls are read-only: `getLedgerEntries` and `simulateTransaction` on
 `mainnet.sorobanrpc.com` + `rpc.lightsail.network`, results must be byte-identical), `getEvents` for approve events, Horizon `GET` for the
 offer list (counted only if complete and as fresh as the RPC snapshot).
 
+## Ceremony: a fixed supply that is CAPPED at once
+
+```sh
+npx atropos ceremony --network testnet [--code ATRC] [--supply 1000000] [--deploy-sac-after-lock] [--out-dir DIR]
+npx atropos check CODE:ISSUER --network testnet --lock-tx <hash> --deploy-tx <hash>
+```
+
+Issue the supply, preflight on RPC (issuer flags clear, no subentries so no offers or extra signers, no SAC), then **lock the
+issuer before any SAC exists**. `check` right after is `CAPPED`: no SAC means no allowance (P9) and the deploy simulation
+proves "never deployed" (P5). With `--deploy-sac-after-lock`, a stranger deploys the SAC; its Admin is the locked issuer,
+`SAC.mint` and `SAC.approve(from = issuer)` signed with the issuer's own key are rejected on-chain, a plain `check` says
+`UNKNOWN (UNVERIFIABLE_SAC_ALLOWANCES)`, and a `check` that records the lock tx and the deploy tx (`evidence.ceremonyTxs`)
+says `CAPPED`: the tx meta shows the issuer locked at ledger L and the SAC instance created at D > L, re-checked offline
+(hash, success, ledger-entry changes). Two consecutive testnet passes: `docs/ceremony/` (~40 s each, 1 Friendbot call).
+
+## Scan: reproducible mainnet / testnet report
+
+```sh
+npx atropos scan --network mainnet     # list: scan/mainnet.json -> docs/mainnet-scan.{md,json} + docs/scan-bundles/mainnet/
+npx atropos scan --network testnet     # golden demo + ceremony assets, plain and with lock/deploy tx
+```
+
+Mainnet entries must be byte-identical on both RPCs. Last run (`docs/mainnet-scan.md`), 11 assets: `CAPPED` ZOMB, yQBTC;
+`MINTABLE` XLD (largest issuer is merged: re-creatable, not burned), USDC, EURC; `UNKNOWN` BLND, USDT0, BLNT, XLD (TXLD
+issuer) (contract admin: programmable issuance by design, not a bug), AQUA (P9), ZYW (archived SAC). Horizon-only
+checkers say green on 9 of the 11.
+
+## Web verifier
+
+`apps/web` (Vite + React + TypeScript) imports `@atropos/core` and `@atropos/fetch` directly: the browser calls
+`mainnet.sorobanrpc.com`, `rpc.lightsail.network`, `soroban-testnet.stellar.org` and Horizon (all CORS-open). Two modes:
+**Live Check** (`CODE:ISSUER` or `C…`, mainnet/testnet: verdict, P1–P9, Horizon-only B0/B1/B2 vs Atropos, bundle download)
+and **Offline Bundle Verifier** (drop/paste a bundle: schema, JCS SHA-256 digest, verdict re-derived with zero network
+requests). 1-click presets: BLND, USDT0, ZOMB, and the samples Demo A vs B, C21 P9 allowance trap, ceremony
+(`apps/web/public/samples/`, byte-identical to the recorded bundles). Strict CSP in `apps/web/public/_headers`.
+
+```sh
+npm run build                                       # also builds apps/web/dist
+npm run preview -w @atropos/web                     # http://localhost:4317
+node apps/web/scripts/smoke.mjs http://localhost:4317/ --live   # headless check (needs Chrome; CHROME_PATH)
+```
+
 ## Demo: two locked issuers, only one is capped (prediction first)
 
 ```sh
@@ -99,8 +144,11 @@ verdict equal to each case's expectation, and 0 Atropos false greens.
 
 - `packages/core`: pure, no network. `weights.ts`, `paths.ts`, `classify.ts`, `evidence.ts` (XDR → facts), `bundle.ts` (`atropos.bundle/v2`: runtime schema validation, JCS, SHA-256).
 - `packages/fetch`: Horizon + multi-RPC adapter with retry and ledger pinning.
-- `packages/lab`: testnet/local transaction helpers, `demo`, and the benchmark harness (`src/bench/`). Writes only with ephemeral in-memory keys.
-- `packages/cli`: the `atropos` command.
+- `packages/lab`: testnet/local transaction helpers, `demo`, `ceremony`, `scan`, and the benchmark harness (`src/bench/`). Writes only with ephemeral in-memory keys.
+- `packages/cli`: the `atropos` command (`check`, `verify`, `ceremony`, `scan`, `demo`, `bench`).
+- `apps/web`: the static web verifier.
+- `scan/`: asset lists for `atropos scan`; reports in `docs/{mainnet,testnet}-scan.{md,json}`, bundles in `docs/scan-bundles/`.
+- `docs/ceremony/`: two recorded `atropos ceremony` runs.
 - `bench/testnet/`: benchmark results (`results.md`, `results.json`, one evidence bundle per case).
 - `docs/golden-run/`: one recorded `atropos demo` run (tx hashes + bundles), verifiable offline.
 - `fixtures/`: real read-only snapshots (mainnet + testnet scenarios); `fixtures/manifest.json` holds expected verdicts.
@@ -109,7 +157,7 @@ verdict equal to each case's expectation, and 0 Atropos false greens.
 
 ## Tests
 
-`npm run ci` = build, lint, typecheck, unit + property tests (100% offline, `fetch` is blocked), and offline `verify` of every fixture, golden-run and benchmark bundle.
+`npm run ci` = build, lint, typecheck, unit + property tests (100% offline, `fetch` is blocked), and offline `verify` of every fixture, golden-run, ceremony, scan and benchmark bundle; `build` includes the web app.
 The property test checks `CAPPED ⇔ every mint path provably shut` (P1–P9, integrity) against an independent oracle.
 Regression tests cover the pin-ledger TTL boundary (C03), the deploy-simulation window (C18), Horizon offer freshness,
 schema tampering, and the event-scan cursor.

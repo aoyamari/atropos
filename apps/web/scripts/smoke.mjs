@@ -18,7 +18,8 @@ results.title = await page.title();
 
 async function sample(name, expect) {
   await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
-  await page.waitForFunction((n) => document.querySelectorAll('.result .overall').length >= n, expect.length, { timeout: 15000 });
+  const files = await page.evaluate(async (t) => (await (await fetch('samples/index.json')).json()).samples.find((x) => x.title.startsWith(t)).files, name);
+  await page.waitForFunction((fs) => { const names = [...document.querySelectorAll('.result .head .mono')].filter((e) => e.closest('[hidden]') === null).map((e) => e.textContent); return names.length === fs.length && fs.every((f, i) => names[i] === f); }, files, { timeout: 15000 });
   const got = await page.$$eval('.result', (els) => els.filter((e) => e.closest('[hidden]') === null).map((e) => ({ verdict: e.querySelector('.verdict.big')?.textContent, overall: e.querySelector('.overall')?.textContent, net: [...e.querySelectorAll('.checks li')].map((l) => l.textContent).find((t) => t.includes('network requests')) })));
   results[name] = got;
   const ok = got.length === expect.length && got.every((g, i) => g.verdict === expect[i] && g.overall === 'VERIFIED' && /requests during verification: 0/.test(g.net ?? ''));
