@@ -27,19 +27,19 @@ describe('ceremony tx evidence (real testnet meta)', () => {
   });
   it('tampered hash or ledger is refused', () => {
     expect(checkCeremonyTxs(TESTNET, PIN, G.issuer, G.sac, [{ ...lock, hash: '0'.repeat(64) }]).errors.join()).toMatch(/hash does not match/);
-    expect(checkCeremonyTxs(TESTNET, PIN, G.issuer, G.sac, [{ ...lock, ledger: lock.ledger - 1 }]).errors.join()).toMatch(/lastModified/);
-    expect(checkCeremonyTxs(TESTNET, PIN, G.issuer, G.sac, [{ ...deploy, ledger: deploy.ledger + 5 }]).errors.join()).toMatch(/created at/);
+    expect(checkCeremonyTxs(TESTNET, PIN, G.issuer, G.sac, [{ ...lock, ledger: lock.ledger - 1 }]).errors.join()).toMatch(/no setOptions by the issuer/);
+    expect(checkCeremonyTxs(TESTNET, PIN, G.issuer, G.sac, [{ ...deploy, ledger: deploy.ledger + 5 }]).errors.join()).toMatch(/no createStellarAssetContract/);
   });
   it('tx after the pin is refused', () => {
     expect(checkCeremonyTxs(TESTNET, 6358407, G.issuer, G.sac, G.txs).errors.join()).toMatch(/> pin/);
   });
   it('a tx filed under the wrong role does not show what the role claims', () => {
     const r = checkCeremonyTxs(TESTNET, PIN, G.issuer, G.sac, [{ ...deploy, role: 'issuer_lock' }, { ...lock, role: 'sac_deploy' }]);
-    expect(r.errors.join()).toMatch(/does not change the issuer account/);
-    expect(r.errors.join()).toMatch(/does not CREATE the SAC instance/);
+    expect(r.errors.join()).toMatch(/no setOptions by the issuer/);
+    expect(r.errors.join()).toMatch(/no createStellarAssetContract/);
   });
   it('deploy tx for a different SAC is refused', () => {
-    expect(checkCeremonyTxs(TESTNET, PIN, G.issuer, 'CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY', [deploy]).errors.join()).toMatch(/does not CREATE/);
+    expect(checkCeremonyTxs(TESTNET, PIN, G.issuer, 'CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY', [deploy]).errors.join()).toMatch(/no createStellarAssetContract/);
   });
   it('duplicate role is refused', () => {
     expect(checkCeremonyTxs(TESTNET, PIN, G.issuer, G.sac, [lock, lock]).errors.join()).toMatch(/more than once/);

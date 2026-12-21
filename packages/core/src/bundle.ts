@@ -1,5 +1,6 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { classify } from './classify.js';
+import { StrKey } from '@stellar/stellar-sdk/base';
 import { ENTRY_ROLES, TX_ROLES, factsFromEvidence, type Evidence, type Target } from './evidence.js';
 import type { Classification } from './types.js';
 
@@ -95,59 +96,148 @@ export function sealBundle(b: Omit<Bundle, 'digest'>): Bundle {
   return { ...b, digest: { alg: 'sha-256', canonicalization: 'RFC8785-JCS', over: 'bundle-without-digest', value: computeDigest(b) } };
 }
 
+// ---------------------------------------------------------------- duplicate keys (before JSON.parse)
+
+/**
+ * JSON.parse silently keeps the LAST of two equal property names, so a bundle could show one value to a reader
+ * (or another parser) and verify with another. Scan the raw text and list every duplicated property name with
+ * its JSON path. Also reports text that is not structurally JSON (the caller still runs JSON.parse for detail).
+ */
+export function findDuplicateJsonKeys(text: string): string[] {
+  const dups: string[] = [];
+  type Frame = { kind: 'obj'; keys: Set<string>; path: string; expectKey: boolean; lastKey: string } | { kind: 'arr'; path: string; index: number };
+  const stack: Frame[] = [];
+  let i = 0;
+  const n = text.length;
+  const childPath = () => {
+    const top = stack[stack.length - 1];
+    if (!top) return '$';
+    return top.kind === 'obj' ? `${top.path}.${top.lastKey}` : `${top.path}[${top.index}]`;
+  };
+  while (i < n) {
+    const ch = text[i]!;
+    if (ch === '"') {
+      let j = i + 1;
+      while (j < n && text[j] !== '"') j += text[j] === '\\' ? 2 : 1;
+      const raw = text.slice(i, j + 1);
+      i = j + 1;
+      const top = stack[stack.length - 1];
+      if (top?.kind === 'obj' && top.expectKey) {
+        let key: string;
+        try {
+          key = JSON.parse(raw) as string;
+        } catch {
+          return [...dups, 'malformed string'];
+        }
+        if (top.keys.has(key)) dups.push(`${top.path}.${key}`);
+        top.keys.add(key);
+        top.lastKey = key;
+        top.expectKey = false;
+      }
+      continue;
+    }
+    if (ch === '{') stack.push({ kind: 'obj', keys: new Set(), path: childPath(), expectKey: true, lastKey: '' });
+    else if (ch === '[') stack.push({ kind: 'arr', path: childPath(), index: 0 });
+    else if (ch === '}' || ch === ']') stack.pop();
+    else if (ch === ',') {
+      const top = stack[stack.length - 1];
+      if (top?.kind === 'obj') top.expectKey = true;
+      else if (top?.kind === 'arr') top.index++;
+    }
+    i++;
+  }
+  return dups;
+}
+
+/** Parse bundle text safely: duplicate property names and invalid JSON are reported, never thrown. */
+export function parseBundleText(text: string): { value: unknown; errors: string[] } {
+  const dups = findDuplicateJsonKeys(text);
+  if (dups.length) return { value: undefined, errors: dups.map((d) => `duplicate JSON property name ${d}`) };
+  try {
+    return { value: JSON.parse(text) as unknown, errors: [] };
+  } catch (e) {
+    return { value: undefined, errors: [`not valid JSON: ${(e as Error).message}`] };
+  }
+}
+
 // ---------------------------------------------------------------- runtime schema validation
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const isIntOrNull = (v: unknown) => v === null || isInt(v);
+const isStrOrNull = (v: unknown) => v === null || isStr(v);
+const isStrArr = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr);
+const ASSET_CODE = /^[A-Za-z0-9]{1,12}$/;
+
+/** Exact key set: every required key present, nothing unknown. */
+function keysExactly(o: Record<string, unknown>, required: string[], optional: string[] = []): boolean {
+  const ks = Object.keys(o);
+  return required.every((k) => k in o) && ks.every((k) => required.includes(k) || optional.includes(k));
+}
+
+/**
+ * The canonical input string of a target: CODE:ISSUER for an asset, the contract id for a contract. `target.input`
+ * is what a human reads first, so it must name exactly the asset the evidence is about.
+ */
+export function canonicalTargetInput(t: { kind: string; code?: unknown; issuer?: unknown; contractId?: unknown }): string | null {
+  if (t.kind === 'asset' && isStr(t.code) && isStr(t.issuer)) return `${t.code}:${t.issuer}`;
+  if (t.kind === 'contract' && isStr(t.contractId)) return t.contractId;
+  return null;
+}
 
 /** Structural + semantic checks that do not need the network. Returns a list of problems (empty = valid shape). */
 export function validateBundle(b: unknown): string[] {
   const e: string[] = [];
   if (!isObj(b)) return ['bundle is not a JSON object'];
+  if (!keysExactly(b, ['schema', 'generator', 'network', 'target', 'pin', 'evidence', 'result', 'notes', 'digest'])) e.push('bundle has missing or unknown top-level properties');
   if (b.schema !== BUNDLE_SCHEMA) e.push(`schema must be ${BUNDLE_SCHEMA} (got ${String(b.schema)})`);
   const g = b.generator;
-  if (!isObj(g) || g.name !== 'atropos' || !isStr(g.version)) e.push('generator must be {name:"atropos", version}');
+  if (!isObj(g) || !keysExactly(g, ['name', 'version']) || g.name !== 'atropos' || !isStr(g.version)) e.push('generator must be {name:"atropos", version}');
   const n = b.network;
-  if (!isObj(n) || !isStr(n.name) || !isStr(n.passphrase)) e.push('network must be {name, passphrase}');
+  if (!isObj(n) || !keysExactly(n, ['name', 'passphrase']) || !isStr(n.name) || !isStr(n.passphrase)) e.push('network must be {name, passphrase}');
   else if (KNOWN_NETWORKS[n.name] !== n.passphrase) e.push(`network name "${n.name}" does not match its passphrase`);
   const t = b.target;
-  if (!isObj(t) || !isStr(t.input) || (t.kind !== 'asset' && t.kind !== 'contract') || !isStr(t.contractId)) e.push('target must be {kind, input, contractId, ...}');
-  else if (t.kind === 'asset' && (!isStr(t.code) || !isStr(t.issuer))) e.push('asset target needs code and issuer');
+  if (!isObj(t) || !isStr(t.input) || (t.kind !== 'asset' && t.kind !== 'contract') || !isStr(t.contractId) || !StrKey.isValidContract(t.contractId)) e.push('target must be {kind, input, contractId (C...), ...}');
+  else if (t.kind === 'asset' && (!keysExactly(t, ['kind', 'input', 'code', 'issuer', 'contractId']) || !isStr(t.code) || !ASSET_CODE.test(t.code) || !isStr(t.issuer) || !StrKey.isValidEd25519PublicKey(t.issuer))) e.push('asset target needs exactly {kind, input, code (1-12 alphanumeric), issuer (G...), contractId}');
+  else if (t.kind === 'contract' && !keysExactly(t, ['kind', 'input', 'contractId'])) e.push('contract target needs exactly {kind, input, contractId}');
+  else if (t.input !== canonicalTargetInput(t as never)) e.push(`target.input "${String(t.input).slice(0, 80)}" does not name the target the evidence is about (${canonicalTargetInput(t as never)})`);
   const p = b.pin;
-  if (!isObj(p) || !isInt(p.ledger) || !Array.isArray(p.rpcs) || !isStr(p.horizon)) e.push('pin must be {ledger, rpcs[], horizon}');
+  if (!isObj(p) || !keysExactly(p, ['ledger', 'rpcs', 'horizon']) || !isInt(p.ledger) || !isStr(p.horizon) || !Array.isArray(p.rpcs) || p.rpcs.length === 0 || !p.rpcs.every((r) => isObj(r) && keysExactly(r, ['url', 'latestLedger']) && isStr(r.url) && isInt(r.latestLedger)))
+    e.push('pin must be {ledger, rpcs: [{url, latestLedger}] (non-empty), horizon}');
   const ev = b.evidence;
   if (!isObj(ev)) e.push('evidence missing');
   else {
+    if (!keysExactly(ev, ['entries', 'sacDeploySimulation', 'offers', 'allowanceScan'], ['ceremonyTxs'])) e.push('evidence has missing or unknown properties');
     if (!Array.isArray(ev.entries)) e.push('evidence.entries must be an array');
     else
       ev.entries.forEach((x, i) => {
-        if (!isObj(x) || !ENTRY_ROLES.includes(x.role as never) || !isStr(x.key) || !(x.xdr === null || isStr(x.xdr)) || !isIntOrNull(x.lastModifiedLedgerSeq) || !isIntOrNull(x.liveUntilLedgerSeq) || !isInt(x.observedAtLedger) || !Array.isArray(x.sources))
+        if (!isObj(x) || !keysExactly(x, ['role', 'key', 'xdr', 'lastModifiedLedgerSeq', 'liveUntilLedgerSeq', 'observedAtLedger', 'sources']) || !ENTRY_ROLES.includes(x.role as never) || !isStr(x.key) || !isStrOrNull(x.xdr) || !isIntOrNull(x.lastModifiedLedgerSeq) || !isIntOrNull(x.liveUntilLedgerSeq) || !isInt(x.observedAtLedger) || !isStrArr(x.sources) || x.sources.length === 0)
           e.push(`evidence.entries[${i}] malformed`);
       });
-    if (!Array.isArray(ev.sacDeploySimulation) || !ev.sacDeploySimulation.every((s) => isObj(s) && s.op === 'createStellarAssetContract' && isInt(s.latestLedger) && typeof s.ok === 'boolean')) e.push('evidence.sacDeploySimulation malformed');
+    if (!Array.isArray(ev.sacDeploySimulation) || !ev.sacDeploySimulation.every((s) => isObj(s) && keysExactly(s, ['op', 'rpc', 'latestLedger', 'ok', 'error', 'network', 'asset', 'envelopeXdr']) && s.op === 'createStellarAssetContract' && isStr(s.rpc) && isInt(s.latestLedger) && typeof s.ok === 'boolean' && isStrOrNull(s.error) && isStr(s.network) && isStr(s.asset) && isStr(s.envelopeXdr)))
+      e.push('evidence.sacDeploySimulation malformed (each needs op, rpc, latestLedger, ok, error, network, asset, envelopeXdr)');
     const o = ev.offers;
-    if (!isObj(o) || typeof o.complete !== 'boolean' || !Array.isArray(o.listedIds) || !o.listedIds.every(isStr) || !isIntOrNull(o.horizonLedger) || !(o.horizonAccount === null || (isObj(o.horizonAccount) && isInt(o.horizonAccount.lastModifiedLedger) && isInt(o.horizonAccount.subentryCount))))
+    if (!isObj(o) || !keysExactly(o, ['source', 'complete', 'listedIds', 'horizonLedger', 'horizonAccount']) || !isStr(o.source) || typeof o.complete !== 'boolean' || !isStrArr(o.listedIds) || !isIntOrNull(o.horizonLedger) || !(o.horizonAccount === null || (isObj(o.horizonAccount) && keysExactly(o.horizonAccount, ['lastModifiedLedger', 'subentryCount']) && isInt(o.horizonAccount.lastModifiedLedger) && isInt(o.horizonAccount.subentryCount))))
       e.push('evidence.offers malformed');
     const s = ev.allowanceScan;
-    if (!(s === null || (isObj(s) && isInt(s.startLedger) && isInt(s.endLedger) && isInt(s.oldestLedger) && typeof s.complete === 'boolean' && Array.isArray(s.events)))) e.push('evidence.allowanceScan malformed');
+    if (!(s === null || (isObj(s) && keysExactly(s, ['rpc', 'startLedger', 'endLedger', 'oldestLedger', 'complete', 'events']) && isStr(s.rpc) && isInt(s.startLedger) && isInt(s.endLedger) && isInt(s.oldestLedger) && typeof s.complete === 'boolean' && Array.isArray(s.events) && s.events.every((x) => isObj(x) && keysExactly(x, ['ledger', 'contractId', 'topic', 'value']) && isInt(x.ledger) && isStr(x.contractId) && isStrArr(x.topic) && isStr(x.value))))) e.push('evidence.allowanceScan malformed');
     const ct = ev.ceremonyTxs;
-    if (ct !== undefined && !(Array.isArray(ct) && ct.every((x) => isObj(x) && TX_ROLES.includes(x.role as never) && isStr(x.hash) && /^[0-9a-f]{64}$/.test(x.hash) && isInt(x.ledger) && isStr(x.envelopeXdr) && isStr(x.resultXdr) && isStr(x.resultMetaXdr) && isStr(x.rpc))))
+    if (ct !== undefined && !(Array.isArray(ct) && ct.every((x) => isObj(x) && keysExactly(x, ['role', 'hash', 'ledger', 'envelopeXdr', 'resultXdr', 'resultMetaXdr', 'rpc']) && TX_ROLES.includes(x.role as never) && isStr(x.hash) && /^[0-9a-f]{64}$/.test(x.hash) && isInt(x.ledger) && isStr(x.envelopeXdr) && isStr(x.resultXdr) && isStr(x.resultMetaXdr) && isStr(x.rpc))))
       e.push('evidence.ceremonyTxs malformed');
   }
   const r = b.result;
-  if (!isObj(r) || !['CAPPED', 'MINTABLE', 'UNKNOWN'].includes(r.status as string) || !Array.isArray(r.paths) || !Array.isArray(r.reasons) || !isObj(r.integrity)) e.push('result malformed');
-  if (!Array.isArray(b.notes)) e.push('notes must be an array');
+  if (!isObj(r) || !keysExactly(r, ['status', 'integrity', 'exitCode', 'reasons', 'paths']) || !['CAPPED', 'MINTABLE', 'UNKNOWN'].includes(r.status as string) || !isInt(r.exitCode) || !Array.isArray(r.paths) || !Array.isArray(r.reasons) || !isObj(r.integrity)) e.push('result malformed');
+  if (!isStrArr(b.notes)) e.push('notes must be an array of strings');
   const d = b.digest;
-  if (!isObj(d) || d.alg !== 'sha-256' || d.canonicalization !== 'RFC8785-JCS' || d.over !== 'bundle-without-digest' || !isStr(d.value) || !/^[0-9a-f]{64}$/.test(d.value)) e.push('digest must be {alg:"sha-256", canonicalization:"RFC8785-JCS", over:"bundle-without-digest", value: 64 hex}');
+  if (!isObj(d) || !keysExactly(d, ['alg', 'canonicalization', 'over', 'value']) || d.alg !== 'sha-256' || d.canonicalization !== 'RFC8785-JCS' || d.over !== 'bundle-without-digest' || !isStr(d.value) || !/^[0-9a-f]{64}$/.test(d.value)) e.push('digest must be {alg:"sha-256", canonicalization:"RFC8785-JCS", over:"bundle-without-digest", value: 64 hex}');
   return e;
 }
 
 export function deriveResult(b: Pick<Bundle, 'network' | 'pin' | 'target' | 'evidence'>): { result: Classification; integrityErrors: string[] } {
   const { input: _i, ...target } = b.target;
   void _i;
-  const { facts, integrityErrors } = factsFromEvidence(b.network, b.pin.ledger, target as Target, b.evidence);
+  const { facts, integrityErrors } = factsFromEvidence(b.network, b.pin.ledger, target as Target, b.evidence, b.pin.rpcs.map((r) => r.url));
   return { result: classify(facts), integrityErrors };
 }
 
@@ -162,26 +252,46 @@ export interface OfflineVerify {
   recomputedDigest: string | null;
 }
 
-/** Offline verification: schema, digest, evidence integrity, and recomputed verdict == recorded verdict. */
+const failed = (schemaErrors: string[]): OfflineVerify => ({ ok: false, digestOk: false, resultOk: false, schemaOk: false, schemaErrors, integrityErrors: [], recomputed: null, recomputedDigest: null });
+
+/**
+ * Offline verification: schema, digest, evidence integrity, and recomputed verdict == recorded verdict.
+ * Never throws: anything that cannot be canonicalized, decoded or compared makes the bundle invalid.
+ */
 export function verifyBundleOffline(input: unknown): OfflineVerify {
-  const schemaErrors = validateBundle(input);
-  if (schemaErrors.length) return { ok: false, digestOk: false, resultOk: false, schemaOk: false, schemaErrors, integrityErrors: [], recomputed: null, recomputedDigest: null };
-  const b = input as Bundle;
-  let recomputedDigest: string | null = null;
   try {
-    recomputedDigest = computeDigest(b);
+    const schemaErrors = validateBundle(input);
+    if (schemaErrors.length) return failed(schemaErrors);
+    const b = input as Bundle;
+    let recomputedDigest: string | null = null;
+    try {
+      recomputedDigest = computeDigest(b);
+    } catch (err) {
+      return failed([`not canonicalizable (RFC 8785): ${(err as Error).message}`]);
+    }
+    const digestOk = recomputedDigest === b.digest.value;
+    let result: Classification | null = null;
+    let integrityErrors: string[];
+    try {
+      ({ result, integrityErrors } = deriveResult(b));
+    } catch (err) {
+      integrityErrors = [`evidence could not be decoded: ${(err as Error).message}`];
+    }
+    let resultOk = false;
+    try {
+      resultOk = result !== null && jcs(result) === jcs(b.result);
+    } catch {
+      resultOk = false;
+    }
+    return { ok: digestOk && resultOk && integrityErrors.length === 0, digestOk, resultOk, schemaOk: true, schemaErrors: [], integrityErrors, recomputed: result, recomputedDigest };
   } catch (err) {
-    schemaErrors.push(`not canonicalizable: ${(err as Error).message}`);
+    return failed([`verification failed: ${(err as Error).message}`]);
   }
-  const digestOk = recomputedDigest !== null && recomputedDigest === b.digest.value;
-  let result: Classification | null = null;
-  let integrityErrors: string[];
-  try {
-    ({ result, integrityErrors } = deriveResult(b));
-  } catch (err) {
-    integrityErrors = [`evidence could not be decoded: ${(err as Error).message}`];
-  }
-  const resultOk = result !== null && jcs(result) === jcs(b.result);
-  const schemaOk = schemaErrors.length === 0;
-  return { ok: schemaOk && digestOk && resultOk && integrityErrors.length === 0, digestOk, resultOk, schemaOk, schemaErrors, integrityErrors, recomputed: result, recomputedDigest };
+}
+
+/** Verify bundle TEXT: duplicate property names and invalid JSON fail before parsing; never throws. */
+export function verifyBundleText(text: string): OfflineVerify & { value: unknown } {
+  const parsed = parseBundleText(text);
+  if (parsed.errors.length) return { ...failed(parsed.errors), value: undefined };
+  return { ...verifyBundleOffline(parsed.value), value: parsed.value };
 }

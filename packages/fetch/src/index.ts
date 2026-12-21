@@ -21,6 +21,7 @@ import {
   type Target,
   type TxEvidence,
   type TxRole,
+  MAINNET_RPC_QUORUM,
   b0Naive,
   b1Strict,
   b2HorizonPlus,
@@ -130,13 +131,21 @@ export async function getEntries(net: NetworkConfig, keys: { key: string; role: 
       }),
     );
     const ok = answers.filter((a): a is NonNullable<typeof a> => a !== null);
-    if (ok.length === 0) throw new Error('no RPC answered getLedgerEntries');
+    // Mainnet: no silent fallback to a single RPC. Every key needs at least MAINNET_RPC_QUORUM agreeing sources.
+    const quorum = net.name === 'mainnet' ? MAINNET_RPC_QUORUM : 1;
+    if (ok.length < quorum) {
+      lastProblem = `only ${ok.length} of ${net.rpcs.length} RPCs answered getLedgerEntries; ${net.name} needs ${quorum}`;
+      o.log?.(`${lastProblem}; retrying (round ${round + 2}/3)`);
+      await sleep(3000);
+      continue;
+    }
     const entries: EntryEvidence[] = [];
     let agree = true;
     for (const k of keys) {
+      // XDR, TTL and lastModified must all agree: lastModified is RPC metadata the verdict depends on (P6, P9).
       const sig = (a: (typeof ok)[number]) => {
         const e = a.map.get(k.key);
-        return e ? `${e.xdr}|${e.liveUntilLedgerSeq ?? ''}` : 'absent';
+        return e ? `${e.xdr}|${e.liveUntilLedgerSeq ?? ''}|${e.lastModifiedLedgerSeq ?? ''}` : 'absent';
       };
       const first = sig(ok[0]!);
       if (!ok.every((a) => sig(a) === first)) {
@@ -159,7 +168,7 @@ export async function getEntries(net: NetworkConfig, keys: { key: string; role: 
     o.log?.(`${lastProblem}; re-querying (round ${round + 2}/3)`);
     await sleep(6000);
   }
-  throw new Error(`${lastProblem} after 3 rounds; refusing to pin inconsistent evidence`);
+  throw new Error(`${lastProblem} after 3 rounds; refusing to pin inconsistent or under-sourced evidence`);
 }
 
 /** Read-only simulation of createStellarAssetContract: succeeds only if no live or archived instance exists. */
@@ -170,12 +179,13 @@ export async function simulateSacDeploy(net: NetworkConfig, code: string, issuer
     .setTimeout(0)
     .build();
   const b64 = tx.toEnvelope().toXdr('base64');
+  const bound = { network: net.passphrase, asset: `${code}:${issuer}`, envelopeXdr: b64 };
   for (const url of net.rpcs) {
     try {
       const r = await rpcCall(url, 'simulateTransaction', { transaction: b64 }, o);
-      out.push({ op: 'createStellarAssetContract', rpc: url, latestLedger: Number(r.latestLedger), ok: !r.error, error: r.error ? String(r.error).split('\n')[0]!.slice(0, 200) : null });
+      out.push({ op: 'createStellarAssetContract', rpc: url, latestLedger: Number(r.latestLedger), ok: !r.error, error: r.error ? String(r.error).split('\n')[0]!.slice(0, 200) : null, ...bound });
     } catch (e) {
-      out.push({ op: 'createStellarAssetContract', rpc: url, latestLedger: 0, ok: false, error: `rpc: ${(e as Error).message}`.slice(0, 200) });
+      out.push({ op: 'createStellarAssetContract', rpc: url, latestLedger: 0, ok: false, error: `rpc: ${(e as Error).message}`.slice(0, 200), ...bound });
     }
   }
   return out;
@@ -189,36 +199,48 @@ export async function simulateSacDeploy(net: NetworkConfig, code: string, issuer
  */
 export async function listOffers(net: NetworkConfig, account: string, o: FetchOptions = {}): Promise<OffersEvidence> {
   const source = `${net.horizon}/accounts/${account}/offers`;
-  const ids: string[] = [];
-  let complete = false;
-  let url: string | undefined = `${source}?limit=200&order=asc`;
-  try {
-    for (let page = 0; url && page < 50; page++) {
-      const { status, body } = await withRetry(`horizon offers`, () => httpJson(url!, undefined, o), o);
-      if (status !== 200) break; // includes 404: not proof of "no offers"
-      const recs = body?._embedded?.records;
-      if (!Array.isArray(recs)) break;
-      for (const r of recs) ids.push(String(r.id));
-      if (recs.length < 200) {
-        complete = true;
-        break;
-      }
-      url = body?._links?.next?.href;
-    }
-  } catch (e) {
-    o.log?.(`horizon offers: ${(e as Error).message}`);
-  }
-  let horizonLedger: number | null = null;
-  let horizonAccount: OffersEvidence['horizonAccount'] = null;
-  try {
+  const accountView = async (): Promise<OffersEvidence['horizonAccount']> => {
     const acc = await withRetry('horizon account', () => httpJson(`${net.horizon}/accounts/${account}`, undefined, o), o);
-    if (acc.status === 200 && Number.isSafeInteger(acc.body?.last_modified_ledger) && Number.isSafeInteger(acc.body?.subentry_count)) horizonAccount = { lastModifiedLedger: acc.body.last_modified_ledger, subentryCount: acc.body.subentry_count };
-    const root = await withRetry('horizon root', () => httpJson(`${net.horizon}/`, undefined, o), o);
-    if (root.status === 200 && Number.isSafeInteger(root.body?.history_latest_ledger)) horizonLedger = root.body.history_latest_ledger;
-  } catch (e) {
-    o.log?.(`horizon freshness: ${(e as Error).message}`);
+    return acc.status === 200 && Number.isSafeInteger(acc.body?.last_modified_ledger) && Number.isSafeInteger(acc.body?.subentry_count) ? { lastModifiedLedger: acc.body.last_modified_ledger, subentryCount: acc.body.subentry_count } : null;
+  };
+  // Freshness is checked BEFORE and AFTER pagination: if the issuer account changed while we paged (any offer
+  // create/delete modifies it), the pages may mix versions, so retry; if it keeps moving, record no Horizon view
+  // (P6 then fails closed unless the RPC shortcut applies).
+  let last: OffersEvidence = { source, complete: false, listedIds: [], horizonLedger: null, horizonAccount: null };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ids: string[] = [];
+    let complete = false;
+    let before: OffersEvidence['horizonAccount'] = null;
+    let after: OffersEvidence['horizonAccount'] = null;
+    let horizonLedger: number | null = null;
+    try {
+      before = await accountView();
+      let url: string | undefined = `${source}?limit=200&order=asc`;
+      for (let page = 0; url && page < 50; page++) {
+        const { status, body } = await withRetry(`horizon offers`, () => httpJson(url!, undefined, o), o);
+        if (status !== 200) break; // includes 404: not proof of "no offers"
+        const recs = body?._embedded?.records;
+        if (!Array.isArray(recs)) break;
+        for (const r of recs) ids.push(String(r.id));
+        if (recs.length < 200) {
+          complete = true;
+          break;
+        }
+        url = body?._links?.next?.href;
+      }
+      after = await accountView();
+      const root = await withRetry('horizon root', () => httpJson(`${net.horizon}/`, undefined, o), o);
+      if (root.status === 200 && Number.isSafeInteger(root.body?.history_latest_ledger)) horizonLedger = root.body.history_latest_ledger;
+    } catch (e) {
+      o.log?.(`horizon offers: ${(e as Error).message}`);
+    }
+    const stable = before !== null && after !== null && before.lastModifiedLedger === after.lastModifiedLedger && before.subentryCount === after.subentryCount;
+    last = { source, complete, listedIds: ids, horizonLedger, horizonAccount: stable ? after : null };
+    if (stable || before === null || after === null) return last;
+    o.log?.(`horizon: issuer account changed during offer pagination (${before.lastModifiedLedger} -> ${after.lastModifiedLedger}); retrying`);
+    await sleep(2000);
   }
-  return { source, complete, listedIds: ids, horizonLedger, horizonAccount };
+  return last;
 }
 
 /**
@@ -344,6 +366,8 @@ export function parseTarget(input: string): ParsedTarget {
 /** Collect all evidence for a target, pin it, classify it, and seal it into a bundle. Read-only. */
 export async function collectBundle(input: string, net: NetworkConfig, o: FetchOptions = {}): Promise<Bundle> {
   const parsed = parseTarget(input);
+  // Record the canonical form, so target.input always names exactly the target the evidence is about.
+  input = parsed.kind === 'asset' ? `${parsed.code}:${parsed.issuer}` : parsed.contractId;
   const entries: EntryEvidence[] = [];
   const ledgers = new Map<string, number>();
   const notes: string[] = [];

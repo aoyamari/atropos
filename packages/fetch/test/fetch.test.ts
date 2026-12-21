@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { computeDigest, verifyBundleOffline, type Bundle } from '@atropos/core';
 import { cursorToLedger, getEntries, listOffers, parseTarget, scanApproveEvents, type NetworkConfig } from '../src/index.js';
 
 const NET: NetworkConfig = { name: 'mainnet', passphrase: 'x', rpcs: ['https://a.example', 'https://b.example'], horizon: 'https://h.example' };
@@ -50,9 +52,32 @@ describe('getEntries (multi-RPC pinning, mocked)', () => {
     await expect(getEntries(NET, [{ key: KEY, role: 'issuer_account' }], { retries: 0 })).rejects.toThrow(/disagree/);
     vi.useRealTimers();
   }, 30000);
-  it('falls back to the RPCs that answer', async () => {
+  it('mainnet: one RPC down => refuses to pin (no silent fallback to a single RPC)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 1000 });
     mockRpc({ 'https://a.example': () => new Error('down'), 'https://b.example': () => ({ latestLedger: 7, entries: [{ key: KEY, xdr: 'Y' }] }) });
+    await expect(getEntries(NET, [{ key: KEY, role: 'issuer_account' }], { retries: 0 })).rejects.toThrow(/only 1 of 2 RPCs answered/);
+    vi.useRealTimers();
+  }, 30000);
+  it('mainnet: one RPC recovers within the retry rounds => both sources recorded', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 1000 });
+    mockRpc({ 'https://a.example': (n) => (n === 1 ? new Error('down') : { latestLedger: 7, entries: [{ key: KEY, xdr: 'Y', lastModifiedLedgerSeq: 3 }] }), 'https://b.example': () => ({ latestLedger: 7, entries: [{ key: KEY, xdr: 'Y', lastModifiedLedgerSeq: 3 }] }) });
     const r = await getEntries(NET, [{ key: KEY, role: 'issuer_account' }], { retries: 0 });
+    expect(r.entries[0]!.sources).toEqual(['https://a.example', 'https://b.example']);
+    vi.useRealTimers();
+  }, 30000);
+  it('mainnet: same XDR but different lastModifiedLedgerSeq => disagreement, refuses to pin', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 1000 });
+    mockRpc({
+      'https://a.example': () => ({ latestLedger: 9, entries: [{ key: KEY, xdr: 'X', lastModifiedLedgerSeq: 5, liveUntilLedgerSeq: 900 }] }),
+      'https://b.example': () => ({ latestLedger: 9, entries: [{ key: KEY, xdr: 'X', lastModifiedLedgerSeq: 6, liveUntilLedgerSeq: 900 }] }),
+    });
+    await expect(getEntries(NET, [{ key: KEY, role: 'issuer_account' }], { retries: 0 })).rejects.toThrow(/disagree/);
+    vi.useRealTimers();
+  }, 30000);
+  it('testnet (single configured RPC) still works with that one RPC', async () => {
+    const TN: NetworkConfig = { ...NET, name: 'testnet', rpcs: ['https://b.example'] };
+    mockRpc({ 'https://b.example': () => ({ latestLedger: 7, entries: [{ key: KEY, xdr: 'Y' }] }) });
+    const r = await getEntries(TN, [{ key: KEY, role: 'issuer_account' }], { retries: 0 });
     expect(r.entries[0]).toMatchObject({ xdr: 'Y', sources: ['https://b.example'] });
   });
 });
@@ -78,6 +103,28 @@ describe('listOffers (P0.2: never assume an empty list)', () => {
   it('a real empty page is complete, with Horizon freshness recorded', async () => {
     mockHorizon({ status: 200, body: { _embedded: { records: [] } } });
     expect(await listOffers(NET, ISS, { retries: 0 })).toMatchObject({ complete: true, listedIds: [], horizonLedger: 99, horizonAccount: { lastModifiedLedger: 50, subentryCount: 1 } });
+  });
+  it('issuer account changes during pagination (stale offer pages) => no Horizon view recorded', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 1000 });
+    let n = 0;
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url.includes('/offers')) return new Response(JSON.stringify({ _embedded: { records: [] } }), { status: 200 });
+      if (url.endsWith(`/accounts/${ISS}`)) return new Response(JSON.stringify({ last_modified_ledger: 50 + n++, subentry_count: 1 }), { status: 200 });
+      return new Response(JSON.stringify({ history_latest_ledger: 99 }), { status: 200 });
+    });
+    const r = await listOffers(NET, ISS, { retries: 0 });
+    expect(r.horizonAccount).toBeNull();
+    vi.useRealTimers();
+  }, 30000);
+  it('...and such a listing can never make a bundle CAPPED (P6 fails closed)', async () => {
+    // locked-issuer-open-offer has a subentry, so the RPC shortcut does not apply and P6 needs a fresh listing.
+    const b = JSON.parse(readFileSync(new URL('../../../fixtures/testnet/locked-issuer-open-offer.json', import.meta.url), 'utf8')) as Bundle;
+    b.evidence.entries = b.evidence.entries.filter((e) => e.role !== 'issuer_offer');
+    b.evidence.offers = { ...b.evidence.offers, complete: true, listedIds: [], horizonAccount: null };
+    b.digest.value = computeDigest(b);
+    const v = verifyBundleOffline(b);
+    expect(v.recomputed!.status).not.toBe('CAPPED');
+    expect(v.recomputed!.paths.find((p) => p.id === 'P6')!.state).toBe('unknown');
   });
   it('records listed offer ids', async () => {
     mockHorizon({ status: 200, body: { _embedded: { records: [{ id: '7' }, { id: 8 }] } } });

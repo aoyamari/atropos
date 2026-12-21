@@ -73,8 +73,10 @@ function accountShut(a: AccountFacts | undefined): boolean {
 }
 /** No allowance granted by the issuer can still be live at the pin. */
 function allowancesShut(f: Facts): boolean {
-  if (f.sac?.state === 'absent_proven') return true;
   const a = f.allowances;
+  // Any recorded live or unreadable allowance is conflicting evidence: never shut, even for a SAC proven never deployed.
+  if (a && (a.liveSpenders.length || a.unreadSpenders.length)) return false;
+  if (f.sac?.state === 'absent_proven') return true;
   if (!a || a.liveSpenders.length || a.unreadSpenders.length || a.maxEntryTTL === null || a.lockUpperBound === null) return false;
   if (f.pinLedger >= a.lockUpperBound + a.maxEntryTTL) return true; // every possible allowance has expired
   const w = a.eventWindow;

@@ -137,7 +137,7 @@ export class Chain {
   async soroban(source: Keypair, op: xdr.Operation, signers: AuthSigners = new Map(), opts: { forceSubmit?: boolean } = {}): Promise<TxResult> {
     const build = async (o: xdr.Operation) => new TransactionBuilder(await this.r.getAccount(source.publicKey()), { fee: '2000000', networkPassphrase: this.net.passphrase }).addOperation(o).setTimeout(180).build();
     const tx = await build(op);
-    const sim = await this.r.simulateTransaction(tx);
+    const sim = await this.simulate(tx);
     if (rpc.Api.isSimulationError(sim)) return { ok: false, hash: '', stage: 'simulation-failed', detail: firstLine(sim.error) };
     const body: any = (tx.operations[0] as any);
     let finalTx: Transaction;
@@ -145,7 +145,7 @@ export class Chain {
     if (body.type === 'invokeHostFunction') {
       const auth = await this.signAuth((sim.result?.auth ?? []) as any, signers);
       const tx2 = await build(Operation.invokeHostFunction({ func: body.func, auth }));
-      const sim2 = await this.r.simulateTransaction(tx2);
+      const sim2 = await this.simulate(tx2);
       if (rpc.Api.isSimulationError(sim2)) {
         simErr = firstLine(sim2.error);
         if (!opts.forceSubmit) return { ok: false, hash: '', stage: 'simulation-failed', detail: simErr };
@@ -154,7 +154,11 @@ export class Chain {
     } else finalTx = rpc.assembleTransaction(tx, sim).build();
     finalTx.sign(source);
     const hash = Buffer.from(finalTx.hash()).toString('hex');
-    const sent = await this.r.sendTransaction(finalTx);
+    let sent = await this.r.sendTransaction(finalTx);
+    for (let i = 0; i < 4 && sent.status === 'TRY_AGAIN_LATER'; i++) {
+      await sleep(2000 * (i + 1));
+      sent = await this.r.sendTransaction(finalTx);
+    }
     if (sent.status === 'ERROR') return { ok: false, hash, stage: simErr ? 'simulation-failed-then-submitted' : 'rejected-at-submit', detail: simErr ?? `send ERROR ${(sent as any).errorResult?.result?.type ?? ''}` };
     for (let i = 0; i < 40; i++) {
       await sleep(1500);
@@ -163,6 +167,19 @@ export class Chain {
       if (st.status === 'FAILED') return { ok: false, hash, ledger: st.ledger, stage: simErr ? 'simulation-failed-then-submitted' : 'submitted', detail: simErr ?? 'FAILED on-chain' };
     }
     throw new Error(`soroban tx ${hash} did not settle`);
+  }
+
+  /** simulateTransaction, retried on transient RPC load errors ("preflight queue full; retry later"). */
+  private async simulate(tx: Transaction): Promise<rpc.Api.SimulateTransactionResponse> {
+    for (let i = 0; ; i++) {
+      try {
+        return await this.r.simulateTransaction(tx);
+      } catch (e) {
+        if (i >= 4 || !/queue full|retry later|timeout|503|502|429/i.test(String((e as Error)?.message ?? e))) throw e;
+        this.log(`simulate: ${(e as Error).message}; retry ${i + 1}/4`);
+        await sleep(1500 * 2 ** i);
+      }
+    }
   }
 
   async deploySac(source: Keypair, asset: Asset): Promise<TxResult> {

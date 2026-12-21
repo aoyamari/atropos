@@ -27,12 +27,20 @@ export interface EntryEvidence {
   sources: string[]; // RPC URLs that returned byte-identical results
 }
 
+/**
+ * One read-only simulation of createStellarAssetContract. Bound to what was simulated: the exact envelope (one
+ * createStellarAssetContract op for `asset`), the network passphrase and the RPC that answered. The result itself
+ * is RPC-attested (re-run it with `verify --online`).
+ */
 export interface SimDeployEvidence {
   op: 'createStellarAssetContract';
   rpc: string;
   latestLedger: number;
   ok: boolean;
   error: string | null;
+  network: string; // passphrase the simulation was built for
+  asset: string; // CODE:ISSUER the simulated op deploys
+  envelopeXdr: string; // the simulated transaction envelope
 }
 
 export interface OffersEvidence {
@@ -236,48 +244,69 @@ export interface EntryChange {
   lastModifiedLedgerSeq: number | null;
 }
 
-/** Every ledger-entry change in a TransactionMeta (v1..v4), in apply order: txChangesBefore, per-op changes, txChangesAfter. */
-export function metaChanges(metaB64: string): EntryChange[] {
-  const m: any = xdr.TransactionMeta.fromXDR(metaB64, 'base64');
-  const arm: any = m[Object.keys(m).find((k) => k !== 'type') ?? ''];
-  if (!arm || typeof arm !== 'object') throw new Error('unsupported TransactionMeta');
-  const lists: any[][] = [];
-  if (Array.isArray(arm.txChangesBefore)) lists.push(arm.txChangesBefore);
-  for (const op of Array.isArray(arm.operations) ? arm.operations : []) if (Array.isArray(op?.changes)) lists.push(op.changes);
-  if (Array.isArray(arm.txChangesAfter)) lists.push(arm.txChangesAfter);
+function decodeChanges(list: any[]): EntryChange[] {
   const out: EntryChange[] = [];
-  for (const list of lists) {
-    for (const c of list) {
-      const t: string = c.type;
-      if (t === 'ledgerEntryRemoved') {
-        out.push({ type: 'removed', key: c.removed.toXDR('base64'), data: null, lastModifiedLedgerSeq: null });
-        continue;
-      }
-      const arm2 = t === 'ledgerEntryCreated' ? c.created : t === 'ledgerEntryUpdated' ? c.updated : t === 'ledgerEntryRestored' ? c.restored : t === 'ledgerEntryState' ? c.state : undefined;
-      if (!arm2) continue;
-      const data: string = arm2.data.toXDR('base64');
-      const kind = t === 'ledgerEntryCreated' ? 'created' : t === 'ledgerEntryUpdated' ? 'updated' : t === 'ledgerEntryRestored' ? 'restored' : 'state';
-      let key: string;
-      try {
-        key = keyOfEntryData(data);
-      } catch {
-        continue; // entry types Atropos never needs (trustlines, ttl, ...)
-      }
-      out.push({ type: kind, key, data, lastModifiedLedgerSeq: Number(arm2.lastModifiedLedgerSeq) });
+  for (const c of list) {
+    const t: string = c.type;
+    if (t === 'ledgerEntryRemoved') {
+      out.push({ type: 'removed', key: c.removed.toXDR('base64'), data: null, lastModifiedLedgerSeq: null });
+      continue;
     }
+    const arm2 = t === 'ledgerEntryCreated' ? c.created : t === 'ledgerEntryUpdated' ? c.updated : t === 'ledgerEntryRestored' ? c.restored : t === 'ledgerEntryState' ? c.state : undefined;
+    if (!arm2) continue;
+    const data: string = arm2.data.toXDR('base64');
+    const kind = t === 'ledgerEntryCreated' ? 'created' : t === 'ledgerEntryUpdated' ? 'updated' : t === 'ledgerEntryRestored' ? 'restored' : 'state';
+    let key: string;
+    try {
+      key = keyOfEntryData(data);
+    } catch {
+      continue; // entry types Atropos never needs (trustlines, ttl, ...)
+    }
+    out.push({ type: kind, key, data, lastModifiedLedgerSeq: Number(arm2.lastModifiedLedgerSeq) });
   }
   return out;
 }
 
+/** Ledger-entry changes of a TransactionMeta (v1..v4), split as applied: before the ops, per op, after. */
+export function metaParts(metaB64: string): { before: EntryChange[]; ops: EntryChange[][]; after: EntryChange[] } {
+  const m: any = xdr.TransactionMeta.fromXDR(metaB64, 'base64');
+  const arm: any = m[Object.keys(m).find((k) => k !== 'type') ?? ''];
+  if (!arm || typeof arm !== 'object' || !Array.isArray(arm.operations)) throw new Error('unsupported TransactionMeta');
+  return {
+    before: decodeChanges(Array.isArray(arm.txChangesBefore) ? arm.txChangesBefore : []),
+    ops: arm.operations.map((op: any) => decodeChanges(Array.isArray(op?.changes) ? op.changes : [])),
+    after: decodeChanges(Array.isArray(arm.txChangesAfter) ? arm.txChangesAfter : []),
+  };
+}
+
+/** Every ledger-entry change in a TransactionMeta, in apply order. */
+export function metaChanges(metaB64: string): EntryChange[] {
+  const p = metaParts(metaB64);
+  return [...p.before, ...p.ops.flat(), ...p.after];
+}
+
+const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+
 export function txHashHex(envelopeB64: string, passphrase: string): string {
-  const tx = TransactionBuilder.fromXDR(envelopeB64, passphrase);
-  return Array.from(tx.hash(), (b) => b.toString(16).padStart(2, '0')).join('');
+  return hex(TransactionBuilder.fromXDR(envelopeB64, passphrase).hash());
 }
 
 export function txSucceeded(resultB64: string): boolean {
   const r: any = xdr.TransactionResult.fromXDR(resultB64, 'base64');
-  const t = r?.result?.type ?? r?.result?.switch?.()?.name;
+  const t = r?.result?.type;
   return t === 'txSuccess' || t === 'txFeeBumpInnerSuccess';
+}
+
+/** The asset a createStellarAssetContract host function deploys, or null if the op is anything else. */
+export function createSacAsset(op: any): string | null {
+  if (op?.type !== 'invokeHostFunction') return null;
+  const f = op.func;
+  const arm = f?.type === 'hostFunctionTypeCreateContract' ? f.createContract : f?.type === 'hostFunctionTypeCreateContractV2' ? f.createContractV2 : undefined;
+  const pre = arm?.contractIdPreimage;
+  if (pre?.type !== 'contractIdPreimageFromAsset') return null;
+  if (arm.executable?.type !== 'contractExecutableStellarAsset') return null;
+  const a = Asset.fromOperation(pre.fromAsset);
+  return a.isNative() ? 'native' : `${a.getCode()}:${a.getIssuer()}`;
 }
 
 export interface CeremonyCheck {
@@ -290,45 +319,87 @@ export interface CeremonyCheck {
  * Validate ceremony transactions. A fully locked account (no signer weight can reach max(MED,1) or max(HIGH,1))
  * can never change its own signers or thresholds again, so "locked in the post-state of tx L" means locked at
  * every ledger >= L. If the SAC instance was created at D > L, no approve(from = issuer) was ever authorizable.
+ *
+ * The envelope is bound to the recorded hash (sha256 with the network id). The result and meta are NOT covered by
+ * that hash, so they are cross-checked against the envelope: the fee/sequence change before the ops must bump the
+ * envelope's source to the envelope's sequence number, the op results must match the envelope's ops one by one, and
+ * the claimed effect must appear in the meta of the very op that causes it (a setOptions by the issuer that locks
+ * it; a createStellarAssetContract of the target asset that creates the target SAC instance). A result/meta pair
+ * from another transaction therefore fails. The meta's historical origin is still RPC-attested.
  */
-export function checkCeremonyTxs(passphrase: string, pinLedger: number, issuer: string, contractId: string, txs: TxEvidence[]): CeremonyCheck {
+export function checkCeremonyTxs(passphrase: string, pinLedger: number, issuer: string, contractId: string, txs: TxEvidence[], asset?: { code: string; issuer: string }): CeremonyCheck {
   const errors: string[] = [];
   let lockLedger: number | null = null;
   let deployLedger: number | null = null;
   for (const r of TX_ROLES) if (txs.filter((t) => t.role === r).length > 1) errors.push(`ceremony tx role ${r} appears more than once`);
+  const hashes = txs.map((t) => t.hash);
+  if (new Set(hashes).size !== hashes.length) errors.push('ceremony txs reuse the same transaction hash');
   for (const t of txs) {
-    const tag = `ceremony ${t.role} tx ${t.hash.slice(0, 8)}`;
+    const tag = `ceremony ${t.role} tx ${String(t.hash).slice(0, 8)}`;
     if (!TX_ROLES.includes(t.role)) {
       errors.push(`unknown ceremony tx role ${String(t.role)}`);
       continue;
     }
     try {
-      if (txHashHex(t.envelopeXdr, passphrase) !== t.hash) {
+      const env: any = TransactionBuilder.fromXDR(t.envelopeXdr, passphrase);
+      if (env.innerTransaction) {
+        errors.push(`${tag}: fee-bump envelopes are not supported`);
+        continue;
+      }
+      if (hex(env.hash()) !== t.hash) {
         errors.push(`${tag}: hash does not match envelope on this network`);
         continue;
       }
-      if (!txSucceeded(t.resultXdr)) {
+      const res: any = xdr.TransactionResult.fromXDR(t.resultXdr, 'base64');
+      if (res?.result?.type !== 'txSuccess') {
         errors.push(`${tag}: transaction did not succeed`);
         continue;
       }
       if (t.ledger > pinLedger) errors.push(`${tag}: ledger ${t.ledger} > pin ${pinLedger}`);
-      const changes = metaChanges(t.resultMetaXdr);
+      const ops: any[] = env.operations;
+      const opResults: any[] = res.result.results ?? [];
+      if (opResults.length !== ops.length || opResults.some((r, i) => r?.type !== 'opInner' || r.tr?.type !== ops[i].type)) {
+        errors.push(`${tag}: result does not match the envelope's operations`);
+        continue;
+      }
+      const meta = metaParts(t.resultMetaXdr);
+      if (meta.ops.length !== ops.length) {
+        errors.push(`${tag}: meta does not match the envelope's operations`);
+        continue;
+      }
+      const srcKey = accountKey(env.source);
+      const seqBump = meta.before.find((c) => c.key === srcKey && c.type === 'updated' && c.data);
+      const seqOk = !!seqBump && (xdr.LedgerEntryData.fromXDR(seqBump.data!, 'base64') as any).account.seqNum.toString() === String(env.sequence);
+      if (!seqOk) {
+        errors.push(`${tag}: meta does not bump the envelope source to its sequence number (meta from another tx)`);
+        continue;
+      }
       if (t.role === 'issuer_lock') {
         const k = accountKey(issuer);
-        const post = changes.filter((c) => c.key === k && (c.type === 'updated' || c.type === 'created')).pop();
-        if (!post || !post.data) errors.push(`${tag}: meta does not change the issuer account`);
-        else if (post.lastModifiedLedgerSeq !== t.ledger) errors.push(`${tag}: issuer change lastModified ${post.lastModifiedLedgerSeq} != tx ledger ${t.ledger}`);
-        else {
+        let found = false;
+        ops.forEach((op, i) => {
+          if (op.type !== 'setOptions' || (op.source ?? env.source) !== issuer) return;
+          const post = meta.ops[i]!.filter((c) => c.key === k && (c.type === 'updated' || c.type === 'created')).pop();
+          if (!post?.data || post.lastModifiedLedgerSeq !== t.ledger) return;
           const acc = decodeAccount(issuer, { role: 'issuer_account', key: k, xdr: post.data, lastModifiedLedgerSeq: t.ledger, liveUntilLedgerSeq: null, observedAtLedger: t.ledger, sources: [] });
-          if (authorityOf(acc).authority !== 'no') errors.push(`${tag}: issuer can still authorize after this tx`);
-          else lockLedger = t.ledger;
-        }
+          if (authorityOf(acc).authority === 'no') found = true;
+        });
+        // The lock must also be the issuer's final state in this tx.
+        const last = [...meta.ops.flat(), ...meta.after].filter((c) => c.key === k && (c.type === 'updated' || c.type === 'created')).pop();
+        const lastLocked = !!last?.data && authorityOf(decodeAccount(issuer, { role: 'issuer_account', key: k, xdr: last.data, lastModifiedLedgerSeq: t.ledger, liveUntilLedgerSeq: null, observedAtLedger: t.ledger, sources: [] })).authority === 'no';
+        if (!found || !lastLocked) errors.push(`${tag}: no setOptions by the issuer whose meta leaves the issuer unable to authorize at ledger ${t.ledger}`);
+        else lockLedger = t.ledger;
       } else {
         const k = instanceKey(contractId);
-        const created = changes.find((c) => c.key === k && c.type === 'created');
-        if (!created || !created.data) errors.push(`${tag}: meta does not CREATE the SAC instance entry`);
-        else if (created.lastModifiedLedgerSeq !== t.ledger) errors.push(`${tag}: instance created at ${created.lastModifiedLedgerSeq} != tx ledger ${t.ledger}`);
-        else if (!decodeInstance(created.data).isStellarAsset) errors.push(`${tag}: created instance is not a stellar_asset executable`);
+        const want = asset ? `${asset.code}:${asset.issuer}` : null;
+        let found = false;
+        ops.forEach((op, i) => {
+          const a = createSacAsset(op);
+          if (!a || (want !== null && a !== want)) return;
+          const created = meta.ops[i]!.find((c) => c.key === k && c.type === 'created');
+          if (created?.data && created.lastModifiedLedgerSeq === t.ledger && decodeInstance(created.data).isStellarAsset) found = true;
+        });
+        if (!found) errors.push(`${tag}: no createStellarAssetContract of the target asset whose meta CREATES the SAC instance at ledger ${t.ledger}`);
         else deployLedger = t.ledger;
       }
     } catch (err) {
@@ -336,6 +407,20 @@ export function checkCeremonyTxs(passphrase: string, pinLedger: number, issuer: 
     }
   }
   return { lockLedger, deployLedger, errors };
+}
+
+/** Check that a recorded deploy simulation is what it claims to be: one createStellarAssetContract of `asset`. */
+export function checkSimEnvelope(passphrase: string, sim: SimDeployEvidence, asset: { code: string; issuer: string }): string | null {
+  const want = `${asset.code}:${asset.issuer}`;
+  if (sim.network !== passphrase) return 'deploy simulation was built for another network';
+  if (sim.asset !== want) return `deploy simulation is for ${sim.asset}, not ${want}`;
+  try {
+    const env: any = TransactionBuilder.fromXDR(sim.envelopeXdr, passphrase);
+    if (env.innerTransaction || env.operations.length !== 1 || createSacAsset(env.operations[0]) !== want) return 'deploy simulation envelope is not a single createStellarAssetContract of the target asset';
+  } catch (err) {
+    return `deploy simulation envelope undecodable (${(err as Error).message})`;
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------- evidence -> facts
@@ -385,8 +470,13 @@ export interface FactsResult {
  * ledger keys are unique. Any problem is returned in integrityErrors AND copied into facts.evidenceErrors,
  * which makes the verdict fail closed (UNKNOWN).
  */
-export function factsFromEvidence(network: { name: string; passphrase: string }, pinLedger: number, target: Target, ev: Evidence): FactsResult {
+/** Mainnet evidence must come from at least this many distinct RPCs that returned byte-identical data. */
+export const MAINNET_RPC_QUORUM = 2;
+
+export function factsFromEvidence(network: { name: string; passphrase: string }, pinLedger: number, target: Target, ev: Evidence, pinRpcs?: string[]): FactsResult {
   const errs: string[] = [];
+  const quorum = network.name === 'mainnet' ? MAINNET_RPC_QUORUM : 1;
+  const knownRpc = (u: string) => !pinRpcs || pinRpcs.includes(u);
   const byRole = (role: EntryRole) => ev.entries.filter((e) => e.role === role);
   const seenKeys = new Set<string>();
   for (const e of ev.entries) {
@@ -402,9 +492,15 @@ export function factsFromEvidence(network: { name: string; passphrase: string },
     }
     if (e.observedAtLedger > pinLedger) errs.push(`${e.role}: observed at ledger ${e.observedAtLedger} > pin ${pinLedger}`);
     if (e.lastModifiedLedgerSeq !== null && e.lastModifiedLedgerSeq > e.observedAtLedger) errs.push(`${e.role}: lastModified after observation`);
+    const srcs = Array.isArray(e.sources) ? new Set(e.sources) : new Set<string>();
+    if (srcs.size < quorum) errs.push(`${e.role}: ${srcs.size} RPC source(s), ${network.name} needs ${quorum} that agree`);
+    if ([...srcs].some((u) => !knownRpc(u))) errs.push(`${e.role}: source RPC not listed in pin.rpcs`);
   }
   for (const r of SINGLETON_ROLES) if (byRole(r).length > 1) errs.push(`role ${r} appears ${byRole(r).length} times`);
-  for (const sim of ev.sacDeploySimulation) if (sim.latestLedger > pinLedger) errs.push(`deploy simulation at ledger ${sim.latestLedger} > pin ${pinLedger}`);
+  for (const sim of ev.sacDeploySimulation) {
+    if (sim.latestLedger > pinLedger) errs.push(`deploy simulation at ledger ${sim.latestLedger} > pin ${pinLedger}`);
+    if (!knownRpc(sim.rpc)) errs.push('deploy simulation RPC not listed in pin.rpcs');
+  }
   if (ev.allowanceScan && ev.allowanceScan.endLedger > pinLedger) errs.push(`allowance scan ends at ${ev.allowanceScan.endLedger} > pin ${pinLedger}`);
 
   // Resolve the asset (for a C target, from the SAC's own AssetInfo).
@@ -457,15 +553,24 @@ export function factsFromEvidence(network: { name: string; passphrase: string },
   if (!se) errs.push('missing sac_instance evidence');
   else if (se.key !== instanceKey(contractId)) errs.push('sac_instance key is not the SAC of the target asset');
   else if (se.xdr !== null) {
+    if (ev.sacDeploySimulation.length) errs.push('conflicting evidence: SAC instance present but deploy simulations recorded');
     const info = decodeInstance(se.xdr);
     if (!info.isStellarAsset) errs.push('SAC instance is not a stellar_asset executable');
     const archived = se.liveUntilLedgerSeq === null || se.liveUntilLedgerSeq < pinLedger;
     facts.sac = { state: archived ? 'archived' : 'live', admin: info.admin };
   } else {
-    const sims = ev.sacDeploySimulation.filter((s) => s.op === 'createStellarAssetContract');
+    const sims = ev.sacDeploySimulation;
+    // Each simulation must be bound to this network and this asset (its own envelope), or it proves nothing.
+    for (const sim of sims) {
+      const bad = sim.op === 'createStellarAssetContract' ? checkSimEnvelope(network.passphrase, sim, asset) : `unknown simulation op ${String(sim.op)}`;
+      if (bad) errs.push(bad);
+    }
+    // RPCs answering differently about the same deploy is conflicting evidence, not "unproven".
+    if (sims.some((x) => x.ok) && sims.some((x) => !x.ok && !String(x.error ?? '').startsWith('rpc:'))) errs.push('conflicting evidence: deploy simulations disagree across RPCs');
     // "never deployed" is proven only if EVERY recorded simulation succeeded (deploy would not collide with a
-    // live or hot-archived instance) at a ledger between the absent observation and the pin.
-    const proven = sims.length > 0 && sims.every((s) => s.ok && s.latestLedger >= se.observedAtLedger && s.latestLedger <= pinLedger);
+    // live or hot-archived instance) at a ledger between the absent observation and the pin, from enough RPCs.
+    const okRpcs = new Set(sims.filter((x) => x.ok).map((x) => x.rpc));
+    const proven = sims.length > 0 && okRpcs.size >= quorum && sims.every((x) => x.ok && x.latestLedger >= se.observedAtLedger && x.latestLedger <= pinLedger);
     facts.sac = { state: proven ? 'absent_proven' : 'absent_unproven' };
   }
 
@@ -516,18 +621,35 @@ export function factsFromEvidence(network: { name: string; passphrase: string },
   }
   const scan = ev.allowanceScan;
   const spenders = new Set<string>();
+  const lastApprove = new Map<string, number>(); // spender -> ledger of its latest approve event
+  if (facts.sac?.state === 'absent_proven' && (scan !== null || byRole('issuer_allowance').length > 0)) errs.push('conflicting evidence: allowance evidence for a SAC proven never deployed');
   if (scan) {
     if (scan.startLedger < scan.oldestLedger) errs.push('allowance scan starts before RPC retention');
+    if (scan.endLedger < scan.startLedger) errs.push('allowance scan window is empty or reversed');
+    if (!knownRpc(scan.rpc)) errs.push('allowance scan RPC not listed in pin.rpcs');
     for (const e of scan.events) {
       if (e.contractId !== contractId) {
         errs.push('approve event from another contract');
         continue;
       }
+      if (e.ledger < scan.startLedger || e.ledger > scan.endLedger) errs.push(`approve event at ledger ${e.ledger} outside the scanned window ${scan.startLedger}..${scan.endLedger}`);
       try {
         const t = e.topic.map((x) => xdr.ScVal.fromXdr(x, 'base64') as any);
-        if (symOf(t[0]) !== 'approve' || addr(t[1]) !== asset.issuer) continue;
+        if (symOf(t[0]) !== 'approve') {
+          errs.push('event in the approve scan is not an approve event');
+          continue;
+        }
+        if (addr(t[1]) !== asset.issuer) {
+          errs.push('approve event with from != issuer (the scan filters on from = issuer)');
+          continue;
+        }
         const sp = addr(t[2]);
-        if (sp) spenders.add(sp);
+        if (!sp) {
+          errs.push('approve event without a spender address');
+          continue;
+        }
+        spenders.add(sp);
+        lastApprove.set(sp, Math.max(lastApprove.get(sp) ?? 0, e.ledger));
       } catch {
         errs.push('undecodable approve event');
       }
@@ -543,13 +665,23 @@ export function factsFromEvidence(network: { name: string; passphrase: string },
       unreadSpenders.push(sp);
       continue;
     }
-    if (ae.xdr === null || ae.liveUntilLedgerSeq === null || ae.liveUntilLedgerSeq < pinLedger) continue; // entry gone / expired at pin
+    // The allowance must be read after its latest approve, or the read says nothing about the current allowance.
+    if (ae.observedAtLedger < (lastApprove.get(sp) ?? 0)) {
+      errs.push(`issuer_allowance for ${sp.slice(0, 6)}… read at ledger ${ae.observedAtLedger}, before its approve at ${lastApprove.get(sp)}`);
+      continue;
+    }
+    if (ae.xdr === null) continue; // entry gone (expired and evicted) at observation
+    if (ae.liveUntilLedgerSeq === null) {
+      errs.push(`issuer_allowance for ${sp.slice(0, 6)}… has no TTL (liveUntilLedgerSeq)`);
+      continue;
+    }
+    if (ae.liveUntilLedgerSeq < pinLedger) continue; // expired at pin
     const v = decodeAllowance(ae.xdr);
     if (v.amount > 0n && v.liveUntil >= pinLedger) liveSpenders.push({ spender: sp, amount: v.amount.toString(), liveUntil: v.liveUntil });
   }
   let sacCreatedAfterLock: { lockLedger: number; deployLedger: number } | null = null;
   if (ev.ceremonyTxs && ev.ceremonyTxs.length) {
-    const cc = checkCeremonyTxs(network.passphrase, pinLedger, asset.issuer, contractId, ev.ceremonyTxs);
+    const cc = checkCeremonyTxs(network.passphrase, pinLedger, asset.issuer, contractId, ev.ceremonyTxs, asset);
     errs.push(...cc.errors);
     if (!cc.errors.length && cc.lockLedger !== null && cc.deployLedger !== null && cc.lockLedger < cc.deployLedger) sacCreatedAfterLock = { lockLedger: cc.lockLedger, deployLedger: cc.deployLedger };
   }

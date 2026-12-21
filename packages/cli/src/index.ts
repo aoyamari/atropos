@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BUNDLE_SCHEMA, jcs, verifyBundleOffline, type Bundle, type Classification } from '@atropos/core';
+import { BUNDLE_SCHEMA, jcs, verifyBundleText, type Bundle, type Classification } from '@atropos/core';
 import { collectBundle, NETWORKS, networkByName, VERSION } from '@atropos/fetch';
 import { runBench, runCeremony, runDemo, runScan } from '@atropos/lab';
 
@@ -128,14 +128,15 @@ async function cmdCheck(a: Args): Promise<number> {
 async function cmdVerify(a: Args): Promise<number> {
   const path = a.pos[0];
   if (!path) throw new Error('verify needs a bundle path');
-  let raw: unknown;
+  let text: string;
   try {
-    raw = JSON.parse(readFileSync(path, 'utf8'));
+    text = readFileSync(path, 'utf8');
   } catch (e) {
-    throw new Error(`${path}: not readable JSON (${(e as Error).message})`, { cause: e });
+    throw new Error(`${path}: not readable (${(e as Error).message})`, { cause: e });
   }
-  const v = verifyBundleOffline(raw);
-  const b = raw as Bundle;
+  // Duplicate property names and invalid JSON are rejected BEFORE JSON.parse; verification never throws.
+  const v = verifyBundleText(text);
+  const b = (v.value ?? {}) as Bundle;
   const report: Record<string, unknown> = {
     offline: { ok: v.ok, schemaOk: v.schemaOk, schemaErrors: v.schemaErrors, digestOk: v.digestOk, resultOk: v.resultOk, integrityErrors: v.integrityErrors, recordedStatus: (b as Partial<Bundle>)?.result?.status ?? null, recomputedStatus: v.recomputed?.status ?? null, digest: v.recomputedDigest },
   };

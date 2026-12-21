@@ -153,14 +153,15 @@ function evaluateAllowances(f: Facts, issuer: AccountFacts | undefined, s1: Path
   const sac = f.sac;
   if (!issuer || !issuer.exists) return p('P9', 'n/a', 'issuer account missing (see P7)');
   if (s1 === 'open' || s2 !== 'closed' || s3 !== 'closed') return p('P9', 'n/a', 'issuer can still authorize (or may), so it can grant allowances: see P1–P3');
-  if (sac?.state === 'absent_proven') return p('P9', 'closed', 'SAC never deployed: no allowance can exist, and the locked issuer can never sign approve() on a future SAC');
   const a = f.allowances;
-  if (!a) return p('P9', 'unknown', 'no allowance evidence recorded', 'UNVERIFIABLE_SAC_ALLOWANCES');
-  if (a.liveSpenders.length > 0) {
+  // Positive or unresolved allowance evidence is judged FIRST: "never deployed" must not hide it.
+  if (a && a.liveSpenders.length > 0) {
     const x = a.liveSpenders[0]!;
     return p('P9', 'open', `${a.liveSpenders.length} live allowance(s) from the issuer, e.g. spender ${short(x.spender)} amount ${x.amount} until ledger ${x.liveUntil}: transfer_from(spender, issuer, to) mints new supply`, 'ISSUER_SAC_ALLOWANCES');
   }
-  if (a.unreadSpenders.length > 0) return p('P9', 'unknown', `${a.unreadSpenders.length} spender(s) seen in approve events without allowance-entry evidence`, 'UNVERIFIABLE_SAC_ALLOWANCES');
+  if (a && a.unreadSpenders.length > 0) return p('P9', 'unknown', `${a.unreadSpenders.length} spender(s) seen in approve events without allowance-entry evidence`, 'UNVERIFIABLE_SAC_ALLOWANCES');
+  if (sac?.state === 'absent_proven') return p('P9', 'closed', 'SAC never deployed: no allowance can exist, and the locked issuer can never sign approve() on a future SAC');
+  if (!a) return p('P9', 'unknown', 'no allowance evidence recorded', 'UNVERIFIABLE_SAC_ALLOWANCES');
   if (a.sacCreatedAfterLock) {
     const { lockLedger, deployLedger } = a.sacCreatedAfterLock;
     return p('P9', 'closed', `ceremony: issuer locked at ledger ${lockLedger} (lock tx meta), SAC instance created at ledger ${deployLedger} (deploy tx meta); the issuer could never authorize approve() on this SAC`);
