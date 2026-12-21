@@ -17,9 +17,12 @@ export type ReasonCode =
   | 'OPEN_ISSUER_OFFERS' // issuer has open sell offers of its own asset: anyone filling them mints supply
   | 'MERGED_ISSUER' // issuer account does not exist: whoever holds its key can re-create it and mint
   | 'ARCHIVED_OR_UNVERIFIABLE_SAC' // SAC instance archived, admin unreadable, or "never deployed" not proven
-  | 'EVIDENCE_INCOMPLETE'; // a required piece of evidence (e.g. full offer list) is missing
+  | 'ISSUER_SAC_ALLOWANCES' // a live SAC allowance from the issuer: spender's transfer_from(issuer, ...) mints supply
+  | 'UNVERIFIABLE_SAC_ALLOWANCES' // SAC allowances live in temporary storage and cannot be enumerated: absence not provable
+  | 'EVIDENCE_INCOMPLETE'; // a required piece of evidence (e.g. full offer list) is missing or inconsistent
 
-export type PathId = 'P1' | 'P2' | 'P3' | 'P4' | 'P5' | 'P6' | 'P7' | 'P8';
+/** P0 is not a mint path: it is used only for evidence-integrity failures (never listed in `paths`). */
+export type PathId = 'P0' | 'P1' | 'P2' | 'P3' | 'P4' | 'P5' | 'P6' | 'P7' | 'P8' | 'P9';
 
 export type PathState = 'closed' | 'open' | 'unknown' | 'n/a';
 
@@ -32,6 +35,8 @@ export const PATH_TITLES: Record<PathId, string> = {
   P6: 'open classic sell offers of the asset by its issuer',
   P7: 'merged / non-existent issuer (re-creatable by key holder)',
   P8: 'contract admin or non-SAC token contract (delegated issuance)',
+  P9: 'SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)',
+  P0: 'evidence integrity',
 };
 
 export interface Thresholds {
@@ -92,6 +97,20 @@ export interface Facts {
   /** Non-SAC contract target. */
   targetContract?: ContractFacts;
   offers: { complete: boolean; issuerSellingOfferIds: string[] };
+  /**
+   * SAC allowances with from = issuer (P9). Temporary storage: not enumerable. Absence is provable only
+   * by time (issuer unable to sign since lockUpperBound, and every allowance expires within maxEntryTTL)
+   * or by an event window covering every ledger where a still-live approve could have happened.
+   */
+  allowances?: {
+    maxEntryTTL: number | null; // network state-archival setting, from the config ledger entry
+    lockUpperBound: number | null; // issuer entry lastModifiedLedgerSeq: the issuer's signer set is unchanged since then
+    eventWindow: { from: number; to: number } | null; // ledgers fully scanned for approve(from = issuer) events
+    liveSpenders: { spender: string; amount: string; liveUntil: number }[]; // amount > 0 and liveUntil >= pin
+    unreadSpenders: string[]; // seen in approve events but allowance entry missing from evidence
+  };
+  /** Evidence-integrity problems found while turning evidence into facts. Non-empty => UNKNOWN. */
+  evidenceErrors?: string[];
 }
 
 export interface PathResult {
@@ -110,6 +129,7 @@ export interface Reason {
 
 export interface Classification {
   status: Status;
+  integrity: { ok: boolean; errors: string[] };
   exitCode: number;
   reasons: Reason[];
   paths: PathResult[];

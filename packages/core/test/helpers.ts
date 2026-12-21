@@ -9,6 +9,12 @@ export function account(id: string, over: Partial<AccountFacts> = {}): AccountFa
   return { id, exists: true, thresholds: { master: 0, low: 0, med: 0, high: 0 }, signers: [], numSubEntries: 0, ...over };
 }
 
+export const MAX_TTL = 3_110_400;
+/** Allowance evidence that closes P9: approve events scanned over the whole window where a live allowance could start. */
+export function closedAllowances(over: Partial<NonNullable<Facts['allowances']>> = {}): NonNullable<Facts['allowances']> {
+  return { maxEntryTTL: MAX_TTL, lockUpperBound: 90, eventWindow: { from: 1, to: 100 }, liveSpenders: [], unreadSpenders: [], ...over };
+}
+
 /** A fully locked, SAC-admin=issuer, no-offers asset: the canonical CAPPED case. */
 export function cappedFacts(over: Partial<Facts> = {}): Facts {
   return {
@@ -18,6 +24,7 @@ export function cappedFacts(over: Partial<Facts> = {}): Facts {
     issuer: account(ISSUER),
     sac: { state: 'live', admin: { kind: 'account', id: ISSUER } },
     offers: { complete: true, issuerSellingOfferIds: [] },
+    allowances: closedAllowances(),
     ...over,
   };
 }

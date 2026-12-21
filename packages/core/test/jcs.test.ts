@@ -21,6 +21,12 @@ describe('RFC 8785 JCS', () => {
     expect(() => jcs(Number.NaN)).toThrow();
     expect(() => jcs(1n as unknown)).toThrow();
   });
+  it('rejects lone surrogates in strings and keys (not valid I-JSON)', () => {
+    expect(() => jcs('\ud800')).toThrow();
+    expect(() => jcs({ '\udc00': 1 })).toThrow();
+    expect(() => jcs(['ok', 'x\ud83d'])).toThrow();
+    expect(jcs('\ud83d\ude00')).toBe('"\ud83d\ude00"'.replace('\\ud83d\\ude00', '\ud83d\ude00'));
+  });
   it('digest is order-independent for object keys', () => {
     expect(sha256Hex(jcs({ a: 1, b: [1, 2] }))).toBe(sha256Hex(jcs({ b: [1, 2], a: 1 })));
   });

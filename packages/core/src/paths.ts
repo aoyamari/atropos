@@ -49,6 +49,7 @@ export function evaluatePaths(f: Facts): PathResult[] {
         ? p('P8', 'unknown', `contract ${short(c.id)} is a custom token: mint rules live in its code (delegated issuance, not audited by Atropos)`, 'DELEGATED_CONTRACT')
         : p('P8', 'unknown', `contract ${short(c.id)} has no instance on-ledger`, 'NONEXISTENT_ADMIN_CONTRACT'),
     );
+    out.push(p('P9', 'n/a', 'target is not a Stellar Asset Contract'));
     return out;
   }
 
@@ -137,6 +138,39 @@ export function evaluatePaths(f: Facts): PathResult[] {
   else if (!f.offers.complete) p6 = p('P6', 'unknown', 'issuer offer list could not be fully verified', 'EVIDENCE_INCOMPLETE');
   else p6 = p('P6', 'closed', 'issuer has no open sell offers of this asset');
 
-  out.push(p('P1', p1[0], p1[1], p1[2]), p('P2', p2[0], p2[1], p2[2]), p('P3', p3[0], p3[1], p3[2]), p4, p5, p6, p7, p8);
+  const p9 = evaluateAllowances(f, issuer, p1[0], p2[0], p3[0]);
+  out.push(p('P1', p1[0], p1[1], p1[2]), p('P2', p2[0], p2[1], p2[2]), p('P3', p3[0], p3[1], p3[2]), p4, p5, p6, p7, p8, p9);
   return out;
+}
+
+/**
+ * P9: SAC allowances with from = issuer. Verified on testnet (evidence/uji-p9-allowance-testnet.json):
+ * an allowance granted before the lock lets the spender call transfer_from(spender, issuer, to, amount)
+ * after the lock, and that creates new supply. Allowances sit in TEMPORARY storage keyed by spender, so
+ * they cannot be enumerated; RPC event retention (~7 days) is far shorter than maxEntryTTL (~180 days).
+ */
+function evaluateAllowances(f: Facts, issuer: AccountFacts | undefined, s1: PathState, s2: PathState, s3: PathState): PathResult {
+  const sac = f.sac;
+  if (!issuer || !issuer.exists) return p('P9', 'n/a', 'issuer account missing (see P7)');
+  if (s1 === 'open' || s2 !== 'closed' || s3 !== 'closed') return p('P9', 'n/a', 'issuer can still authorize (or may), so it can grant allowances: see P1–P3');
+  if (sac?.state === 'absent_proven') return p('P9', 'closed', 'SAC never deployed: no allowance can exist, and the locked issuer can never sign approve() on a future SAC');
+  const a = f.allowances;
+  if (!a) return p('P9', 'unknown', 'no allowance evidence recorded', 'UNVERIFIABLE_SAC_ALLOWANCES');
+  if (a.liveSpenders.length > 0) {
+    const x = a.liveSpenders[0]!;
+    return p('P9', 'open', `${a.liveSpenders.length} live allowance(s) from the issuer, e.g. spender ${short(x.spender)} amount ${x.amount} until ledger ${x.liveUntil}: transfer_from(spender, issuer, to) mints new supply`, 'ISSUER_SAC_ALLOWANCES');
+  }
+  if (a.unreadSpenders.length > 0) return p('P9', 'unknown', `${a.unreadSpenders.length} spender(s) seen in approve events without allowance-entry evidence`, 'UNVERIFIABLE_SAC_ALLOWANCES');
+  if (a.maxEntryTTL === null || a.lockUpperBound === null) return p('P9', 'unknown', 'maxEntryTTL or issuer lastModified missing: cannot bound allowance lifetime', 'UNVERIFIABLE_SAC_ALLOWANCES');
+  // Any approve(from = issuer) needed the issuer's signature, so it happened at or before lockUpperBound,
+  // and its live_until is at most approveLedger + maxEntryTTL - 1.
+  const latestPossibleExpiry = a.lockUpperBound + a.maxEntryTTL - 1;
+  if (f.pinLedger > latestPossibleExpiry) return p('P9', 'closed', `issuer unable to sign since <= ledger ${a.lockUpperBound}; every allowance it ever granted expired by ledger ${latestPossibleExpiry} < pin ${f.pinLedger}`);
+  // Events prove absence only if the scanned window covers every ledger where a still-live approve could have happened.
+  const needFrom = Math.max(1, f.pinLedger - a.maxEntryTTL + 1);
+  if (a.eventWindow && a.eventWindow.from <= needFrom && a.eventWindow.to >= Math.min(a.lockUpperBound, f.pinLedger)) {
+    return p('P9', 'closed', `approve events scanned over ledgers ${a.eventWindow.from}..${a.eventWindow.to} (covers ${needFrom}..${a.lockUpperBound}); no live allowance from the issuer`);
+  }
+  const win = a.eventWindow ? `events scanned ${a.eventWindow.from}..${a.eventWindow.to}, need from ${needFrom}` : 'no event scan';
+  return p('P9', 'unknown', `SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger ${latestPossibleExpiry} (${win}; no live allowance found among spenders seen)`, 'UNVERIFIABLE_SAC_ALLOWANCES');
 }

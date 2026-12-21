@@ -32,6 +32,17 @@ const facts: fc.Arbitrary<Facts> = fc
     adminContract: fc.option(fc.record({ id: fc.constant(ADMIN_C), exists: fc.boolean(), isStellarAsset: fc.constant(false) }), { nil: undefined }),
     offersComplete: fc.boolean(),
     offerIds: fc.array(fc.integer({ min: 1, max: 9 }).map(String), { maxLength: 2 }),
+    allowances: fc.option(
+      fc.record({
+        maxEntryTTL: fc.option(fc.constantFrom(5, 20), { nil: null }),
+        lockUpperBound: fc.option(fc.integer({ min: 0, max: 12 }), { nil: null }),
+        eventWindow: fc.option(fc.record({ from: fc.integer({ min: 1, max: 12 }), to: fc.integer({ min: 0, max: 12 }) }), { nil: null }),
+        liveSpenders: fc.array(fc.record({ spender: fc.constant(OTHER_G), amount: fc.constant('1'), liveUntil: fc.constant(11) }), { maxLength: 1 }),
+        unreadSpenders: fc.array(fc.constant(OTHER_G), { maxLength: 1 }),
+      }),
+      { nil: undefined },
+    ),
+    evidenceErrors: fc.option(fc.array(fc.constant('e'), { minLength: 1, maxLength: 1 }), { nil: undefined }),
   })
   .map((g): Facts => {
     const f: Facts = {
@@ -45,6 +56,8 @@ const facts: fc.Arbitrary<Facts> = fc
     if (g.sacState) f.sac = g.sacState === 'absent_proven' || g.sacState === 'absent_unproven' ? { state: g.sacState } : g.admin ? { state: g.sacState, admin: g.admin } : { state: g.sacState };
     if (g.adminAccount) f.adminAccount = g.adminAccount;
     if (g.adminContract) f.adminContract = g.adminContract;
+    if (g.allowances) f.allowances = g.allowances;
+    if (g.evidenceErrors) f.evidenceErrors = g.evidenceErrors;
     return f;
   });
 
@@ -58,11 +71,22 @@ function accountShut(a: AccountFacts | undefined): boolean {
   const total = a.thresholds.master + a.signers.reduce((s, x) => s + Math.max(0, x.weight), 0);
   return total < Math.max(1, Math.min(a.thresholds.med, a.thresholds.high));
 }
+/** No allowance granted by the issuer can still be live at the pin. */
+function allowancesShut(f: Facts): boolean {
+  if (f.sac?.state === 'absent_proven') return true;
+  const a = f.allowances;
+  if (!a || a.liveSpenders.length || a.unreadSpenders.length || a.maxEntryTTL === null || a.lockUpperBound === null) return false;
+  if (f.pinLedger >= a.lockUpperBound + a.maxEntryTTL) return true; // every possible allowance has expired
+  const w = a.eventWindow;
+  return !!w && w.from <= Math.max(1, f.pinLedger - a.maxEntryTTL + 1) && w.to >= Math.min(a.lockUpperBound, f.pinLedger);
+}
 function oracleCapped(f: Facts): boolean {
+  if (f.evidenceErrors?.length) return false;
   if (f.targetContract && !f.targetContract.isStellarAsset) return false;
   if (!accountShut(f.issuer)) return false;
   if (!f.offers.complete || f.offers.issuerSellingOfferIds.length > 0) return false;
   if (!f.sac) return false;
+  if (!allowancesShut(f)) return false;
   if (f.sac.state === 'absent_proven') return true; // future deploy => admin = issuer, which is shut
   if (f.sac.state !== 'live') return false;
   const ad = f.sac.admin;
@@ -85,20 +109,26 @@ describe('property: no false green', () => {
       fc.property(facts, (f) => {
         const r = classify(f);
         if (r.paths.some((p) => p.state === 'open' || p.state === 'unknown')) expect(r.status).not.toBe('CAPPED');
-        if (r.paths.some((p) => p.state === 'open')) expect(r.status).toBe('MINTABLE');
+        if (r.paths.some((p) => p.state === 'open')) expect(r.status).toBe(f.evidenceErrors?.length ? 'UNKNOWN' : 'MINTABLE');
+        if (f.evidenceErrors?.length) expect(r.status).toBe('UNKNOWN');
       }),
       { numRuns: 20000 },
     );
   });
-  it('monotone: opening a path (offer / signer / contract admin / archive) never yields CAPPED', () => {
+  it('monotone: opening a path (offer / signer / contract admin / archive / allowance / evidence error) never yields CAPPED', () => {
     fc.assert(
-      fc.property(facts, fc.integer({ min: 0, max: 3 }), (f, which) => {
+      fc.property(facts, fc.integer({ min: 0, max: 5 }), (f, which) => {
         const g = structuredClone(f);
         if (which === 0) g.offers.issuerSellingOfferIds.push('77');
         if (which === 1 && g.issuer) g.issuer.signers.push({ kind: 'ed25519', key: 'K', weight: 255 });
         if (which === 1 && !g.issuer) g.issuer = { id: ISSUER, exists: false, thresholds: { master: 0, low: 0, med: 0, high: 0 }, signers: [], numSubEntries: 0 };
         if (which === 2) g.sac = { state: 'live', admin: { kind: 'contract', id: ADMIN_C } };
         if (which === 3) g.sac = { state: 'archived', admin: { kind: 'account', id: ISSUER } };
+        if (which === 4) {
+          if (g.sac?.state === 'absent_proven') g.sac = { state: 'live', admin: { kind: 'account', id: ISSUER } };
+          g.allowances = { maxEntryTTL: 20, lockUpperBound: 5, eventWindow: { from: 1, to: 10 }, liveSpenders: [{ spender: OTHER_G, amount: '1', liveUntil: 11 }], unreadSpenders: [] };
+        }
+        if (which === 5) g.evidenceErrors = ['tampered'];
         expect(classify(g).status).not.toBe('CAPPED');
       }),
       { numRuns: 20000 },
