@@ -219,13 +219,42 @@ export class Chain {
     return res.json();
   }
 
-  async waitHorizonLedger(ledger: number): Promise<void> {
-    for (let i = 0; i < 20; i++) {
-      const res = await fetch(`${this.net.horizon}/`, { signal: AbortSignal.timeout(10000) }).then((r) => r.json()).catch(() => null);
-      if (res && Number(res.history_latest_ledger) >= ledger) return;
+  /** Wait until Horizon has ingested `ledger` (history_latest_ledger >= ledger). Throws on timeout: never silently proceeds. */
+  async waitHorizonLedger(ledger: number, timeoutMs = 60000): Promise<number> {
+    const t0 = Date.now();
+    let last = -1;
+    while (Date.now() - t0 < timeoutMs) {
+      const res: any = await fetch(`${this.net.horizon}/`, { signal: AbortSignal.timeout(10000) }).then((r) => r.json()).catch(() => null);
+      last = Number(res?.history_latest_ledger ?? -1);
+      if (last >= ledger) return last;
       await sleep(1000);
     }
+    throw new Error(`Horizon did not reach ledger ${ledger} within ${timeoutMs} ms (at ${last})`);
   }
+
+}
+
+/**
+ * Was a failed attempt a definitive rejection by the network/host, or could it have failed for an
+ * unrelated reason (RPC/network error, bad sequence, fee, timeout, resource limits)? Only definitive
+ * rejections count as "no mint" evidence in the benchmark.
+ */
+export function attemptVerdict(r: Pick<TxResult, 'ok' | 'stage' | 'detail'>): 'accepted' | 'rejected' | 'inconclusive' {
+  if (r.ok) return 'accepted';
+  const d = r.detail ?? '';
+  if (r.stage === 'rejected-at-submit') {
+    try {
+      const codes = JSON.parse(d) as { transaction?: string; operations?: string[] };
+      const tx = codes.transaction ?? '';
+      if (tx === 'tx_bad_auth' || tx === 'tx_bad_auth_extra') return 'rejected';
+      if (tx === 'tx_failed' && (codes.operations ?? []).some((o) => /^op_(bad_auth|no_trust|not_authorized|line_full|underfunded|no_issuer|cross_self|sell_no_issuer|buy_no_issuer)/.test(o))) return 'rejected';
+    } catch {
+      /* not JSON: HTTP error etc. */
+    }
+    return 'inconclusive';
+  }
+  if (/HostError: Error\((Auth|Contract|Storage|Value|Object|Crypto|Context)/.test(d)) return 'rejected';
+  return 'inconclusive';
 }
 
 function firstLine(s: string): string {

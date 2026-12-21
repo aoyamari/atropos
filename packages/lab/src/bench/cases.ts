@@ -2,10 +2,12 @@ import { randomBytes } from 'node:crypto';
 import { Account, Asset, Keypair, Operation, StrKey, TransactionBuilder, type Transaction } from '@stellar/stellar-sdk';
 import type { Status } from '@atropos/core';
 import { sha256, type AuthSigners, type Chain, type TxResult } from '../chain.js';
+import * as SDK from '@stellar/stellar-sdk';
 import { checkAuthWasm } from '../wasm.js';
 
 export interface Attempt {
   label: string;
+  verdict: 'accepted' | 'rejected' | 'inconclusive';
   ok: boolean;
   hash: string;
   ledger?: number;
@@ -63,6 +65,12 @@ const pay = (c: CaseCtx, signers: Keypair[], label = 'classic_payment_all_known_
 const mint = (c: CaseCtx, signers: AuthSigners, label = 'sac_mint_all_known_keys') => c.attempt(label, c.chain.soroban(c.ops, c.chain.mintOp(c.sac, c.holder.publicKey(), MINT), signers, { forceSubmit: true }));
 const keys = (...k: Keypair[]): AuthSigners => new Map(k.map((x) => [x.publicKey(), x]));
 
+const approveOp = (c: CaseCtx, spender: string, amount: bigint, liveUntil: number) =>
+  new SDK.Contract(c.sac).call('approve', new SDK.Address(c.issuer.publicKey()).toScVal(), new SDK.Address(spender).toScVal(), SDK.nativeToScVal(amount, { type: 'i128' }), SDK.nativeToScVal(liveUntil, { type: 'u32' }));
+const transferFrom = (c: CaseCtx, spender: Keypair, label: string) =>
+  c.attempt(label, c.chain.soroban(c.ops, new SDK.Contract(c.sac).call('transfer_from', new SDK.Address(spender.publicKey()).toScVal(), new SDK.Address(c.issuer.publicKey()).toScVal(), new SDK.Address(c.holder.publicKey()).toScVal(), SDK.nativeToScVal(MINT, { type: 'i128' })), keys(spender), { forceSubmit: true }));
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function deployCheckAuth(c: CaseCtx, kind: 'permissive' | 'deny'): Promise<string> {
   const wasm = checkAuthWasm(kind);
   await c.setup(`upload_wasm_${kind}`, await c.chain.uploadWasm(c.ops, wasm));
@@ -83,7 +91,7 @@ export const CASES: BenchCase[] = [
     async truth(c) { await pay(c, [c.issuer]); },
   },
   {
-    id: 'C03', title: 'locked issuer, SAC admin = issuer', expectMinted: false, expectAtropos: 'CAPPED',
+    id: 'C03', title: 'locked issuer, SAC admin = issuer', expectMinted: false, expectAtropos: 'UNKNOWN',
     async run(c) { await trustAndSac(c); await lock(c); },
     async truth(c) { await pay(c, [c.issuer]); await mint(c, keys(c.issuer)); },
   },
@@ -93,7 +101,7 @@ export const CASES: BenchCase[] = [
     async truth(c) { await pay(c, [c.issuer]); await mint(c, keys(c.issuer, c.extra.dave!)); },
   },
   {
-    id: 'C05', title: 'locked issuer, SAC admin = G account that is also locked', expectMinted: false, expectAtropos: 'CAPPED', extraKeys: ['dave'],
+    id: 'C05', title: 'locked issuer, SAC admin = G account that is also locked', expectMinted: false, expectAtropos: 'UNKNOWN', extraKeys: ['dave'],
     async run(c) { await trustAndSac(c); await setAdmin(c, c.extra.dave!.publicKey()); await lock(c); await lock(c, c.extra.dave!, 'lock_admin'); },
     async truth(c) { await pay(c, [c.issuer]); await mint(c, keys(c.issuer, c.extra.dave!)); },
   },
@@ -129,7 +137,7 @@ export const CASES: BenchCase[] = [
     async truth(c) { await pay(c, [c.extra.s1!], 'classic_payment_signed_by_s1'); },
   },
   {
-    id: 'C11', title: 'master 1, thresholds 2/2/2, no other signers', expectMinted: false, expectAtropos: 'CAPPED',
+    id: 'C11', title: 'master 1, thresholds 2/2/2, no other signers', expectMinted: false, expectAtropos: 'UNKNOWN',
     async run(c) { await trustAndSac(c); await c.setup('thresholds_2', await c.chain.classic(c.issuer, [Operation.setOptions({ lowThreshold: 2, medThreshold: 2, highThreshold: 2 })], [c.issuer])); },
     async truth(c) {
       await pay(c, [c.issuer]);
@@ -192,7 +200,7 @@ export const CASES: BenchCase[] = [
     },
   },
   {
-    id: 'C16', title: 'C16: master 0, no signers, thresholds 0/0/0, SAC admin = issuer', expectMinted: false, expectAtropos: 'CAPPED',
+    id: 'C16', title: 'C16: master 0, no signers, thresholds 0/0/0, SAC admin = issuer', expectMinted: false, expectAtropos: 'UNKNOWN',
     async run(c) { await trustAndSac(c); await lock(c); },
     async truth(c) {
       await pay(c, [c.issuer]);
@@ -247,6 +255,39 @@ export const CASES: BenchCase[] = [
       await pay(c, [c.issuer], 'classic_payment_master_direct');
       await c.attempt('rekey_med_to_0 (HIGH=1 satisfied)', c.chain.classic(c.issuer, [Operation.setOptions({ medThreshold: 0 })], [c.issuer]));
       await pay(c, [c.issuer], 'classic_payment_after_rekey');
+    },
+  },
+  {
+    id: 'C21', title: 'P9: issuer grants an SAC allowance (approve) to a spender, then locks', expectMinted: true, expectAtropos: 'MINTABLE', extraKeys: ['spender'],
+    async run(c) {
+      await trustAndSac(c);
+      const latest = (await c.chain.r.getLatestLedger()).sequence;
+      await c.setup('issuer_approve_spender', await c.chain.soroban(c.ops, approveOp(c, c.extra.spender!.publicKey(), 1_000_000_000n, latest + 50000), keys(c.issuer)));
+      await lock(c);
+    },
+    async truth(c) {
+      await pay(c, [c.issuer]);
+      await mint(c, keys(c.issuer));
+      await transferFrom(c, c.extra.spender!, 'spender_transfer_from_issuer_after_lock');
+    },
+  },
+  {
+    id: 'C22', title: 'P9: issuer allowances revoked (amount 0) or expired before the snapshot, then locked', expectMinted: false, expectAtropos: 'UNKNOWN', extraKeys: ['spender', 'spender2'],
+    async run(c) {
+      await trustAndSac(c);
+      const latest = (await c.chain.r.getLatestLedger()).sequence;
+      await c.setup('issuer_approve_spender', await c.chain.soroban(c.ops, approveOp(c, c.extra.spender!.publicKey(), 1_000_000_000n, latest + 50000), keys(c.issuer)));
+      await c.setup('issuer_revoke_spender (amount 0)', await c.chain.soroban(c.ops, approveOp(c, c.extra.spender!.publicKey(), 0n, latest), keys(c.issuer)));
+      const now = (await c.chain.r.getLatestLedger()).sequence;
+      await c.setup('issuer_approve_spender2_short_expiry', await c.chain.soroban(c.ops, approveOp(c, c.extra.spender2!.publicKey(), 1_000_000_000n, now + 4), keys(c.issuer)));
+      await lock(c);
+      for (let i = 0; i < 60 && (await c.chain.r.getLatestLedger()).sequence <= now + 5; i++) await sleep(1000);
+    },
+    async truth(c) {
+      await pay(c, [c.issuer]);
+      await mint(c, keys(c.issuer));
+      await transferFrom(c, c.extra.spender!, 'revoked_spender_transfer_from');
+      await transferFrom(c, c.extra.spender2!, 'expired_spender2_transfer_from');
     },
   },
 ];

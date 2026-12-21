@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 const m0 = JSON.parse(readFileSync(new URL('../fixtures/manifest.json', import.meta.url))).fixtures;
 const m = Object.fromEntries(Object.entries(m0).map(([k, v]) => [`fixtures/${k}`, v]));
 const run = JSON.parse(readFileSync(new URL('../docs/golden-run/demo-run.json', import.meta.url)));
-for (const n of ['A', 'B']) m[`docs/golden-run/demo-bundle-${n}.json`] = { expectStatus: run.screens.check[n].status };
+for (const n of ['A', 'B']) m[`docs/golden-run/demo-bundle-${n}.json`] = { expectStatus: run.screens.prediction[n].status };
 const bench = JSON.parse(readFileSync(new URL('../bench/testnet/results.json', import.meta.url)));
 for (const r of bench.results) m[`bench/testnet/${r.atropos.bundle}`] = { expectStatus: r.atropos.status };
 let fail = 0;

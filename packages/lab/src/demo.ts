@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Horizon JSON */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { verifyBundleOffline, type Bundle } from '@atropos/core';
+import { verifyBundleOffline } from '@atropos/core';
 import { collectBundle, networkByName } from '@atropos/fetch';
 import { Asset, Keypair, Operation } from '@stellar/stellar-sdk';
-import { Chain, labNetwork, type TxResult } from './chain.js';
+import { attemptVerdict, Chain, labNetwork, type TxResult } from './chain.js';
 
 export interface DemoOptions {
   network: 'testnet' | 'local';
@@ -24,14 +24,16 @@ export interface DemoRun {
   tx: Record<string, { hash: string; ok: boolean; ledger?: number; detail?: string }>;
   screens: {
     horizon: Record<'A' | 'B', { master_weight: number; other_signers: number; thresholds: Record<string, number>; flags: Record<string, boolean> }>;
-    mintA: { ok: boolean; hash: string; ledger?: number; balanceBefore: string; balanceAfter: string };
-    mintB: { attempts: { by: string; ok: boolean; hash: string; ledger?: number; detail?: string }[]; sacBAdmin: string | null; issuerB: string; balanceBefore: string; balanceAfter: string };
-    check: Record<'A' | 'B', { status: string; reasons: string[]; ledger: number; digest: string; bundle: string; verifyOffline: boolean }>;
+    prediction: Record<'A' | 'B', { status: string; reasons: string[]; ledger: number; digest: string; bundle: string; verifyOffline: boolean }>;
+    mintA: { ok: boolean; verdict: string; hash: string; ledger?: number; balanceBefore: string; balanceAfter: string };
+    mintB: { deploySacB: { by: string; hash: string; ledger?: number }; sacBAdmin: string | null; issuerB: string; attempts: { by: string; ok: boolean; verdict: string; hash: string; ledger?: number; detail?: string }[]; balanceBefore: string; balanceAfter: string };
+    matched: { A: boolean; B: boolean };
   };
   passed: boolean;
 }
 
 const AMOUNT = 1_000_000n;
+const mintedOrInconclusive = (...rs: TxResult[]) => (rs.some((r) => r.ok) ? 'MINT_OBSERVED' : 'INCONCLUSIVE');
 const W = 78;
 
 export async function runDemo(o: DemoOptions): Promise<DemoRun> {
@@ -65,27 +67,22 @@ export async function runDemo(o: DemoOptions): Promise<DemoRun> {
     return r;
   };
 
-  o.print(c('1', `atropos demo — ${o.network}: two issuers, both "locked". Only one is capped.`));
-  o.print(dim(`setup: 1× Friendbot → bank → create issuerA, issuerB, dave, holder → trustlines → deploy SAC A & B → SAC_A.set_admin(dave) → lock both issuers`));
+  o.print(c('1', `atropos demo — ${o.network}: two issuers, both "locked". Atropos predicts first, then the chain decides.`));
+  o.print(dim(`setup: 1× Friendbot → bank → create issuerA, issuerB, dave, holder → trustlines → deploy SAC A → SAC_A.set_admin(dave) → lock both issuers (B has no SAC yet)`));
 
   // ---------------------------------------------------------------- setup
   const fb = await chain.friendbot(bank.publicKey());
   o.log(`friendbot ok (attempt ${fb})`);
   pass(rec('create_accounts', await chain.classic(bank, [issuerA, issuerB, dave, holder].map((k) => Operation.createAccount({ destination: k.publicKey(), startingBalance: '25' })), [bank])), 'create_account');
-  const [trust, depA, depB] = await Promise.all([
-    chain.classic(holder, [Operation.changeTrust({ asset: A }), Operation.changeTrust({ asset: B })], [holder]),
-    chain.deploySac(issuerA, A),
-    chain.deploySac(issuerB, B),
-  ]);
+  const [trust, depA] = await Promise.all([chain.classic(holder, [Operation.changeTrust({ asset: A }), Operation.changeTrust({ asset: B })], [holder]), chain.deploySac(issuerA, A)]);
   pass(rec('trustlines', trust), 'trustlines');
   pass(rec('deploy_sac_A', depA), 'deploy SAC A');
-  pass(rec('deploy_sac_B', depB), 'deploy SAC B');
   pass(rec('sac_A_set_admin_dave', await chain.soroban(dave, chain.setAdminOp(sacA, dave.publicKey()), new Map([[issuerA.publicKey(), issuerA]]))), 'set_admin');
   const lockOps = [issuerA, issuerB].map((k) => Operation.setOptions({ source: k.publicKey(), masterWeight: 0, lowThreshold: 0, medThreshold: 0, highThreshold: 0 }));
   const lock = pass(rec('lock_issuers', await chain.classic(bank, lockOps, [bank, issuerA, issuerB])), 'lock');
   const tSetup = Date.now();
 
-  // ---------------------------------------------------------------- screen 1
+  // ---------------------------------------------------------------- screen 1: Horizon
   await chain.waitHorizonLedger(lock.ledger ?? 0);
   const hz = async (id: string) => {
     const a: any = await chain.horizonAccount(id);
@@ -109,31 +106,7 @@ export async function runDemo(o: DemoOptions): Promise<DemoRun> {
   row('verdict', locked(hA) ? green('LOCKED') : red('NOT LOCKED'), locked(hB) ? green('LOCKED') : red('NOT LOCKED'));
   o.print(dim('  Identical. A Horizon-only checker calls both of these capped.'));
 
-  // ---------------------------------------------------------------- screen 2
-  const before = await chain.balance(holder.publicKey(), A);
-  const mintA = rec('mint_A_by_dave', await chain.soroban(dave, chain.mintOp(sacA, holder.publicKey(), AMOUNT), new Map([[dave.publicKey(), dave]]), { forceSubmit: true }));
-  const after = await chain.balance(holder.publicKey(), A);
-  o.print(rule('2/4  On-chain mint on A: dave → SAC_A.mint(holder, 1_000_000)'));
-  o.print(`  result   ${mintA.ok ? red('MINT SUCCEEDED') : green('rejected')}   issuerA is locked, but SAC_A.Admin = dave`);
-  o.print(`  tx       ${mintA.hash}`);
-  o.print(`  ledger   ${mintA.ledger ?? '-'}`);
-  o.print(`  holder   ${fmt(before)} → ${c('1', fmt(after))} ATRA   (+${(Number(AMOUNT) / 1e7).toFixed(7)} new supply)`);
-
-  // ---------------------------------------------------------------- screen 3
-  const beforeB = await chain.balance(holder.publicKey(), B);
-  const adminB = await chain.sacAdmin(sacB);
-  const tryDave = rec('mint_B_by_dave', await chain.soroban(dave, chain.mintOp(sacB, holder.publicKey(), AMOUNT), new Map([[dave.publicKey(), dave]]), { forceSubmit: true }));
-  const tryIssuer = rec('mint_B_signed_by_issuerB_key', await chain.soroban(dave, chain.mintOp(sacB, holder.publicKey(), AMOUNT), new Map([[issuerB.publicKey(), issuerB]]), { forceSubmit: true }));
-  const afterB = await chain.balance(holder.publicKey(), B);
-  o.print(rule('3/4  On-chain mint on B: same call → SAC_B.mint(holder, 1_000_000)'));
-  o.print(`  SAC_B.Admin (instance storage)  ${adminB.admin === issuerB.publicKey() ? `issuerB ${short(issuerB.publicKey())}` : adminB.admin}  ← master_weight=${hB.master_weight}, ${hB.other_signers} signers`);
-  for (const [label, r] of [['dave signs', tryDave], ["issuerB's own key signs", tryIssuer]] as const) {
-    o.print(`  ${label.padEnd(24)} ${r.ok ? red('MINT SUCCEEDED') : green('REJECTED')}  ${dim(r.detail ?? '')}`);
-    o.print(`  ${''.padEnd(24)} tx ${r.hash || '(not submitted)'}${r.ledger ? `  ledger ${r.ledger}` : ''}`);
-  }
-  o.print(`  holder   ${fmt(beforeB)} → ${fmt(afterB)} ATRB   (no new supply)`);
-
-  // ---------------------------------------------------------------- screen 4
+  // ---------------------------------------------------------------- screen 2: atropos check FIRST (prediction)
   const net = networkByName(o.network);
   const [bA, bB] = await Promise.all([collectBundle(`ATRA:${issuerA.publicKey()}`, net, { log: o.log }), collectBundle(`ATRB:${issuerB.publicKey()}`, net, { log: o.log })]);
   mkdirSync(o.outDir, { recursive: true });
@@ -141,24 +114,57 @@ export async function runDemo(o: DemoOptions): Promise<DemoRun> {
   const pB = join(o.outDir, 'demo-bundle-B.json');
   writeFileSync(pA, JSON.stringify(bA, null, 2) + '\n');
   writeFileSync(pB, JSON.stringify(bB, null, 2) + '\n');
-  const vA = verifyBundleOffline(JSON.parse(JSON.stringify(bA)) as Bundle);
-  const vB = verifyBundleOffline(JSON.parse(JSON.stringify(bB)) as Bundle);
-  o.print(rule('4/4  atropos check'));
+  const vA = verifyBundleOffline(JSON.parse(JSON.stringify(bA)));
+  const vB = verifyBundleOffline(JSON.parse(JSON.stringify(bB)));
+  o.print(rule('2/4  atropos check — prediction, before any mint attempt'));
   const st = (s: string) => (s === 'CAPPED' ? green(s) : s === 'MINTABLE' ? red(s) : yellow(s));
   for (const [n, b, v, p] of [['A', bA, vA, pA], ['B', bB, vB, pB]] as const) {
-    const why = b.result.reasons.map((r) => r.code).join(', ');
-    o.print(`  Asset ${n}  ${st(b.result.status)}${why ? ` (${why})` : ''}   exit ${b.result.exitCode}   ledger ${b.pin.ledger}`);
+    const why = [...new Set(b.result.reasons.map((r) => r.code))].join(', ');
+    o.print(`  Asset ${n}  predicts ${st(b.result.status)}${why ? ` (${why})` : ''}   exit ${b.result.exitCode}   ledger ${b.pin.ledger}`);
     o.print(`           bundle ${p}   verify offline: ${v.ok ? green('PASS') : red('FAIL')}   sha256:${b.digest.value.slice(0, 16)}…`);
   }
-  const p4 = bA.result.paths.find((x) => x.id === 'P4');
-  o.print(dim(`  why A: ${p4?.detail ?? ''}`));
+  o.print(dim(`  why A: ${bA.result.paths.find((x) => x.id === 'P4')?.detail ?? ''}`));
+  o.print(dim(`  why B: ${bB.result.paths.find((x) => x.id === 'P5')?.detail ?? ''}`));
+
+  // ---------------------------------------------------------------- screen 3: test the prediction on A
+  const before = await chain.balance(holder.publicKey(), A);
+  const mintA = rec('mint_A_by_dave', await chain.soroban(dave, chain.mintOp(sacA, holder.publicKey(), AMOUNT), new Map([[dave.publicKey(), dave]]), { forceSubmit: true }));
+  const after = await chain.balance(holder.publicKey(), A);
+  const mintedA = mintA.ok && after !== null && before !== null && after - before === AMOUNT;
+  o.print(rule('3/4  Test A on-chain: dave → SAC_A.mint(holder, 1_000_000)'));
+  o.print(`  result   ${mintA.ok ? red('MINT SUCCEEDED') : green('rejected')}   issuerA is locked, but SAC_A.Admin = dave`);
+  o.print(`  tx       ${mintA.hash}`);
+  o.print(`  ledger   ${mintA.ledger ?? '-'}`);
+  o.print(`  holder   ${fmt(before)} → ${c('1', fmt(after))} ATRA   (+${(Number(AMOUNT) / 1e7).toFixed(7)} new supply)`);
+  const matchA = bA.result.status === 'MINTABLE' && mintedA;
+  o.print(`  prediction ${st(bA.result.status)} vs chain ${mintedA ? 'MINT_OBSERVED' : 'NO_MINT_OBSERVED'}  →  ${matchA ? green('MATCH') : red('MISMATCH')}`);
+
+  // ---------------------------------------------------------------- screen 4: test the prediction on B
+  // Anyone may deploy a SAC; dave does it now. Its admin is the issuer by protocol rule, and the issuer is locked.
+  const depB = pass(rec('deploy_sac_B_by_dave', await chain.deploySac(dave, B)), 'deploy SAC B');
+  const beforeB = await chain.balance(holder.publicKey(), B);
+  const adminB = await chain.sacAdmin(sacB);
+  const tryDave = rec('mint_B_by_dave', await chain.soroban(dave, chain.mintOp(sacB, holder.publicKey(), AMOUNT), new Map([[dave.publicKey(), dave]]), { forceSubmit: true }));
+  const tryIssuer = rec('mint_B_signed_by_issuerB_key', await chain.soroban(dave, chain.mintOp(sacB, holder.publicKey(), AMOUNT), new Map([[issuerB.publicKey(), issuerB]]), { forceSubmit: true }));
+  const afterB = await chain.balance(holder.publicKey(), B);
+  const vDave = attemptVerdict(tryDave);
+  const vIssuer = attemptVerdict(tryIssuer);
+  const noMintB = vDave === 'rejected' && vIssuer === 'rejected' && afterB !== null && afterB === beforeB;
+  o.print(rule('4/4  Test B on-chain: dave deploys SAC_B, then SAC_B.mint(holder, 1_000_000)'));
+  o.print(`  deploy SAC_B by dave             tx ${depB.hash}${depB.ledger ? `  ledger ${depB.ledger}` : ''}`);
+  o.print(`  SAC_B.Admin (instance storage)   ${adminB.admin === issuerB.publicKey() ? `issuerB ${short(issuerB.publicKey())}` : adminB.admin}  ← master_weight=${hB.master_weight}, ${hB.other_signers} signers`);
+  for (const [label, r, v] of [['dave signs', tryDave, vDave], ["issuerB's own key signs", tryIssuer, vIssuer]] as const) {
+    o.print(`  ${label.padEnd(32)} ${r.ok ? red('MINT SUCCEEDED') : v === 'rejected' ? green('REJECTED') : yellow('INCONCLUSIVE')}  ${dim(r.detail ?? '')}`);
+    o.print(`  ${''.padEnd(32)} tx ${r.hash || '(rejected at simulation, not submitted)'}${r.ledger ? `  ledger ${r.ledger}` : ''}`);
+  }
+  o.print(`  holder   ${fmt(beforeB)} → ${fmt(afterB)} ATRB   (no new supply)`);
+  const matchB = bB.result.status === 'CAPPED' && noMintB && adminB.admin === issuerB.publicKey();
+  o.print(`  prediction ${st(bB.result.status)} vs chain ${noMintB ? 'NO_MINT_OBSERVED' : mintedOrInconclusive(tryDave, tryIssuer)}  →  ${matchB ? green('MATCH') : red('MISMATCH')}`);
 
   const tEnd = Date.now();
-  const passed =
-    locked(hA) && locked(hB) && mintA.ok && after !== null && before !== null && after - before === AMOUNT && !tryDave.ok && !tryIssuer.ok && afterB === beforeB && adminB.admin === issuerB.publicKey() &&
-    bA.result.status === 'MINTABLE' && bA.result.reasons.some((r) => r.code === 'SAC_ADMIN_ACCOUNT') && bB.result.status === 'CAPPED' && vA.ok && vB.ok;
+  const passed = locked(hA) && locked(hB) && matchA && matchB && bA.result.reasons.some((r) => r.code === 'SAC_ADMIN_ACCOUNT') && vA.ok && vB.ok;
   const total = (tEnd - t0) / 1000;
-  o.print(`\n${passed ? green('DEMO PASS') : red('DEMO FAIL')}  total ${total.toFixed(1)} s (setup ${((tSetup - t0) / 1000).toFixed(1)} s, screens ${((tEnd - tSetup) / 1000).toFixed(1)} s)`);
+  o.print(`\n${passed ? green('DEMO PASS — predictions matched the chain 2/2') : red('DEMO FAIL')}  total ${total.toFixed(1)} s (setup ${((tSetup - t0) / 1000).toFixed(1)} s, screens ${((tEnd - tSetup) / 1000).toFixed(1)} s)`);
 
   const run: DemoRun = {
     network: o.network,
@@ -169,21 +175,23 @@ export async function runDemo(o: DemoOptions): Promise<DemoRun> {
     tx,
     screens: {
       horizon: { A: hA, B: hB },
-      mintA: { ok: mintA.ok, hash: mintA.hash, ...(mintA.ledger ? { ledger: mintA.ledger } : {}), balanceBefore: String(before), balanceAfter: String(after) },
-      mintB: {
-        attempts: [
-          { by: 'dave', ok: tryDave.ok, hash: tryDave.hash, ...(tryDave.ledger ? { ledger: tryDave.ledger } : {}), ...(tryDave.detail ? { detail: tryDave.detail } : {}) },
-          { by: 'issuerB master key (weight 0)', ok: tryIssuer.ok, hash: tryIssuer.hash, ...(tryIssuer.ledger ? { ledger: tryIssuer.ledger } : {}), ...(tryIssuer.detail ? { detail: tryIssuer.detail } : {}) },
-        ],
-        sacBAdmin: adminB.admin,
-        issuerB: issuerB.publicKey(),
-        balanceBefore: String(beforeB),
-        balanceAfter: String(afterB),
-      },
-      check: {
+      prediction: {
         A: { status: bA.result.status, reasons: bA.result.reasons.map((r) => r.code), ledger: bA.pin.ledger, digest: bA.digest.value, bundle: 'demo-bundle-A.json', verifyOffline: vA.ok },
         B: { status: bB.result.status, reasons: bB.result.reasons.map((r) => r.code), ledger: bB.pin.ledger, digest: bB.digest.value, bundle: 'demo-bundle-B.json', verifyOffline: vB.ok },
       },
+      mintA: { ok: mintA.ok, verdict: attemptVerdict(mintA), hash: mintA.hash, ...(mintA.ledger ? { ledger: mintA.ledger } : {}), balanceBefore: String(before), balanceAfter: String(after) },
+      mintB: {
+        deploySacB: { by: 'dave', hash: depB.hash, ...(depB.ledger ? { ledger: depB.ledger } : {}) },
+        sacBAdmin: adminB.admin,
+        issuerB: issuerB.publicKey(),
+        attempts: [
+          { by: 'dave', ok: tryDave.ok, verdict: vDave, hash: tryDave.hash, ...(tryDave.ledger ? { ledger: tryDave.ledger } : {}), ...(tryDave.detail ? { detail: tryDave.detail } : {}) },
+          { by: 'issuerB master key (weight 0)', ok: tryIssuer.ok, verdict: vIssuer, hash: tryIssuer.hash, ...(tryIssuer.ledger ? { ledger: tryIssuer.ledger } : {}), ...(tryIssuer.detail ? { detail: tryIssuer.detail } : {}) },
+        ],
+        balanceBefore: String(beforeB),
+        balanceAfter: String(afterB),
+      },
+      matched: { A: matchA, B: matchB },
     },
     passed,
   };

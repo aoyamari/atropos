@@ -107,13 +107,19 @@ async function cmdCheck(a: Args): Promise<number> {
 async function cmdVerify(a: Args): Promise<number> {
   const path = a.pos[0];
   if (!path) throw new Error('verify needs a bundle path');
-  const b = JSON.parse(readFileSync(path, 'utf8')) as Bundle;
-  if (b?.schema !== BUNDLE_SCHEMA || !b.target || !b.evidence || !b.result) throw new Error(`${path} is not an ${BUNDLE_SCHEMA} file`);
-  const v = verifyBundleOffline(b);
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(path, 'utf8'));
+  } catch (e) {
+    throw new Error(`${path}: not readable JSON (${(e as Error).message})`, { cause: e });
+  }
+  const v = verifyBundleOffline(raw);
+  const b = raw as Bundle;
   const report: Record<string, unknown> = {
-    offline: { ok: v.ok, schemaOk: v.schemaOk, digestOk: v.digestOk, resultOk: v.resultOk, integrityErrors: v.integrityErrors, recordedStatus: b.result?.status, recomputedStatus: v.recomputed.status, digest: v.recomputedDigest },
+    offline: { ok: v.ok, schemaOk: v.schemaOk, schemaErrors: v.schemaErrors, digestOk: v.digestOk, resultOk: v.resultOk, integrityErrors: v.integrityErrors, recordedStatus: (b as Partial<Bundle>)?.result?.status ?? null, recomputedStatus: v.recomputed?.status ?? null, digest: v.recomputedDigest },
   };
   let ok = v.ok;
+  if (a.online && !v.schemaOk) throw new Error(`${path} is not a valid ${BUNDLE_SCHEMA} bundle: ${v.schemaErrors.join('; ')}`);
   if (a.online) {
     const net = networkByName(b.network.name);
     if (net.passphrase !== b.network.passphrase) throw new Error('bundle network passphrase does not match a known network');
@@ -127,7 +133,9 @@ async function cmdVerify(a: Args): Promise<number> {
       else if ((old.liveUntilLedgerSeq ?? 0) !== (e.liveUntilLedgerSeq ?? 0)) changed.push({ role: e.role, change: `TTL ${old.liveUntilLedgerSeq} -> ${e.liveUntilLedgerSeq}` });
     }
     for (const e of b.evidence.entries) if (!live.evidence.entries.some((x) => x.key === e.key)) changed.push({ role: e.role, change: 'no longer queried (dependency changed)' });
-    const sameVerdict = jcs(live.result) === jcs(b.result);
+    // Verdict = status + reason codes (path details legitimately mention ledger numbers that move).
+    const verdictOf = (r: Classification) => jcs({ status: r.status, reasons: [...new Set(r.reasons.map((x) => `${x.path}:${x.code}`))].sort() });
+    const sameVerdict = verdictOf(live.result) === verdictOf(b.result);
     report.online = { pinnedLedger: b.pin.ledger, liveLedger: live.pin.ledger, recordedStatus: b.result.status, liveStatus: live.result.status, sameVerdict, changedEntries: changed };
     ok = ok && sameVerdict;
   }
@@ -136,8 +144,9 @@ async function cmdVerify(a: Args): Promise<number> {
     const off = report.offline as Record<string, unknown>;
     process.stdout.write(`verify ${path}\n`);
     process.stdout.write(`  offline: ${off.ok ? c('32;1', 'PASS') : c('31;1', 'FAIL')}  schema=${off.schemaOk} digest=${off.digestOk} verdict=${off.resultOk} (recorded ${off.recordedStatus}, recomputed ${off.recomputedStatus})\n`);
+    if (v.schemaErrors.length) process.stdout.write(`  schema errors:\n${v.schemaErrors.map((x) => `    - ${x}`).join('\n')}\n`);
     if (v.integrityErrors.length) process.stdout.write(`  integrity errors:\n${v.integrityErrors.map((x) => `    - ${x}`).join('\n')}\n`);
-    process.stdout.write(`  digest sha256:${v.recomputedDigest}\n`);
+    if (v.recomputedDigest) process.stdout.write(`  digest sha256:${v.recomputedDigest}\n`);
     if (report.online) {
       const on = report.online as { pinnedLedger: number; liveLedger: number; recordedStatus: string; liveStatus: string; sameVerdict: boolean; changedEntries: { role: string; change: string }[] };
       process.stdout.write(`  online:  ${on.sameVerdict ? c('32;1', 'SAME VERDICT') : c('31;1', 'VERDICT CHANGED')}  ledger ${on.pinnedLedger} -> ${on.liveLedger}  ${on.recordedStatus} -> ${on.liveStatus}\n`);
@@ -174,13 +183,14 @@ async function cmdDemo(a: Args): Promise<number> {
 async function cmdBench(a: Args): Promise<number> {
   if (a.pos[0] !== 'testnet') throw new Error('usage: atropos bench testnet');
   const outDir = a.outDir ?? 'bench/testnet';
-  const { summary, meta } = await runBench({ outDir, concurrency: a.concurrency, ...(a.only ? { only: a.only } : {}), log: (s) => process.stderr.write(c('2', `[bench] ${s}\n`)) });
-  process.stdout.write(`\nbench testnet: ${meta.cases} cases, ${Number(meta.seconds).toFixed(0)} s, errors ${meta.errors}\n`);
-  process.stdout.write(`${'checker'.padEnd(20)} correct  FALSE-GREEN  false-red  yellow(minted)  yellow(not)\n`);
-  for (const s of summary) process.stdout.write(`${s.checker.padEnd(20)} ${String(s.correct).padStart(7)}  ${String(s.false_green).padStart(11)}  ${String(s.false_red).padStart(9)}  ${String(s.yellow_on_minted).padStart(14)}  ${String(s.yellow_on_not_minted).padStart(11)}\n`);
+  const { summary, meta, gate } = await runBench({ outDir, concurrency: a.concurrency, ...(a.only ? { only: a.only } : {}), log: (s) => process.stderr.write(c('2', `[bench] ${s}\n`)) });
+  process.stdout.write(`\nbench testnet: ${meta.cases} cases, ${Number(meta.seconds).toFixed(0)} s, errors ${meta.errors}, inconclusive truth ${meta.inconclusive}\n`);
+  process.stdout.write(`${'checker'.padEnd(20)} correct  FALSE-GREEN  false-red  yellow(minted)  yellow(not)  inconcl.  definitive\n`);
+  for (const s of summary) process.stdout.write(`${s.checker.padEnd(20)} ${String(s.correct).padStart(7)}  ${String(s.false_green).padStart(11)}  ${String(s.false_red).padStart(9)}  ${String(s.yellow_on_minted).padStart(14)}  ${String(s.yellow_on_not_minted).padStart(11)}  ${String(s.inconclusive).padStart(8)}  ${String(s.definitiveCoveragePct + '%').padStart(10)}\n`);
   process.stdout.write(`results: ${outDir}/results.md, ${outDir}/results.json\n`);
-  const atropos = summary.find((s) => s.checker === 'Atropos')!;
-  return meta.errors === 0 && atropos.false_green === 0 ? 0 : 2;
+  if (!gate.pass) for (const f of gate.failures) process.stdout.write(c('31', `gate: ${f}\n`));
+  process.stdout.write(`gate: ${gate.pass ? c('32', 'PASS') : c('31', 'FAIL')}\n`);
+  return gate.pass ? 0 : 2;
 }
 
 async function main(): Promise<number> {

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { atroposColor, b0Naive, b1Strict, checkAuthWasm, CASES, labNetwork, score, summarize, type CaseResult } from '../src/index.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { atroposColor, attemptVerdict, b0Naive, b1Strict, b2HorizonPlus, benchGate, Chain, checkAuthWasm, CASES, deriveTruth, labNetwork, score, summarize, type CaseResult } from '../src/index.js';
 
 const G = 'GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY';
 const acct = (master: number, others: number[], t: [number, number, number]) => ({
@@ -39,6 +39,57 @@ describe('baselines', () => {
     expect(b1Strict(G, acct(0, [1, 1], [2, 2, 2])).verdict).toBe('red');
     expect(b1Strict(G, null).verdict).toBe('green');
   });
+  it('B2: B1 + issuer sell offers of the asset => red; missing issuer => red; unknown offers => red', () => {
+    const asset = { code: 'ATX', issuer: G };
+    const sell = { selling: { asset_type: 'credit_alphanum4', asset_code: 'ATX', asset_issuer: G } };
+    const other = { selling: { asset_type: 'native' } };
+    expect(b2HorizonPlus(G, acct(0, [], [0, 0, 0]), [], asset).verdict).toBe('green');
+    expect(b2HorizonPlus(G, acct(0, [], [0, 0, 0]), [other], asset).verdict).toBe('green');
+    expect(b2HorizonPlus(G, acct(0, [], [0, 0, 0]), [sell], asset).verdict).toBe('red');
+    expect(b2HorizonPlus(G, acct(0, [], [0, 0, 0]), null, asset).verdict).toBe('red');
+    expect(b2HorizonPlus(G, null, [], asset).verdict).toBe('red');
+    expect(b2HorizonPlus(G, acct(0, [1], [0, 0, 0]), [], asset).verdict).toBe('red');
+  });
+});
+
+describe('ground truth (P0.4)', () => {
+  it('attempt verdicts: only definitive network/host refusals count as rejected', () => {
+    expect(attemptVerdict({ ok: true, stage: 'submitted' })).toBe('accepted');
+    expect(attemptVerdict({ ok: false, stage: 'rejected-at-submit', detail: '{"transaction":"tx_bad_auth"}' })).toBe('rejected');
+    expect(attemptVerdict({ ok: false, stage: 'rejected-at-submit', detail: '{"transaction":"tx_failed","operations":["op_bad_auth"]}' })).toBe('rejected');
+    expect(attemptVerdict({ ok: false, stage: 'rejected-at-submit', detail: '{"transaction":"tx_bad_seq"}' })).toBe('inconclusive');
+    expect(attemptVerdict({ ok: false, stage: 'rejected-at-submit', detail: '{"transaction":"tx_insufficient_fee"}' })).toBe('inconclusive');
+    expect(attemptVerdict({ ok: false, stage: 'rejected-at-submit', detail: 'HTTP 504' })).toBe('inconclusive');
+    expect(attemptVerdict({ ok: false, stage: 'simulation-failed', detail: 'HostError: Error(Auth, InvalidAction)' })).toBe('rejected');
+    expect(attemptVerdict({ ok: false, stage: 'simulation-failed', detail: 'HostError: Error(Contract, #9)' })).toBe('rejected');
+    expect(attemptVerdict({ ok: false, stage: 'simulation-failed', detail: 'error: fetch failed' })).toBe('inconclusive');
+    expect(attemptVerdict({ ok: false, stage: 'submitted', detail: 'FAILED' })).toBe('inconclusive');
+  });
+  it('truth is tri-state: errors never count as "no mint"', () => {
+    const rej = { verdict: 'rejected' as const };
+    const inc = { verdict: 'inconclusive' as const };
+    expect(deriveTruth(true, [inc])).toBe('MINT_OBSERVED');
+    expect(deriveTruth(false, [rej, rej])).toBe('NO_MINT_OBSERVED');
+    expect(deriveTruth(false, [rej, inc])).toBe('INCONCLUSIVE');
+    expect(deriveTruth(false, [])).toBe('INCONCLUSIVE');
+    expect(deriveTruth(null, [rej])).toBe('INCONCLUSIVE');
+  });
+});
+
+describe('waitHorizonLedger really waits', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('polls until Horizon reaches the ledger', async () => {
+    let n = 0;
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ history_latest_ledger: 10 + n++ })));
+    const c = new Chain(labNetwork('testnet'), () => {});
+    expect(await c.waitHorizonLedger(12, 10000)).toBe(12);
+    expect(n).toBe(3);
+  }, 15000);
+  it('throws on timeout instead of returning silently', async () => {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ history_latest_ledger: 1 })));
+    const c = new Chain(labNetwork('testnet'), () => {});
+    await expect(c.waitHorizonLedger(5, 1500)).rejects.toThrow(/did not reach ledger 5/);
+  }, 10000);
 });
 
 describe('scoring', () => {
@@ -49,19 +100,42 @@ describe('scoring', () => {
     expect(score('red', true)).toBe('correct');
     expect(score('yellow', true)).toBe('yellow_on_minted');
     expect(score('yellow', false)).toBe('yellow_on_not_minted');
+    expect(score('green', 'INCONCLUSIVE')).toBe('inconclusive');
+    expect(score('green', 'MINT_OBSERVED')).toBe('false_green');
     expect(atroposColor('UNKNOWN')).toBe('yellow');
   });
   it('summarize skips errored cases', () => {
-    const r = (o: 'correct' | 'false_green', error?: string) => ({ b0: { outcome: o }, b1: { outcome: o }, atropos: { outcome: 'correct' }, ...(error ? { error } : {}) }) as unknown as CaseResult;
+    const r = (o: 'correct' | 'false_green', error?: string) => ({ b0: { outcome: o }, b1: { outcome: o }, b2: { outcome: o }, atropos: { outcome: 'correct' }, ...(error ? { error } : {}) }) as unknown as CaseResult;
     const s = summarize([r('false_green'), r('correct'), r('false_green', 'boom')]);
-    expect(s[0]).toMatchObject({ checker: 'B0 Naive Horizon', false_green: 1, correct: 1 });
-    expect(s[2]).toMatchObject({ checker: 'Atropos', correct: 2 });
+    expect(s.map((x) => x.checker)).toEqual(['B0 Naive Horizon', 'B1 Strict Horizon', 'B2 Horizon+', 'Atropos']);
+    expect(s[0]).toMatchObject({ false_green: 1, correct: 1, definitiveCoveragePct: 100 });
+    expect(s[3]).toMatchObject({ checker: 'Atropos', correct: 2 });
+  });
+  it('definitive coverage excludes yellow and inconclusive', () => {
+    const r = (o: string) => ({ b0: { outcome: o }, b1: { outcome: o }, b2: { outcome: o }, atropos: { outcome: o } }) as unknown as CaseResult;
+    const s = summarize([r('correct'), r('yellow_on_minted'), r('yellow_on_not_minted'), r('false_red'), r('inconclusive')]);
+    expect(s[3]).toMatchObject({ definitive: 2, inconclusive: 1, definitiveCoveragePct: 50 });
+  });
+  it('bench gate requires verified bundles, matching expectations, definitive truth and 0 false green', () => {
+    const ok = { id: 'C01', truth: { status: 'MINT_OBSERVED', matchesExpectation: true }, atropos: { status: 'MINTABLE', expect: 'MINTABLE', verifyOffline: true, outcome: 'correct' }, b0: { outcome: 'correct' }, b1: { outcome: 'correct' }, b2: { outcome: 'correct' } } as unknown as CaseResult;
+    const gate = (rs: CaseResult[]) => benchGate(rs, summarize(rs));
+    expect(gate([ok]).pass).toBe(true);
+    expect(gate([{ ...ok, atropos: { ...ok.atropos, verifyOffline: false } }]).failures.join()).toMatch(/offline/);
+    expect(gate([{ ...ok, atropos: { ...ok.atropos, status: 'UNKNOWN', outcome: 'yellow_on_minted' } }]).failures.join()).toMatch(/!= expected/);
+    expect(gate([{ ...ok, truth: { status: 'INCONCLUSIVE', matchesExpectation: false } } as unknown as CaseResult]).pass).toBe(false);
+    expect(gate([{ ...ok, error: 'boom' }]).pass).toBe(false);
   });
 });
 
 describe('benchmark catalogue', () => {
-  it('covers C01..C20 with the required configurations', () => {
-    expect(CASES.map((c) => c.id)).toEqual(Array.from({ length: 20 }, (_, i) => `C${String(i + 1).padStart(2, '0')}`));
+  it('covers C01..C22 with the required configurations', () => {
+    expect(CASES.map((c) => c.id)).toEqual(Array.from({ length: 22 }, (_, i) => `C${String(i + 1).padStart(2, '0')}`));
+  });
+  it('C21 (outstanding issuer allowance) must be caught as MINTABLE; C22 (revoked/expired) stays UNKNOWN, never CAPPED', () => {
+    const c = Object.fromEntries(CASES.map((x) => [x.id, x]));
+    expect(c.C21).toMatchObject({ expectMinted: true, expectAtropos: 'MINTABLE' });
+    expect(c.C22).toMatchObject({ expectMinted: false, expectAtropos: 'UNKNOWN' });
+    for (const x of CASES) if (x.expectMinted) expect(x.expectAtropos).not.toBe('CAPPED');
   });
 });
 
