@@ -11,16 +11,16 @@
   "target": {
     "kind": "asset",
     "code": "BC01",
-    "issuer": "GDCDUH24VYUYSOPMT4BIV2AWV53FJLHLF655FVWPR4HMUD6TZNUWZAHL",
-    "contractId": "CCXTOYOTIGKIPPRE35UXJ75X4J7L4WZNXFHKJ2R3F5L3PQKZYXJXKD2N",
-    "input": "BC01:GDCDUH24VYUYSOPMT4BIV2AWV53FJLHLF655FVWPR4HMUD6TZNUWZAHL"
+    "issuer": "GAZF7XSWYQU7ZASWL7WOFMPGESXBVMOWDH7OLML5Q5HR2TVWB7UN2VHN",
+    "contractId": "CD27N36YFLHVPIJVA7GUFIJRS4BSER6Z6PW4JUKA36DQ2EHY6EUJ26PB",
+    "input": "BC01:GAZF7XSWYQU7ZASWL7WOFMPGESXBVMOWDH7OLML5Q5HR2TVWB7UN2VHN"
   },
   "pin": {
-    "ledger": 6358435,
+    "ledger": 6359772,
     "rpcs": [
       {
         "url": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358435
+        "latestLedger": 6359772
       }
     ],
     "horizon": "https://horizon-testnet.stellar.org"
@@ -29,22 +29,22 @@
     "entries": [
       {
         "role": "issuer_account",
-        "key": "AAAAAAAAAADEOh9crimJOeyfAoroFq92VKzrL7vS1s+PDsoP08tpbA==",
-        "xdr": "AAAAAAAAAADEOh9crimJOeyfAoroFq92VKzrL7vS1s+PDsoP08tpbAAAAAAL68IAAGEFoAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAA",
-        "lastModifiedLedgerSeq": 6358432,
+        "key": "AAAAAAAAAAAyX95WxCn8glZf7OKx5iSuGrHWGf7lsX2HTx1Otg/o3Q==",
+        "xdr": "AAAAAAAAAAAyX95WxCn8glZf7OKx5iSuGrHWGf7lsX2HTx1Otg/o3QAAAAAL68IAAGEK2QAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAA",
+        "lastModifiedLedgerSeq": 6359769,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358435,
+        "observedAtLedger": 6359772,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
       },
       {
         "role": "sac_instance",
-        "key": "AAAABgAAAAGvN2HTQZSHviTfaXT/t+J+vlstuU6k6jsvV7fBWcXTdQAAABQAAAAB",
-        "xdr": "AAAABgAAAAAAAAABrzdh00GUh74k32l0/7fifr5bLblOpOo7L1e3wVnF03UAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1CQzAxOkdEQ0RVSDI0VllVWVNPUE1UNEJJVjJBV1Y1M0ZKTEhMRjY1NUZWV1BSNEhNVUQ2VFpOVVdaQUhMAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEQkMwMQAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAAAAAADEOh9crimJOeyfAoroFq92VKzrL7vS1s+PDsoP08tpbAAAABAAAAABAAAAAQAAAA8AAAAJQXNzZXRJbmZvAAAAAAAAEAAAAAEAAAACAAAADwAAAAlBbHBoYU51bTQAAAAAAAARAAAAAQAAAAIAAAAPAAAACmFzc2V0X2NvZGUAAAAAAA4AAAAEQkMwMQAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIMQ6H1yuKYk57J8CiugWr3ZUrOsvu9LWz48Oyg/Ty2ls",
-        "lastModifiedLedgerSeq": 6358435,
-        "liveUntilLedgerSeq": 6479394,
-        "observedAtLedger": 6358435,
+        "key": "AAAABgAAAAH19u/YKs9XoTUHzUKhMZcDIkfZ8+3E0UDfhw0Q+PEonQAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAAB9fbv2CrPV6E1B81CoTGXAyJH2fPtxNFA34cNEPjxKJ0AAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1CQzAxOkdBWkY3WFNXWVFVN1pBU1dMN1dPRk1QR0VTWEJWTU9XREg3T0xNTDVRNUhSMlRWV0I3VU4yVkhOAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEQkMwMQAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAAAAAAAyX95WxCn8glZf7OKx5iSuGrHWGf7lsX2HTx1Otg/o3QAAABAAAAABAAAAAQAAAA8AAAAJQXNzZXRJbmZvAAAAAAAAEAAAAAEAAAACAAAADwAAAAlBbHBoYU51bTQAAAAAAAARAAAAAQAAAAIAAAAPAAAACmFzc2V0X2NvZGUAAAAAAA4AAAAEQkMwMQAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIDJf3lbEKfyCVl/s4rHmJK4asdYZ/uWxfYdPHU62D+jd",
+        "lastModifiedLedgerSeq": 6359772,
+        "liveUntilLedgerSeq": 6480731,
+        "observedAtLedger": 6359772,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -55,7 +55,7 @@
         "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 2332,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358435,
+        "observedAtLedger": 6359772,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -63,20 +63,20 @@
     ],
     "sacDeploySimulation": [],
     "offers": {
-      "source": "https://horizon-testnet.stellar.org/accounts/GDCDUH24VYUYSOPMT4BIV2AWV53FJLHLF655FVWPR4HMUD6TZNUWZAHL/offers",
+      "source": "https://horizon-testnet.stellar.org/accounts/GAZF7XSWYQU7ZASWL7WOFMPGESXBVMOWDH7OLML5Q5HR2TVWB7UN2VHN/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 6358435,
+      "horizonLedger": 6359772,
       "horizonAccount": {
-        "lastModifiedLedger": 6358432,
+        "lastModifiedLedger": 6359769,
         "subentryCount": 0
       }
     },
     "allowanceScan": {
       "rpc": "https://soroban-testnet.stellar.org",
-      "startLedger": 6237476,
-      "endLedger": 6358435,
-      "oldestLedger": 6237476,
+      "startLedger": 6238877,
+      "endLedger": 6359772,
+      "oldestLedger": 6238813,
       "complete": true,
       "events": []
     }
@@ -92,7 +92,7 @@
       {
         "code": "ACTIVE_SIGNERS",
         "path": "P1",
-        "detail": "issuer GDCD…ZAHL: master=1 low/med/high=0/0/0 signers=[] strong=1 needed=1"
+        "detail": "issuer GAZF…2VHN: master=1 low/med/high=0/0/0 signers=[] strong=1 needed=1"
       },
       {
         "code": "ACTIVE_SIGNERS",
@@ -106,7 +106,7 @@
         "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
         "state": "open",
         "reason": "ACTIVE_SIGNERS",
-        "detail": "issuer GDCD…ZAHL: master=1 low/med/high=0/0/0 signers=[] strong=1 needed=1"
+        "detail": "issuer GAZF…2VHN: master=1 low/med/high=0/0/0 signers=[] strong=1 needed=1"
       },
       {
         "id": "P2",
@@ -143,7 +143,7 @@
         "id": "P7",
         "title": "merged / non-existent issuer (re-creatable by key holder)",
         "state": "closed",
-        "detail": "issuer GDCD…ZAHL exists"
+        "detail": "issuer GAZF…2VHN exists"
       },
       {
         "id": "P8",
@@ -161,12 +161,12 @@
   },
   "notes": [
     "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
-    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 6237476..6358435 (RPC retention starts at 6237476)."
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 6238877..6359772 (RPC retention starts at 6238813)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "2181be7d5f134d930208c98bcb119078056287ad9ff5e3da2199ff6115171a19"
+    "value": "52dd86b1a06dd22f13259cca29e47aeaa12a46cacdb30d4f3131075bd38ae2a6"
   }
 }

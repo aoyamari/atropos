@@ -16,11 +16,11 @@
     "input": "ATMRG:GBQRDEEYMORN66UDU6LEHOC3NGVBJRRHE757LUF6H7ASEIEZJO6IL5SJ"
   },
   "pin": {
-    "ledger": 6358399,
+    "ledger": 6359687,
     "rpcs": [
       {
         "url": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358399
+        "latestLedger": 6359687
       }
     ],
     "horizon": "https://horizon-testnet.stellar.org"
@@ -33,7 +33,7 @@
         "xdr": null,
         "lastModifiedLedgerSeq": null,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358399,
+        "observedAtLedger": 6359687,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -44,7 +44,7 @@
         "xdr": null,
         "lastModifiedLedgerSeq": null,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358399,
+        "observedAtLedger": 6359687,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -55,7 +55,7 @@
         "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 2332,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358399,
+        "observedAtLedger": 6359687,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -65,16 +65,19 @@
       {
         "op": "createStellarAssetContract",
         "rpc": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358399,
+        "latestLedger": 6359687,
         "ok": true,
-        "error": null
+        "error": null,
+        "network": "Test SDF Network ; September 2015",
+        "asset": "ATMRG:GBQRDEEYMORN66UDU6LEHOC3NGVBJRRHE757LUF6H7ASEIEZJO6IL5SJ",
+        "envelopeXdr": "AAAAAgAAAABhEZCYY6LfeoOnlkO4W2mqFMYnJ/v10L4/wSIgmUu8hQAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAEAAAABAAAAAkFUTVJHAAAAAAAAAAAAAABhEZCYY6LfeoOnlkO4W2mqFMYnJ/v10L4/wSIgmUu8hQAAAAEAAAAAAAAAAAAAAAA="
       }
     ],
     "offers": {
       "source": "https://horizon-testnet.stellar.org/accounts/GBQRDEEYMORN66UDU6LEHOC3NGVBJRRHE757LUF6H7ASEIEZJO6IL5SJ/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 6358399,
+      "horizonLedger": 6359687,
       "horizonAccount": null
     },
     "allowanceScan": null
@@ -165,6 +168,6 @@
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "49581ed35b41e65f94e616da53135566323bdd3749962403ba57d8221e211a46"
+    "value": "53179d93c533bd18a3e7d51f222b55f5ad7cc91c301c9c3c61a002a9a64599dc"
   }
 }

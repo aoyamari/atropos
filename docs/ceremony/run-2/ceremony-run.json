@@ -1,53 +1,53 @@
 {
   "network": "testnet",
-  "startedAt": "2026-12-21T01:54:14.578Z",
-  "seconds": 41.011,
-  "asset": "ATRC:GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR",
-  "sac": "CAZJYUSS46IXLFIKEUIOPLHJL7FPX3NB7DIQE6TK32JLMPJHCSWPXRSZ",
+  "startedAt": "2026-12-21T03:07:27.921Z",
+  "seconds": 42.886,
+  "asset": "ATRC:GBIHFCYYV7R73FJNWMV5MR7I6IUEZ37PO3LKKLRVA7WNNTO4O4K5I63X",
+  "sac": "CAUH54S2MZOWGSMLZBOGIM754UKMYBLZDTJF6LVMVSPUSXH3ECPIMVPU",
   "supplyStroops": "10000000000000",
   "accounts": {
-    "bank": "GAWJJWNCFD75TVPN4YHNI2RHVHYDHC2N4ZGXAXXQZ3RQEH5UDFHWHZ54",
-    "issuer": "GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR",
-    "treasury": "GBHSXDGTGSEOO6M6DS5N7HH55A4VKZVWUGOUTXOOM5VTVLUTRJSXBNFD",
-    "stranger": "GBSHIAKLA2R7AMIM4NOSM4FOBNHBMZLPZI3NZJXDHIYNWVYXBPO25VHD"
+    "bank": "GBK5AP5YPBOUZ46ANIFDP432URQHQ7NTC42WXSJF4DHQGCVCQ6OCCXKI",
+    "issuer": "GBIHFCYYV7R73FJNWMV5MR7I6IUEZ37PO3LKKLRVA7WNNTO4O4K5I63X",
+    "treasury": "GBPFVAKBTXOHSPZINZSCL25UH6YSQRH7P4RQDL5K5X2FDMWSPF6Q6PEP",
+    "stranger": "GBAVAFE3V77NLDFDEFUJQPNGGXLDE2HKAECH37CFIAER7EGSW7C343UA"
   },
   "tx": {
     "create_accounts": {
-      "hash": "a59e2ff2c7d36687b0704f45c1a68c44c295c14a4199ef6f6f2197765ab3551b",
+      "hash": "351103d299503b8e627cc5f7a71bfb66ad8ce9ff79049ded4e53a9cedb449015",
       "ok": true,
-      "ledger": 6358881
+      "ledger": 6359760
     },
     "trust_and_issue": {
-      "hash": "7888da70fe3b14b97fdbdec1cf255365f68905fc6e837d939a44b88f4ad2eefd",
+      "hash": "8b2b9c969b973e882e75a4cc857bbcfcaa99969f291845da0cd94f5157499e92",
       "ok": true,
-      "ledger": 6358882
+      "ledger": 6359761
     },
     "lock_issuer": {
-      "hash": "d59a5432bbe3261f1274be83d21f910e86dd77349dd0ae3fb3c5da70df6eb102",
+      "hash": "4f118e444406ceef8a77c987df1eee5ddbe453af42268df780921845f5647833",
       "ok": true,
-      "ledger": 6358883
+      "ledger": 6359762
     },
     "create_stranger": {
-      "hash": "f25abfaab470a675038207448c04915dd776fab553fc06e2e390551e676621b2",
+      "hash": "042cd63a0dad9f28d81e66e23a3382053d5c54a3fa42bde5161f01e17f17db43",
       "ok": true,
-      "ledger": 6358884
+      "ledger": 6359763
     },
     "deploy_sac_by_stranger": {
-      "hash": "c1a30eb50b7afe6793299465ed102d58468b15132a7ccfdec517ab54ecb86888",
+      "hash": "39876ddaf2f6c59c651a40e9ed7aa631cc35bbafbdc4116721bf0707389c3b38",
       "ok": true,
-      "ledger": 6358885
+      "ledger": 6359764
     },
     "mint_signed_by_issuer_key": {
-      "hash": "0aee6e37b83f78814e20dea4e87319795a0156f218e7459cafeafd9538a51df6",
+      "hash": "2ef8bc4cd8963f073f2cd4a51aec10dd3cc6b2c39dfc6927d4df9282ab22b388",
       "ok": false,
-      "ledger": 6358886,
+      "ledger": 6359765,
       "detail": "HostError: Error(Auth, InvalidAction)",
       "verdict": "rejected"
     },
     "approve_from_issuer_signed_by_issuer_key": {
-      "hash": "c4a22824d047e7b5272d0f3d0394c3d14e041eb004206c60f8348353bc84f80a",
+      "hash": "a7ca9103cf885bf4773e512b21a9bc3048c2aa96aa06afc110e0316394ebe837",
       "ok": false,
-      "ledger": 6358887,
+      "ledger": 6359766,
       "detail": "HostError: Error(Auth, InvalidAction)",
       "verdict": "rejected"
     }
@@ -64,28 +64,28 @@
       "file": "ceremony-bundle.json",
       "status": "CAPPED",
       "reasons": [],
-      "ledger": 6358883,
-      "digest": "7e9cc38667ca39412c85cf18f22dc9f55ae634b0360c45c394a1b7c68a88c62a",
+      "ledger": 6359762,
+      "digest": "a23b4df1ed7b4b1c26a055136d28bfb00e1da034e3074b3ef3d2a592e3834e14",
       "verifyOffline": true,
       "ceremonyTxs": [
-        "issuer_lock:d59a5432bbe3261f1274be83d21f910e86dd77349dd0ae3fb3c5da70df6eb102"
+        "issuer_lock:4f118e444406ceef8a77c987df1eee5ddbe453af42268df780921845f5647833"
       ]
     },
     {
       "file": "ceremony-bundle-after-deploy.json",
       "status": "CAPPED",
       "reasons": [],
-      "ledger": 6358887,
-      "digest": "79fe3d9a873959c158c704891ee6a4b3dd260281b2f613187093a90206378c86",
+      "ledger": 6359766,
+      "digest": "b051dd61b23286e5d2496c3cc373cac862b6bc38277fd60df7f9bb71520a5ae2",
       "verifyOffline": true,
       "ceremonyTxs": [
-        "issuer_lock:d59a5432bbe3261f1274be83d21f910e86dd77349dd0ae3fb3c5da70df6eb102",
-        "sac_deploy:c1a30eb50b7afe6793299465ed102d58468b15132a7ccfdec517ab54ecb86888"
+        "issuer_lock:4f118e444406ceef8a77c987df1eee5ddbe453af42268df780921845f5647833",
+        "sac_deploy:39876ddaf2f6c59c651a40e9ed7aa631cc35bbafbdc4116721bf0707389c3b38"
       ]
     }
   ],
   "afterLock": {
-    "sacAdmin": "GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR",
+    "sacAdmin": "GBIHFCYYV7R73FJNWMV5MR7I6IUEZ37PO3LKKLRVA7WNNTO4O4K5I63X",
     "adminIsLockedIssuer": true,
     "mint": "rejected",
     "approve": "rejected",

@@ -16,15 +16,15 @@
     "input": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA"
   },
   "pin": {
-    "ledger": 66105442,
+    "ledger": 66106281,
     "rpcs": [
       {
         "url": "https://mainnet.sorobanrpc.com",
-        "latestLedger": 66105441
+        "latestLedger": 66106281
       },
       {
         "url": "https://rpc.lightsail.network",
-        "latestLedger": 66105441
+        "latestLedger": 66106281
       }
     ],
     "horizon": "https://horizon.stellar.org"
@@ -37,7 +37,7 @@
         "xdr": "AAAAAAAAAABblC5TrDPI/QqAzHwbGoXX2DipxBl3qtGLOvBX+OM98AAAAE56VigbAhpWFwAAAAMAAAAAAAAAAAAAAAAAAAAMYXF1YS5uZXR3b3JrAAAAAAAAAAAAAAAA",
         "lastModifiedLedgerSeq": 66102769,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105441,
+        "observedAtLedger": 66106281,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -49,7 +49,7 @@
         "xdr": "AAAABgAAAAAAAAABKIUvaMGYSI40b7EhLtUCkFN2HMJPRTOS41OYIBsIJecAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1BUVVBOkdCTlpJTFNUVlFaNFI3SUtRREdIWUdZMlFYTDVRT0ZKWVFNWFBLV1JSTTVQQVY3WTRNNjdBUVVBAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEQVFVQQAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAAAAAABblC5TrDPI/QqAzHwbGoXX2DipxBl3qtGLOvBX+OM98AAAABAAAAABAAAAAQAAAA8AAAAJQXNzZXRJbmZvAAAAAAAAEAAAAAEAAAACAAAADwAAAAlBbHBoYU51bTQAAAAAAAARAAAAAQAAAAIAAAAPAAAACmFzc2V0X2NvZGUAAAAAAA4AAAAEQVFVQQAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIFuULlOsM8j9CoDMfBsahdfYOKnEGXeq0Ys68Ff44z3w",
         "lastModifiedLedgerSeq": 65707997,
         "liveUntilLedgerSeq": 68102414,
-        "observedAtLedger": 66105441,
+        "observedAtLedger": 66106281,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -61,7 +61,7 @@
         "xdr": "AAAACAAAAAoAL3YAAABDgAAfpAAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 59516381,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105441,
+        "observedAtLedger": 66106281,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -73,7 +73,7 @@
       "source": "https://horizon.stellar.org/accounts/GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 66105441,
+      "horizonLedger": 66106281,
       "horizonAccount": {
         "lastModifiedLedger": 66102769,
         "subentryCount": 0
@@ -81,9 +81,9 @@
     },
     "allowanceScan": {
       "rpc": "https://mainnet.sorobanrpc.com",
-      "startLedger": 65984547,
-      "endLedger": 66105442,
-      "oldestLedger": 65984483,
+      "startLedger": 65985387,
+      "endLedger": 66106281,
+      "oldestLedger": 65985323,
       "complete": true,
       "events": []
     }
@@ -99,7 +99,7 @@
       {
         "code": "UNVERIFIABLE_SAC_ALLOWANCES",
         "path": "P9",
-        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 69213168 (events scanned 65984547..66105442, need from 62995043; no live allowance found among spenders seen)"
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 69213168 (events scanned 65985387..66106281, need from 62995882; no live allowance found among spenders seen)"
       }
     ],
     "paths": [
@@ -156,18 +156,18 @@
         "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
         "state": "unknown",
         "reason": "UNVERIFIABLE_SAC_ALLOWANCES",
-        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 69213168 (events scanned 65984547..66105442, need from 62995043; no live allowance found among spenders seen)"
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 69213168 (events scanned 65985387..66106281, need from 62995882; no live allowance found among spenders seen)"
       }
     ]
   },
   "notes": [
     "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
-    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65984547..66105442 (RPC retention starts at 65984483)."
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65985387..66106281 (RPC retention starts at 65985323)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "8f5812473f95cc4de1214356c32feaae1a82f382173bf3ccd0cc86ebb2af3e17"
+    "value": "baf2ab9c7deb5aa43e2bc7bf319f6b0c9b33bb51354c98f4b6a4ac45914f8356"
   }
 }

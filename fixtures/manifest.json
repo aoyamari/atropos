@@ -96,7 +96,7 @@
       "target": "ATNOS:GBLWQUBGAJFWHIP2GSAXZOMMPQCULT4Q3KD6DOEIVROIBV4UZVR2HVLR",
       "expectStatus": "CAPPED",
       "expectReasons": [],
-      "pinLedger": 6358397
+      "pinLedger": 6359687
     },
     "testnet/locked-sac-admin-issuer.json": {
       "target": "ATCAP:GBQ2LWQDQNLPD42VFDIWXFP72KHYU4XBJW545NBT7IAV6K3J7U7CQQ7C",
@@ -112,7 +112,7 @@
       "expectReasons": [
         "MERGED_ISSUER"
       ],
-      "pinLedger": 6358399
+      "pinLedger": 6359687
     },
     "testnet/preauth-signer.json": {
       "target": "ATPRE:GB3YA32TNMEIMDQSK7FTC2FKTHJJQK27M45W2LDE4HYI3NM7QEWHKTIP",

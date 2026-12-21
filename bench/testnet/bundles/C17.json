@@ -11,16 +11,16 @@
   "target": {
     "kind": "asset",
     "code": "BC17",
-    "issuer": "GD6YRVHGF63YQTTCI6A7SRJQO3ROTAGPMLUYWK2XGHL3HAPVYKMMVENG",
-    "contractId": "CDJXW76LFQHS3EYONI6DISREC5X3VGQ6DANQ3TV43GCMFDCYWOJUWBXK",
-    "input": "BC17:GD6YRVHGF63YQTTCI6A7SRJQO3ROTAGPMLUYWK2XGHL3HAPVYKMMVENG"
+    "issuer": "GCP4CLOMX6CABSQN2N3MMIPKWQZHUJXQYUDTIR3SXDYTVAIRHW3IWAAK",
+    "contractId": "CCMODVHKAU64GREHLEDYUGYMTNIJQST7RJHHUQZ6LYJIDDDHZEWYJ7PQ",
+    "input": "BC17:GCP4CLOMX6CABSQN2N3MMIPKWQZHUJXQYUDTIR3SXDYTVAIRHW3IWAAK"
   },
   "pin": {
-    "ledger": 6358454,
+    "ledger": 6359791,
     "rpcs": [
       {
         "url": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358454
+        "latestLedger": 6359791
       }
     ],
     "horizon": "https://horizon-testnet.stellar.org"
@@ -29,22 +29,22 @@
     "entries": [
       {
         "role": "issuer_account",
-        "key": "AAAAAAAAAAD9iNTmL7eITmJHgflFMHbi6YDPYumLK1cx17OB9cKYyg==",
+        "key": "AAAAAAAAAACfwS3Mv4QAyg3TdsYh6rQyeibwxQc0R3K48TqBET22iw==",
         "xdr": null,
         "lastModifiedLedgerSeq": null,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358454,
+        "observedAtLedger": 6359791,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
       },
       {
         "role": "sac_instance",
-        "key": "AAAABgAAAAHTe3/LLA8tkw5qPDRKJBdvupoeGBsNzrzZhMKMWLOTSwAAABQAAAAB",
+        "key": "AAAABgAAAAGY4dTqBT3DRIdZB4obDJtQmEp/ik56Qz5eEoGMZ8kthAAAABQAAAAB",
         "xdr": null,
         "lastModifiedLedgerSeq": null,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358454,
+        "observedAtLedger": 6359791,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -55,7 +55,7 @@
         "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 2332,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358454,
+        "observedAtLedger": 6359791,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -65,16 +65,19 @@
       {
         "op": "createStellarAssetContract",
         "rpc": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358454,
+        "latestLedger": 6359791,
         "ok": true,
-        "error": null
+        "error": null,
+        "network": "Test SDF Network ; September 2015",
+        "asset": "BC17:GCP4CLOMX6CABSQN2N3MMIPKWQZHUJXQYUDTIR3SXDYTVAIRHW3IWAAK",
+        "envelopeXdr": "AAAAAgAAAACfwS3Mv4QAyg3TdsYh6rQyeibwxQc0R3K48TqBET22iwAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAEAAAABAAAAAUJDMTcAAAAAn8EtzL+EAMoN03bGIeq0Mnom8MUHNEdyuPE6gRE9tosAAAABAAAAAAAAAAAAAAAA"
       }
     ],
     "offers": {
-      "source": "https://horizon-testnet.stellar.org/accounts/GD6YRVHGF63YQTTCI6A7SRJQO3ROTAGPMLUYWK2XGHL3HAPVYKMMVENG/offers",
+      "source": "https://horizon-testnet.stellar.org/accounts/GCP4CLOMX6CABSQN2N3MMIPKWQZHUJXQYUDTIR3SXDYTVAIRHW3IWAAK/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 6358454,
+      "horizonLedger": 6359791,
       "horizonAccount": null
     },
     "allowanceScan": null
@@ -95,7 +98,7 @@
       {
         "code": "MERGED_ISSUER",
         "path": "P7",
-        "detail": "issuer GD6Y…VENG does not exist on-ledger: its key holder can re-create it (master weight 1) and mint"
+        "detail": "issuer GCP4…WAAK does not exist on-ledger: its key holder can re-create it (master weight 1) and mint"
       }
     ],
     "paths": [
@@ -141,7 +144,7 @@
         "title": "merged / non-existent issuer (re-creatable by key holder)",
         "state": "open",
         "reason": "MERGED_ISSUER",
-        "detail": "issuer GD6Y…VENG does not exist on-ledger: its key holder can re-create it (master weight 1) and mint"
+        "detail": "issuer GCP4…WAAK does not exist on-ledger: its key holder can re-create it (master weight 1) and mint"
       },
       {
         "id": "P8",
@@ -165,6 +168,6 @@
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "631555365f4982921efb72229a168c2f116eb67c2ea86b3e40bce21dda020a20"
+    "value": "a26c695c77ae06e6bdfd777d2f10aaa79ade6ea4ea87708858b9c71ebc06938c"
   }
 }

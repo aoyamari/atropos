@@ -8,8 +8,8 @@
   "command": "atropos scan --network mainnet --list scan/mainnet.json --out-dir docs",
   "list": "scan/mainnet.json",
   "outDir": "docs",
-  "startedAt": "2026-12-21T02:02:21.976Z",
-  "finishedAt": "2026-12-21T02:03:22.315Z",
+  "startedAt": "2026-12-21T03:12:39.395Z",
+  "finishedAt": "2026-12-21T03:13:19.603Z",
   "rpcs": [
     "https://mainnet.sorobanrpc.com",
     "https://rpc.lightsail.network"
@@ -23,7 +23,7 @@
     "errors": 0,
     "allRpcsAgreed": true,
     "allBundlesVerify": true,
-    "horizonOnlyFalseGreen": 9
+    "differsFromHorizonOnly": 9
   },
   "rows": [
     {
@@ -55,15 +55,15 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 66105432,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 66106275,
       "rpcs": [
         "https://mainnet.sorobanrpc.com",
         "https://rpc.lightsail.network"
       ],
       "rpcAgreement": "2/2",
       "bundle": "scan-bundles/mainnet/blnd.json",
-      "digest": "1da89887894ffe9745e9afe184324944a234466160ce687d4d3735b930882bf4",
+      "digest": "64d9b14c81f99f0a4003075a89b9ac29a6e7fd89c9130e8c204162ef79e8627f",
       "verifyOffline": true
     },
     {
@@ -95,15 +95,15 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 66105432,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 66106276,
       "rpcs": [
         "https://mainnet.sorobanrpc.com",
         "https://rpc.lightsail.network"
       ],
       "rpcAgreement": "2/2",
       "bundle": "scan-bundles/mainnet/usdt0.json",
-      "digest": "6476cfb077975d32206020f404fd03b2897c6f4c745ef18a75b462daaac7a187",
+      "digest": "3381b38ffbb39021ba8b5a055d1dcb6395cc083aed3a90db3c973a0f3bffa8a2",
       "verifyOffline": true
     },
     {
@@ -134,15 +134,15 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 66105433,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 66106277,
       "rpcs": [
         "https://mainnet.sorobanrpc.com",
         "https://rpc.lightsail.network"
       ],
       "rpcAgreement": "2/2",
       "bundle": "scan-bundles/mainnet/blnt.json",
-      "digest": "66f35b842ef447ceec1bf2843b7b9e1124cabf93b9728bc7189c282b87ee0c1c",
+      "digest": "0d605f3f52f5e0592926fa16ccdca66f3c0844ca0fd40aaa8f0423e61d2b1894",
       "verifyOffline": true
     },
     {
@@ -173,15 +173,15 @@
         "masterWeight": null,
         "otherSigners": 0
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 66105434,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 66106277,
       "rpcs": [
         "https://mainnet.sorobanrpc.com",
         "https://rpc.lightsail.network"
       ],
       "rpcAgreement": "2/2",
       "bundle": "scan-bundles/mainnet/xld.json",
-      "digest": "3264356a97feb773f62560dda8859f334820df29c92bb4960715e715f69c76ea",
+      "digest": "aa7bca648d7280ac1700ffc281019fc22494d34e95b6a3b13791146222c9e502",
       "verifyOffline": true
     },
     {
@@ -212,15 +212,15 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 66105434,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 66106278,
       "rpcs": [
         "https://mainnet.sorobanrpc.com",
         "https://rpc.lightsail.network"
       ],
       "rpcAgreement": "2/2",
       "bundle": "scan-bundles/mainnet/xld-txld-issuer.json",
-      "digest": "f6b59b9f29c362e795002136eb4d8a113ea609f759acff3c22d65a418f0e6ad6",
+      "digest": "a1e4eb7bf7fe90ea7893504d43d43f604f17c30083901776a0fded93507e3a0b",
       "verifyOffline": true
     },
     {
@@ -248,15 +248,15 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": false,
-      "pinLedger": 66105436,
+      "differsFromHorizonOnly": false,
+      "pinLedger": 66106278,
       "rpcs": [
         "https://mainnet.sorobanrpc.com",
         "https://rpc.lightsail.network"
       ],
       "rpcAgreement": "2/2",
       "bundle": "scan-bundles/mainnet/zomb.json",
-      "digest": "f3c661191bb08aefdfec7cab3c771f90ddcf956cfc4b472c59fc008eff4db5c9",
+      "digest": "20dab96f57af3048a7f913f60bf87ffd1466e7609e2f73e2691c8d4a055df862",
       "verifyOffline": true
     },
     {
@@ -284,15 +284,15 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": false,
-      "pinLedger": 66105438,
+      "differsFromHorizonOnly": false,
+      "pinLedger": 66106279,
       "rpcs": [
         "https://mainnet.sorobanrpc.com",
         "https://rpc.lightsail.network"
       ],
       "rpcAgreement": "2/2",
       "bundle": "scan-bundles/mainnet/yqbtc.json",
-      "digest": "60950c803906a7c01e2e1c1330b7bd821d344a4a375272e0c85caa027ed50ceb",
+      "digest": "b882ba47f1038ebbd429bb9eee3d45d184a4e89714966cfbb51c6447d2da3f41",
       "verifyOffline": true
     },
     {
@@ -325,15 +325,15 @@
         "masterWeight": 0,
         "otherSigners": 4
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 66105439,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 66106279,
       "rpcs": [
         "https://mainnet.sorobanrpc.com",
         "https://rpc.lightsail.network"
       ],
       "rpcAgreement": "2/2",
       "bundle": "scan-bundles/mainnet/usdc.json",
-      "digest": "e9e2a0382806630b48853d6ca209020b1ba614ae2d29150d56ff060b80441854",
+      "digest": "64ee838365e62c0f2a9c2496dfe18a8b68d9b32ce6058b833c3ebe922df7c4d9",
       "verifyOffline": true
     },
     {
@@ -366,15 +366,15 @@
         "masterWeight": 0,
         "otherSigners": 4
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 66105440,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 66106280,
       "rpcs": [
         "https://mainnet.sorobanrpc.com",
         "https://rpc.lightsail.network"
       ],
       "rpcAgreement": "2/2",
       "bundle": "scan-bundles/mainnet/eurc.json",
-      "digest": "c858731b78e21c6c22f2ebc277aeb767ca28ac8ac85563a3d8b7bb8183ffbf07",
+      "digest": "543933f5ab1695e30737cb0b96a0dcb5d4780b11350a2c6415a2ce5782d60aab",
       "verifyOffline": true
     },
     {
@@ -404,15 +404,15 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 66105442,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 66106281,
       "rpcs": [
         "https://mainnet.sorobanrpc.com",
         "https://rpc.lightsail.network"
       ],
       "rpcAgreement": "2/2",
       "bundle": "scan-bundles/mainnet/aqua.json",
-      "digest": "8f5812473f95cc4de1214356c32feaae1a82f382173bf3ccd0cc86ebb2af3e17",
+      "digest": "baf2ab9c7deb5aa43e2bc7bf319f6b0c9b33bb51354c98f4b6a4ac45914f8356",
       "verifyOffline": true
     },
     {
@@ -443,15 +443,15 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 66105443,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 66106282,
       "rpcs": [
         "https://mainnet.sorobanrpc.com",
         "https://rpc.lightsail.network"
       ],
       "rpcAgreement": "2/2",
       "bundle": "scan-bundles/mainnet/zyw-archived-sac.json",
-      "digest": "04af0771844db77d3eefecc91fa26502d8dfb902eceba014f3e3afccc5d7cca1",
+      "digest": "7e9415709201abcf5aa12683c9d33542da5254b0875a387e4e134c3d5a5ccfa5",
       "verifyOffline": true
     }
   ]

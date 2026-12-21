@@ -16,15 +16,15 @@
     "input": "XLD:GDLIIWZ7T4WE4SZ4YLTFSHWLU3NXVFLWOPGASXXK4WLUD675C74M4GH3"
   },
   "pin": {
-    "ledger": 66105434,
+    "ledger": 66106277,
     "rpcs": [
       {
         "url": "https://mainnet.sorobanrpc.com",
-        "latestLedger": 66105434
+        "latestLedger": 66106277
       },
       {
         "url": "https://rpc.lightsail.network",
-        "latestLedger": 66105434
+        "latestLedger": 66106277
       }
     ],
     "horizon": "https://horizon.stellar.org"
@@ -37,7 +37,7 @@
         "xdr": null,
         "lastModifiedLedgerSeq": null,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105434,
+        "observedAtLedger": 66106277,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -49,7 +49,7 @@
         "xdr": null,
         "lastModifiedLedgerSeq": null,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105434,
+        "observedAtLedger": 66106277,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -61,7 +61,7 @@
         "xdr": "AAAACAAAAAoAL3YAAABDgAAfpAAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 59516381,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105434,
+        "observedAtLedger": 66106277,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -72,23 +72,29 @@
       {
         "op": "createStellarAssetContract",
         "rpc": "https://mainnet.sorobanrpc.com",
-        "latestLedger": 66105434,
+        "latestLedger": 66106277,
         "ok": true,
-        "error": null
+        "error": null,
+        "network": "Public Global Stellar Network ; September 2015",
+        "asset": "XLD:GDLIIWZ7T4WE4SZ4YLTFSHWLU3NXVFLWOPGASXXK4WLUD675C74M4GH3",
+        "envelopeXdr": "AAAAAgAAAADWhFs/nyxOSzzC5lkey6bbepV2c8wJXurll0H7/Rf4zgAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAEAAAABAAAAAVhMRAAAAAAA1oRbP58sTks8wuZZHsum23qVdnPMCV7q5ZdB+/0X+M4AAAABAAAAAAAAAAAAAAAA"
       },
       {
         "op": "createStellarAssetContract",
         "rpc": "https://rpc.lightsail.network",
-        "latestLedger": 66105434,
+        "latestLedger": 66106277,
         "ok": true,
-        "error": null
+        "error": null,
+        "network": "Public Global Stellar Network ; September 2015",
+        "asset": "XLD:GDLIIWZ7T4WE4SZ4YLTFSHWLU3NXVFLWOPGASXXK4WLUD675C74M4GH3",
+        "envelopeXdr": "AAAAAgAAAADWhFs/nyxOSzzC5lkey6bbepV2c8wJXurll0H7/Rf4zgAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAEAAAABAAAAAVhMRAAAAAAA1oRbP58sTks8wuZZHsum23qVdnPMCV7q5ZdB+/0X+M4AAAABAAAAAAAAAAAAAAAA"
       }
     ],
     "offers": {
       "source": "https://horizon.stellar.org/accounts/GDLIIWZ7T4WE4SZ4YLTFSHWLU3NXVFLWOPGASXXK4WLUD675C74M4GH3/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 66105434,
+      "horizonLedger": 66106277,
       "horizonAccount": null
     },
     "allowanceScan": null
@@ -179,6 +185,6 @@
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "3264356a97feb773f62560dda8859f334820df29c92bb4960715e715f69c76ea"
+    "value": "aa7bca648d7280ac1700ffc281019fc22494d34e95b6a3b13791146222c9e502"
   }
 }

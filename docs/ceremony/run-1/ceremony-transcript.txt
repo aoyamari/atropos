@@ -1,35 +1,35 @@
 atropos ceremony — testnet: issue 1000000 ATRC, lock the issuer BEFORE any SAC exists, then verify.
 
 ━━ 1/4  Issue the fixed supply ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  issuer    GD7HT45DVAHEYOAWVIYSEGKSSCNOP3AWKIATE2RDF5DEZALJI43NWASZ
-  treasury  GBMS7K37MUL5WMWGRFZGC5WDLD6USU274BNLI4CLTXB4MXDVPJCDG3SL  holds the whole supply
-  issue tx  988708be7a3747c43c38577b0c5f1f3d6573a423f6024ac9f2bcc52074e53fc7  ledger 6358873
+  issuer    GDR3D6IIXMX2YWKGQO4IAOFI4V2GEC7H3BCGLWYYUV42KBCVO4KIZFMV
+  treasury  GB3GA7G5SO7YW4UZ2TOAG6PF5TP4H43EQGB52USBXDRY2F7OYSGXRTFW  holds the whole supply
+  issue tx  d604e645c71a074e67c214928aa04302a957b4aa2fd842bc502241b7cb5fd85b  ledger 6359752
 
 ━━ 2/4  Preflight (RPC ledger state, before the lock) ━━━━━━━━━━━━━━━━━━━━━━━━
   flags (auth_required/revocable/immutable/clawback)  0  ok
   numSubEntries 0, extra signers 0  (no offers possible)  ok
   Horizon open offers  0  ok
-  SAC CAKU4L5K… deployed?  no  ok
+  SAC CCQ7WBIF… deployed?  no  ok
 
 ━━ 3/4  Lock the issuer (master 0, thresholds 0/0/0, no signers) — SAC still absent 
-  lock tx   c84af3b1e4ef5bd1e75ce5eb7e03b7499699b2e058db63147507618bf3afec90  ledger 6358874
+  lock tx   fddd9db6ad2cc9a9cf5c928a66d6b60496ab1ea385b1ac7807d141a308a7d4fc  ledger 6359753
 
 ━━ 4/4  atropos check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  ceremony-bundle.json               CAPPED  ledger 6358874  verify offline PASS
-                                     sha256:584b8f88c04a991f9d0aae85a93675aaa648993486112bded6fa0c80aa819c5a
+  ceremony-bundle.json               CAPPED  ledger 6359753  verify offline PASS
+                                     sha256:7faa644ae6291ab3210f9aefcbed293e59ba7732d1a5813a34d2fcb643981c30
   P5: SAC never deployed: no instance entry and createStellarAssetContract simulates OK at the pinned ledger; a future deploy sets Admin = issuer
   P9: SAC never deployed: no allowance can exist, and the locked issuer can never sign approve() on a future SAC
 
 ━━ +   --deploy-sac-after-lock: a third party deploys the SAC, then tries to mint / approve 
-  deploy SAC by stranger      tx 198db7d03547d37021d9faae4bba01e3a618ca79097b54861dc362d1c7813796  ledger 6358876
-  SAC.Admin                   issuer GD7HT4… (locked)  ok
+  deploy SAC by stranger      tx e370eee16abe176343bd20381e4ef803711f200fe9d827e44b8181ee4a1ed9f3  ledger 6359755
+  SAC.Admin                   issuer GDR3D6… (locked)  ok
   SAC.mint (issuer key signs) REJECTED  HostError: Error(Auth, InvalidAction)
-                              tx c0de67341091ce26e1d36036cc78c96fc4aea7b3166c1db2a25c86c1d2769f03  ledger 6358877
+                              tx 0376e6ab6e85bc2cf7f339e90701b01d9a753b1c39409c94550297ab8eb63fd9  ledger 6359756
   SAC.approve(from=issuer)    REJECTED  HostError: Error(Auth, InvalidAction)
-                              tx 1a04e628f3be3fa996be5fb9fa8a370c0c39e146a2fdbf932f7719a26b0199c9  ledger 6358878
+                              tx d8fded401663a0fe3b05145c2073fa72ba917ca2ce585ea4a770a3ecd59ee1aa  ledger 6359757
   check without ceremony txs  UNKNOWN (UNVERIFIABLE_SAC_ALLOWANCES)  (RPC event retention cannot prove no allowance)
-  ceremony-bundle-after-deploy.json  CAPPED  ledger 6358878  verify offline PASS
-                                     sha256:074fab5f8e19c0ff49499ebe9f5a74dcee14c9d24cc291b13e65b87f2f33711f
-  P9: ceremony: issuer locked at ledger 6358874 (lock tx meta), SAC instance created at ledger 6358876 (deploy tx meta); the issuer could never authorize approve() on this SAC
+  ceremony-bundle-after-deploy.json  CAPPED  ledger 6359757  verify offline PASS
+                                     sha256:56df58b435482fda0018c9ca95d1d0042ddf4ae2ca94e5e938e8cc9c36fd0242
+  P9: ceremony: issuer locked at ledger 6359753 (lock tx meta), SAC instance created at ledger 6359755 (deploy tx meta); the issuer could never authorize approve() on this SAC
 
-CEREMONY PASS  39.5 s
+CEREMONY PASS  43.5 s

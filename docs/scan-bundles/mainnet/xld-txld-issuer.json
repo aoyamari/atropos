@@ -16,15 +16,15 @@
     "input": "XLD:GBE6IZPK5MPLVPMD3NZ2YW5BY4GBB5IDYDXTIERGA3A5S2XANCUCTXLD"
   },
   "pin": {
-    "ledger": 66105434,
+    "ledger": 66106278,
     "rpcs": [
       {
         "url": "https://mainnet.sorobanrpc.com",
-        "latestLedger": 66105434
+        "latestLedger": 66106277
       },
       {
         "url": "https://rpc.lightsail.network",
-        "latestLedger": 66105434
+        "latestLedger": 66106277
       }
     ],
     "horizon": "https://horizon.stellar.org"
@@ -37,7 +37,7 @@
         "xdr": "AAAAAAAAAABJ5GXq6x66vYPbc6xboccMEPUDwO80EiYGwdlq4GioKQAAAAAC7rDyA7W7hgAAAAUAAAAAAAAAAAAAAAAAAAALeGxtLmRvbWFpbnMAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAAO1u/cAAAAAaelQZA==",
         "lastModifiedLedgerSeq": 62241783,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105434,
+        "observedAtLedger": 66106277,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -49,7 +49,7 @@
         "xdr": "AAAABgAAAAAAAAAB2jeRHL+bhRKgQ4+p7AiuHWx5Y5/iiYZz3e80EnOkgTwAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAADxYTEQ6R0JFNklaUEs1TVBMVlBNRDNOWjJZVzVCWTRHQkI1SURZRFhUSUVSR0EzQTVTMlhBTkNVQ1RYTEQAAAAPAAAABnN5bWJvbAAAAAAADgAAAANYTEQAAAAAEAAAAAEAAAABAAAADwAAAAVBZG1pbgAAAAAAABIAAAABWUu4zDf1ylZv7xJo859AzA59sogkG8EWkQpMB53AuBQAAAAQAAAAAQAAAAEAAAAPAAAACUFzc2V0SW5mbwAAAAAAABAAAAABAAAAAgAAAA8AAAAJQWxwaGFOdW00AAAAAAAAEQAAAAEAAAACAAAADwAAAAphc3NldF9jb2RlAAAAAAAOAAAABFhMRAAAAAAPAAAABmlzc3VlcgAAAAAADQAAACBJ5GXq6x66vYPbc6xboccMEPUDwO80EiYGwdlq4GioKQ==",
         "lastModifiedLedgerSeq": 62241767,
         "liveUntilLedgerSeq": 66226059,
-        "observedAtLedger": 66105434,
+        "observedAtLedger": 66106277,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -61,7 +61,7 @@
         "xdr": "AAAACAAAAAoAL3YAAABDgAAfpAAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 59516381,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105434,
+        "observedAtLedger": 66106277,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -73,7 +73,7 @@
         "xdr": "AAAABgAAAAAAAAABWUu4zDf1ylZv7xJo859AzA59sogkG8EWkQpMB53AuBQAAAAUAAAAAQAAABMAAAAAgYAwlztX7VUA/Be0bg/zJvk1PyzkHLy/aquF5/kU3AMAAAABAAAAEQAAAA8AAAAITUVUQURBVEEAAAARAAAAAQAAAAMAAAAPAAAAB2RlY2ltYWwAAAAAAwAAAAcAAAAPAAAABG5hbWUAAAAOAAAAF1hMTSBEb21haW5zIFZhdWx0IFNoYXJlAAAAAA8AAAAGc3ltYm9sAAAAAAAOAAAAA1hMRAAAAAAQAAAAAQAAAAEAAAAPAAAABUFkbWluAAAAAAAAEgAAAAAAAAAAAGNEmFXySxkaKCnjEHmLjgeBUiqQNRdKQWXXYWm6PAUAAAAQAAAAAQAAAAEAAAAPAAAAFEFnZW50RmFjdG9yeUNvbnRyYWN0AAAAEgAAAAGgeOqUylCjNaxWcoJzNHa7+z70oHxjbrzpVDuSrGsHJwAAABAAAAABAAAAAQAAAA8AAAAPQWdlbnRNaW50RmVlQnBzAAAAAAMAAAAKAAAAEAAAAAEAAAABAAAADwAAABFDb21wYW55TWludEZlZUJwcwAAAAAAAAMAAAAFAAAAEAAAAAEAAAABAAAADwAAABRFbWVyZ2VuY3lUdmxTbmFwc2hvdAAAAAoAAAAAAAAAAAAAAAMY77ReAAAAEAAAAAEAAAABAAAADwAAAAtJbml0aWFsaXplZAAAAAAAAAAAAQAAABAAAAABAAAAAQAAAA8AAAAVTGFzdFBhdXNlVG9nZ2xlTGVkZ2VyAAAAAAAAAwPBIwgAAAAQAAAAAQAAAAEAAAAPAAAACk1pbnRGZWVCcHMAAAAAAAMAAAAZAAAAEAAAAAEAAAABAAAADwAAAA5PcGVyYXRvcldhbGxldAAAAAAAEgAAAAAAAAAA0vNTrDyJ96ChsTmXbCuKgJ4HkA5/qJZHmwtHWZ0AgOsAAAAQAAAAAQAAAAEAAAAPAAAADVBhdXNlRGVwb3NpdHMAAAAAAAAAAAAAAAAAABAAAAABAAAAAQAAAA8AAAAQUmVnaXN0cnlDb250cmFjdAAAABIAAAABjnMhwVTLSXLlTupnuPPebT23DCheD0S3KdntY9HkjfEAAAAQAAAAAQAAAAEAAAAPAAAAC1RvdGFsQXNzZXRzAAAAAAoAAAAAAAAAAAAAAAYTqwwGAAAAEAAAAAEAAAABAAAADwAAAAtUb3RhbFNoYXJlcwAAAAAKAAAAAAAAAAAAAAAF0Y4TfAAAABAAAAABAAAAAQAAAA8AAAAJVXNkY1Rva2VuAAAAAAAAEgAAAAFXXgJyRanviLKFNNrFSGwQqmdOHLIaJmnm6prGQZ5w5wAAABAAAAABAAAAAQAAAA8AAAAKVXN0cnlUb2tlbgAAAAAAEgAAAAFXXgJyRanviLKFNNrFSGwQqmdOHLIaJmnm6prGQZ5w5wAAABAAAAABAAAAAQAAAA8AAAANWGxkU2FjQWRkcmVzcwAAAAAAABIAAAAB2jeRHL+bhRKgQ4+p7AiuHWx5Y5/iiYZz3e80EnOkgTw=",
         "lastModifiedLedgerSeq": 66098800,
         "liveUntilLedgerSeq": 66615150,
-        "observedAtLedger": 66105434,
+        "observedAtLedger": 66106277,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -85,7 +85,7 @@
       "source": "https://horizon.stellar.org/accounts/GBE6IZPK5MPLVPMD3NZ2YW5BY4GBB5IDYDXTIERGA3A5S2XANCUCTXLD/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 66105434,
+      "horizonLedger": 66106277,
       "horizonAccount": {
         "lastModifiedLedger": 62241783,
         "subentryCount": 0
@@ -93,9 +93,9 @@
     },
     "allowanceScan": {
       "rpc": "https://mainnet.sorobanrpc.com",
-      "startLedger": 65984539,
-      "endLedger": 66105434,
-      "oldestLedger": 65984475,
+      "startLedger": 65985383,
+      "endLedger": 66106278,
+      "oldestLedger": 65985319,
       "complete": true,
       "events": []
     }
@@ -168,18 +168,18 @@
         "id": "P9",
         "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
         "state": "closed",
-        "detail": "issuer unable to sign since <= ledger 62241783; every allowance it ever granted expired by ledger 65352182 < pin 66105434"
+        "detail": "issuer unable to sign since <= ledger 62241783; every allowance it ever granted expired by ledger 65352182 < pin 66106278"
       }
     ]
   },
   "notes": [
     "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
-    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65984539..66105434 (RPC retention starts at 65984475)."
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65985383..66106278 (RPC retention starts at 65985319)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "f6b59b9f29c362e795002136eb4d8a113ea609f759acff3c22d65a418f0e6ad6"
+    "value": "a1e4eb7bf7fe90ea7893504d43d43f604f17c30083901776a0fded93507e3a0b"
   }
 }

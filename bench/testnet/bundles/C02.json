@@ -11,16 +11,16 @@
   "target": {
     "kind": "asset",
     "code": "BC02",
-    "issuer": "GC5HDIC2PWIM27X5KALZOXZQRXLGHQTJNTGKZUOZKOZ4RCION6GTVZ23",
-    "contractId": "CDSBAVMT4ZSPDS2HL4BESUEBWUD6P3GZTR54HGXKCTUZSPKQDOXIVXQN",
-    "input": "BC02:GC5HDIC2PWIM27X5KALZOXZQRXLGHQTJNTGKZUOZKOZ4RCION6GTVZ23"
+    "issuer": "GAHORTTEOCA7QOOCFORBLQ6R5Q75DZPQCM7U6KVVR7ZWATS7JWAOXDMH",
+    "contractId": "CCXI3VWURRPDGZY77Z4PV3M3HKMG7YH3ZEY4OYJYFND6OYEW6GFPT72I",
+    "input": "BC02:GAHORTTEOCA7QOOCFORBLQ6R5Q75DZPQCM7U6KVVR7ZWATS7JWAOXDMH"
   },
   "pin": {
-    "ledger": 6358435,
+    "ledger": 6359772,
     "rpcs": [
       {
         "url": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358435
+        "latestLedger": 6359772
       }
     ],
     "horizon": "https://horizon-testnet.stellar.org"
@@ -29,22 +29,22 @@
     "entries": [
       {
         "role": "issuer_account",
-        "key": "AAAAAAAAAAC6caBafZDNfv1QF5dfMI3WY8JpbMys0dlTs8iJDm+NOg==",
-        "xdr": "AAAAAAAAAAC6caBafZDNfv1QF5dfMI3WY8JpbMys0dlTs8iJDm+NOgAAAAAL68GcAGEFoAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhBaMAAAAAayh+Fw==",
-        "lastModifiedLedgerSeq": 6358435,
+        "key": "AAAAAAAAAAAO6M5kcIH4OcIrohXD0ew/0eXwEz9PKrWP82BOX02A6w==",
+        "xdr": "AAAAAAAAAAAO6M5kcIH4OcIrohXD0ew/0eXwEz9PKrWP82BOX02A6wAAAAAL68GcAGEK2QAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhCtwAAAAAayiYNA==",
+        "lastModifiedLedgerSeq": 6359772,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358435,
+        "observedAtLedger": 6359772,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
       },
       {
         "role": "sac_instance",
-        "key": "AAAABgAAAAHkEFWT5mTxy0dfAklQgbUH5+zZnHvDmuoU6Zk9UBuuigAAABQAAAAB",
+        "key": "AAAABgAAAAGujdbUjF4zZx/+ePrtmzqYb+D7yTHHYTgrR+dglvGK+QAAABQAAAAB",
         "xdr": null,
         "lastModifiedLedgerSeq": null,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358435,
+        "observedAtLedger": 6359772,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -55,7 +55,7 @@
         "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 2332,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358435,
+        "observedAtLedger": 6359772,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -65,18 +65,21 @@
       {
         "op": "createStellarAssetContract",
         "rpc": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358435,
+        "latestLedger": 6359772,
         "ok": true,
-        "error": null
+        "error": null,
+        "network": "Test SDF Network ; September 2015",
+        "asset": "BC02:GAHORTTEOCA7QOOCFORBLQ6R5Q75DZPQCM7U6KVVR7ZWATS7JWAOXDMH",
+        "envelopeXdr": "AAAAAgAAAAAO6M5kcIH4OcIrohXD0ew/0eXwEz9PKrWP82BOX02A6wAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAEAAAABAAAAAUJDMDIAAAAADujOZHCB+DnCK6IVw9HsP9Hl8BM/Tyq1j/NgTl9NgOsAAAABAAAAAAAAAAAAAAAA"
       }
     ],
     "offers": {
-      "source": "https://horizon-testnet.stellar.org/accounts/GC5HDIC2PWIM27X5KALZOXZQRXLGHQTJNTGKZUOZKOZ4RCION6GTVZ23/offers",
+      "source": "https://horizon-testnet.stellar.org/accounts/GAHORTTEOCA7QOOCFORBLQ6R5Q75DZPQCM7U6KVVR7ZWATS7JWAOXDMH/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 6358435,
+      "horizonLedger": 6359772,
       "horizonAccount": {
-        "lastModifiedLedger": 6358435,
+        "lastModifiedLedger": 6359772,
         "subentryCount": 0
       }
     },
@@ -95,7 +98,7 @@
         "id": "P1",
         "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
         "state": "closed",
-        "detail": "issuer GC5H…VZ23: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
+        "detail": "issuer GAHO…XDMH: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
       },
       {
         "id": "P2",
@@ -131,7 +134,7 @@
         "id": "P7",
         "title": "merged / non-existent issuer (re-creatable by key holder)",
         "state": "closed",
-        "detail": "issuer GC5H…VZ23 exists"
+        "detail": "issuer GAHO…XDMH exists"
       },
       {
         "id": "P8",
@@ -155,6 +158,6 @@
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "84c08753feb11a13249e594ecd1a75d40112dc466aa40ce6b97c0a3492a25d7a"
+    "value": "e8e74c1f4438fc10a45ad19669e92014ed6a9d39b28d86365ad0e07499a7fd67"
   }
 }

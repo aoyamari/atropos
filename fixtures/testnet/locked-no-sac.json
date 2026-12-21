@@ -16,11 +16,11 @@
     "input": "ATNOS:GBLWQUBGAJFWHIP2GSAXZOMMPQCULT4Q3KD6DOEIVROIBV4UZVR2HVLR"
   },
   "pin": {
-    "ledger": 6358397,
+    "ledger": 6359687,
     "rpcs": [
       {
         "url": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358397
+        "latestLedger": 6359687
       }
     ],
     "horizon": "https://horizon-testnet.stellar.org"
@@ -33,7 +33,7 @@
         "xdr": "AAAAAAAAAABXaFAmAktjofo0gXy5jHwFRc+Q2ofhuIisXIDXlM1jowAAABdIduc4AGD12QAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABg9d0AAAAAaygvOQ==",
         "lastModifiedLedgerSeq": 6354397,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358397,
+        "observedAtLedger": 6359687,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -44,7 +44,7 @@
         "xdr": null,
         "lastModifiedLedgerSeq": null,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358397,
+        "observedAtLedger": 6359687,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -55,7 +55,7 @@
         "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 2332,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358397,
+        "observedAtLedger": 6359687,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -65,16 +65,19 @@
       {
         "op": "createStellarAssetContract",
         "rpc": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358397,
+        "latestLedger": 6359687,
         "ok": true,
-        "error": null
+        "error": null,
+        "network": "Test SDF Network ; September 2015",
+        "asset": "ATNOS:GBLWQUBGAJFWHIP2GSAXZOMMPQCULT4Q3KD6DOEIVROIBV4UZVR2HVLR",
+        "envelopeXdr": "AAAAAgAAAABXaFAmAktjofo0gXy5jHwFRc+Q2ofhuIisXIDXlM1jowAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAEAAAABAAAAAkFUTk9TAAAAAAAAAAAAAABXaFAmAktjofo0gXy5jHwFRc+Q2ofhuIisXIDXlM1jowAAAAEAAAAAAAAAAAAAAAA="
       }
     ],
     "offers": {
       "source": "https://horizon-testnet.stellar.org/accounts/GBLWQUBGAJFWHIP2GSAXZOMMPQCULT4Q3KD6DOEIVROIBV4UZVR2HVLR/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 6358397,
+      "horizonLedger": 6359687,
       "horizonAccount": {
         "lastModifiedLedger": 6354397,
         "subentryCount": 0
@@ -155,6 +158,6 @@
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "b5a93c50633bf33ae8c1220d1865096026acc1279056bb171f2e4d04792a6472"
+    "value": "1c5694925ee8d27b8aec6d250d08032ed1c82b6ce20b96ad5f322710431f76c8"
   }
 }

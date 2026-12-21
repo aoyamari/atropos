@@ -8,8 +8,8 @@
   "command": "atropos scan --network testnet --list scan/testnet.json --out-dir docs",
   "list": "scan/testnet.json",
   "outDir": "docs",
-  "startedAt": "2026-12-21T02:03:23.325Z",
-  "finishedAt": "2026-12-21T02:03:28.940Z",
+  "startedAt": "2026-12-21T03:13:20.613Z",
+  "finishedAt": "2026-12-21T03:13:30.424Z",
   "rpcs": [
     "https://soroban-testnet.stellar.org"
   ],
@@ -22,12 +22,12 @@
     "errors": 0,
     "allRpcsAgreed": true,
     "allBundlesVerify": true,
-    "horizonOnlyFalseGreen": 4
+    "differsFromHorizonOnly": 4
   },
   "rows": [
     {
       "label": "golden demo A (SAC admin = dave)",
-      "target": "ATRA:GCZLJSKB6H2LEBRNH2KDIVBYD3JFYD3UYJ36G6JA2GJA3L7L7BQJUS35",
+      "target": "ATRA:GBPYFZ4DMHLX3OYVLU3HNECKK5VJVQXZCOUOZGVYPWZH4UMCF2POPMKF",
       "ceremonyTxs": [],
       "status": "MINTABLE",
       "reasons": [
@@ -53,19 +53,19 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 6358989,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 6359828,
       "rpcs": [
         "https://soroban-testnet.stellar.org"
       ],
       "rpcAgreement": "1/1",
       "bundle": "scan-bundles/testnet/golden-demo-a-sac-admin-dave.json",
-      "digest": "36ed71bed93f6c646f1bc994ea1949fe09fe8226a26a456b6f8b030bfaa029a9",
+      "digest": "ccd8b590a893a7e602578461afeb4ec186a0aab5d64d1f6171e4109b9e5bcf45",
       "verifyOffline": true
     },
     {
       "label": "golden demo B, plain check",
-      "target": "ATRB:GC4PK2YQUOVZKWLGB35LE3BMOJL6XKLBBTITRMQ6BALEYKQF3FG3IA2G",
+      "target": "ATRB:GDYKXN3IB6ZOWAHQV6IRGQEK55THERQJJ3ZTGSHL3DDZ3SUOUXGBTV2F",
       "note": "issuer locked, SAC deployed after the lock by dave",
       "ceremonyTxs": [],
       "status": "UNKNOWN",
@@ -91,22 +91,22 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 6358989,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 6359828,
       "rpcs": [
         "https://soroban-testnet.stellar.org"
       ],
       "rpcAgreement": "1/1",
       "bundle": "scan-bundles/testnet/golden-demo-b-plain-check.json",
-      "digest": "1f9d83a63fa2bf3b87527afe9b444e3965ba6d872d43c9bf2cc90e7574001670",
+      "digest": "82f500d78c9825071a376473bf290caaaf63bff7fef35bd225588f8dfe531f62",
       "verifyOffline": true
     },
     {
       "label": "golden demo B + lock/deploy tx",
-      "target": "ATRB:GC4PK2YQUOVZKWLGB35LE3BMOJL6XKLBBTITRMQ6BALEYKQF3FG3IA2G",
+      "target": "ATRB:GDYKXN3IB6ZOWAHQV6IRGQEK55THERQJJ3ZTGSHL3DDZ3SUOUXGBTV2F",
       "ceremonyTxs": [
-        "issuer_lock:24d37c1f98dbd4a680520ab00ca86701fda373c95547058c80842cb35e4b1d93",
-        "sac_deploy:956dd7ea77678ca1d43d8c4a6527531da493a597f7bcb0497f042e6498d9cec7"
+        "issuer_lock:0ffcade8dbdfd7008b9aeb06c5d409fdfcee039cc06f3106d3eebe358e64ae86",
+        "sac_deploy:cc61c6b9e9cb6e765d9a1a90cc1e08d0caa0c6ed58b11aeba24b476fe86a77ad"
       ],
       "status": "CAPPED",
       "reasons": [],
@@ -129,19 +129,19 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": false,
-      "pinLedger": 6358989,
+      "differsFromHorizonOnly": false,
+      "pinLedger": 6359829,
       "rpcs": [
         "https://soroban-testnet.stellar.org"
       ],
       "rpcAgreement": "1/1",
       "bundle": "scan-bundles/testnet/golden-demo-b-lock-deploy-tx.json",
-      "digest": "f75c75ef1871c68f6ae2db614bb50789748b8f24f8f79ec7c4c70dc953835cdd",
+      "digest": "90162bf2fcfac08e03e8b0bf7957d5d63a1fe4933dd3fde2936c78d837f490b1",
       "verifyOffline": true
     },
     {
       "label": "ceremony run-1, plain check",
-      "target": "ATRC:GD7HT45DVAHEYOAWVIYSEGKSSCNOP3AWKIATE2RDF5DEZALJI43NWASZ",
+      "target": "ATRC:GDR3D6IIXMX2YWKGQO4IAOFI4V2GEC7H3BCGLWYYUV42KBCVO4KIZFMV",
       "ceremonyTxs": [],
       "status": "UNKNOWN",
       "reasons": [
@@ -166,22 +166,22 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 6358989,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 6359829,
       "rpcs": [
         "https://soroban-testnet.stellar.org"
       ],
       "rpcAgreement": "1/1",
       "bundle": "scan-bundles/testnet/ceremony-run-1-plain-check.json",
-      "digest": "9b643ffbec673c0fd87df365ddf5c59efc054a6c694829309bff64f32dbce4a8",
+      "digest": "7d37c901161f55652ff545f4496f09fa48ab43a4b9bc3fc30e1a4c69f2142865",
       "verifyOffline": true
     },
     {
       "label": "ceremony run-1 + lock/deploy tx",
-      "target": "ATRC:GD7HT45DVAHEYOAWVIYSEGKSSCNOP3AWKIATE2RDF5DEZALJI43NWASZ",
+      "target": "ATRC:GDR3D6IIXMX2YWKGQO4IAOFI4V2GEC7H3BCGLWYYUV42KBCVO4KIZFMV",
       "ceremonyTxs": [
-        "issuer_lock:c84af3b1e4ef5bd1e75ce5eb7e03b7499699b2e058db63147507618bf3afec90",
-        "sac_deploy:198db7d03547d37021d9faae4bba01e3a618ca79097b54861dc362d1c7813796"
+        "issuer_lock:fddd9db6ad2cc9a9cf5c928a66d6b60496ab1ea385b1ac7807d141a308a7d4fc",
+        "sac_deploy:e370eee16abe176343bd20381e4ef803711f200fe9d827e44b8181ee4a1ed9f3"
       ],
       "status": "CAPPED",
       "reasons": [],
@@ -204,19 +204,19 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": false,
-      "pinLedger": 6358989,
+      "differsFromHorizonOnly": false,
+      "pinLedger": 6359829,
       "rpcs": [
         "https://soroban-testnet.stellar.org"
       ],
       "rpcAgreement": "1/1",
       "bundle": "scan-bundles/testnet/ceremony-run-1-lock-deploy-tx.json",
-      "digest": "34f6141755d22b53f0cf2db030402f472cb739d4f04f3f2d22d0352c15bcc5df",
+      "digest": "2bc2d571ea4166eb1f64e40942e46af6c3536ba643706f073fafd82883a924ec",
       "verifyOffline": true
     },
     {
       "label": "ceremony run-2, plain check",
-      "target": "ATRC:GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR",
+      "target": "ATRC:GBIHFCYYV7R73FJNWMV5MR7I6IUEZ37PO3LKKLRVA7WNNTO4O4K5I63X",
       "ceremonyTxs": [],
       "status": "UNKNOWN",
       "reasons": [
@@ -241,22 +241,22 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": true,
-      "pinLedger": 6358990,
+      "differsFromHorizonOnly": true,
+      "pinLedger": 6359830,
       "rpcs": [
         "https://soroban-testnet.stellar.org"
       ],
       "rpcAgreement": "1/1",
       "bundle": "scan-bundles/testnet/ceremony-run-2-plain-check.json",
-      "digest": "2fb837f6b7f11fd2f3e9390894b4fcae4e828bb2fe0c0c2c43b84dc4be5bb7db",
+      "digest": "7da72931fe43f91e9fbd2f295fadc99353fe517bd8ded52f3c2757114c46cd18",
       "verifyOffline": true
     },
     {
       "label": "ceremony run-2 + lock/deploy tx",
-      "target": "ATRC:GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR",
+      "target": "ATRC:GBIHFCYYV7R73FJNWMV5MR7I6IUEZ37PO3LKKLRVA7WNNTO4O4K5I63X",
       "ceremonyTxs": [
-        "issuer_lock:d59a5432bbe3261f1274be83d21f910e86dd77349dd0ae3fb3c5da70df6eb102",
-        "sac_deploy:c1a30eb50b7afe6793299465ed102d58468b15132a7ccfdec517ab54ecb86888"
+        "issuer_lock:4f118e444406ceef8a77c987df1eee5ddbe453af42268df780921845f5647833",
+        "sac_deploy:39876ddaf2f6c59c651a40e9ed7aa631cc35bbafbdc4116721bf0707389c3b38"
       ],
       "status": "CAPPED",
       "reasons": [],
@@ -279,14 +279,14 @@
         "masterWeight": 0,
         "otherSigners": 0
       },
-      "horizonFalseGreen": false,
-      "pinLedger": 6358990,
+      "differsFromHorizonOnly": false,
+      "pinLedger": 6359830,
       "rpcs": [
         "https://soroban-testnet.stellar.org"
       ],
       "rpcAgreement": "1/1",
       "bundle": "scan-bundles/testnet/ceremony-run-2-lock-deploy-tx.json",
-      "digest": "628b7144dc0ea1de34ff6850ee027d1dc89e72ea26d99e011c9ca9f40cb59caa",
+      "digest": "52c4d54a38f55cf1dec3e665ed242232ae0c526123b64efb987a61290ec73120",
       "verifyOffline": true
     }
   ]

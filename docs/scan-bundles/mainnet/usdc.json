@@ -16,15 +16,15 @@
     "input": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
   },
   "pin": {
-    "ledger": 66105439,
+    "ledger": 66106279,
     "rpcs": [
       {
         "url": "https://mainnet.sorobanrpc.com",
-        "latestLedger": 66105439
+        "latestLedger": 66106279
       },
       {
         "url": "https://rpc.lightsail.network",
-        "latestLedger": 66105438
+        "latestLedger": 66106279
       }
     ],
     "horizon": "https://horizon.stellar.org"
@@ -37,7 +37,7 @@
         "xdr": "AAAAAAAAAAA7mRE4Dv6Yi6CokA6xz+RPNm99vpRr7QdyQPf2JN8VxQAAAErKa87lAgDqmAAAAA0AAAAGAAAAAAAAAAIAAAAKY2lyY2xlLmNvbQAAAAICAgAAAAQAAAAAKKK7TUYIV3/7UnKlvk/DYeZ9DXkAiCEiQf5CVfpUqwsAAAABAAAAAC5Yu4w/iyCljSCrlPo7zcDUfEUTKt59A2xgM6EbT083AAAAAQAAAAB/vD2X7Hvv7NvpzgvijYy5HkMkocUZ7dQDJH02jPKnxgAAAAEAAAAAvAafI2CeqnehpBCVI3V2CMJMv888e8Iia5sLvJeBxVQAAAABAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAA7bTkAAAAABp753d",
         "lastModifiedLedgerSeq": 66103166,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105438,
+        "observedAtLedger": 66106279,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -49,7 +49,7 @@
         "xdr": "AAAABgAAAAAAAAABre/OWa7lKWj3YGHUlMJSW3Vln6QpamX0me8p5WR35JYAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1VU0RDOkdBNVpTRUpZQjM3SlJDNUFWQ0lBNU1PUDRSSFRNMzM1WDJLR1gzSUhPSkFQUDVSRTM0SzRLWlZOAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEVVNEQwAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAZ601+BSioJxdy1pbNxo0dqyC/TYoHAyo14PApmGrMUeAAAAEAAAAAEAAAABAAAADwAAAAlBc3NldEluZm8AAAAAAAAQAAAAAQAAAAIAAAAPAAAACUFscGhhTnVtNAAAAAAAABEAAAABAAAAAgAAAA8AAAAKYXNzZXRfY29kZQAAAAAADgAAAARVU0RDAAAADwAAAAZpc3N1ZXIAAAAAAA0AAAAgO5kROA7+mIugqJAOsc/kTzZvfb6Ua+0HckD39iTfFcU=",
         "lastModifiedLedgerSeq": 65707997,
         "liveUntilLedgerSeq": 69095570,
-        "observedAtLedger": 66105438,
+        "observedAtLedger": 66106279,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -61,7 +61,7 @@
         "xdr": "AAAACAAAAAoAL3YAAABDgAAfpAAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 59516381,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105438,
+        "observedAtLedger": 66106279,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -73,7 +73,7 @@
         "xdr": "AAAABgAAAAAAAAABnrTX4FKKgnF3LWls3GjR2rIL9NigcDKjXg8CmYasxR4AAAAUAAAAAQAAABMAAAAAq6gZALyC0kpvW2am/ud1vFFUP5HciegkvZb/zzh526EAAAABAAAABwAAABAAAAABAAAAAQAAAA8AAAAJTWludEFzc2V0AAAAAAAAEgAAAAGt785ZruUpaPdgYdSUwlJbdWWfpClqZfSZ7ynlZHfklgAAABAAAAABAAAAAgAAAA8AAAAHTWludGVycwAAAAASAAAAAQmjdz/9H/Nh+DFdYprfF9Pkcw/QCmkAcVQx7UsUKt7SAAAAEgAAAAGdvXNSHLc6+nr9bhv7pcERoHEpmWrrvz5aYAaUra7bIQAAABAAAAABAAAAAQAAAA8AAAAFT3duZXIAAAAAAAASAAAAAAAAAADmGROOhloJLLpb5LLnwIxtCQzQpj5BtVX2E9pK6fyyhAAAABEAAAABAAAAAQAAAA8AAAAEcm9sZQAAAA8AAAAFYWRtaW4AAAAAAAASAAAAAAAAAADoLJStP/nIQcA6+QugeOy7EQzRWx0ukpfG9KkIWOgKDwAAABEAAAABAAAAAQAAAA8AAAAEcm9sZQAAAA8AAAALYmxvY2tsaXN0ZXIAAAAAEgAAAAAAAAAA73RTXKjJPNotP1r4tV0u/MmVBeslJGIcEyRwKWqQ6VEAAAARAAAAAQAAAAEAAAAPAAAABHJvbGUAAAAPAAAAF21pbnRlcl9hc3NldF9jb250cm9sbGVyAAAAABIAAAAAAAAAAF4ENnSb7AOvubi3LR8g3Jvmdn8SrWC/SCrMhM2xO7+7AAAAEQAAAAEAAAABAAAADwAAAARyb2xlAAAADwAAAAZwYXVzZXIAAAAAABIAAAAAAAAAAKZyRZO0FqYBHQEmHa9HT+mvzMJ8XAQ8G7IJdhfQ/GdN",
         "lastModifiedLedgerSeq": 62313106,
         "liveUntilLedgerSeq": 68345445,
-        "observedAtLedger": 66105439,
+        "observedAtLedger": 66106279,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -85,7 +85,7 @@
         "xdr": "AAAAAgAAAAA7mRE4Dv6Yi6CokA6xz+RPNm99vpRr7QdyQPf2JN8VxQAAAAAZcgcoAAAAAVVTREMAAAAAO5kROA7+mIugqJAOsc/kTzZvfb6Ua+0HckD39iTfFcUAAAACVVNEQ0FsbG93AAAAAAAAANBFKRCzEZ4se4v2AL2/v1RAEthkfb4GJw/JRaGErEllfDRaamlhKuwAAAABAAAAAQAAAAAAAAAA",
         "lastModifiedLedgerSeq": 66089149,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105438,
+        "observedAtLedger": 66106279,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -99,7 +99,7 @@
       "listedIds": [
         "426903336"
       ],
-      "horizonLedger": 66105438,
+      "horizonLedger": 66106279,
       "horizonAccount": {
         "lastModifiedLedger": 66103166,
         "subentryCount": 6
@@ -107,9 +107,9 @@
     },
     "allowanceScan": {
       "rpc": "https://mainnet.sorobanrpc.com",
-      "startLedger": 65984544,
-      "endLedger": 66105438,
-      "oldestLedger": 65984480,
+      "startLedger": 65985384,
+      "endLedger": 66106279,
+      "oldestLedger": 65985320,
       "complete": true,
       "events": []
     }
@@ -200,12 +200,12 @@
   },
   "notes": [
     "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
-    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65984544..66105438 (RPC retention starts at 65984480)."
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65985384..66106279 (RPC retention starts at 65985320)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "e9e2a0382806630b48853d6ca209020b1ba614ae2d29150d56ff060b80441854"
+    "value": "64ee838365e62c0f2a9c2496dfe18a8b68d9b32ce6058b833c3ebe922df7c4d9"
   }
 }

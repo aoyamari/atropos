@@ -3,7 +3,7 @@ setup: 1× Friendbot → bank → create issuerA, issuerB, dave, holder → trus
 
 ━━ 1/4  According to Horizon ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
                      Asset A  ATRA                Asset B  ATRB
-  issuer             GCZLJS…US35                  GC4PK2…IA2G
+  issuer             GBPYFZ…PMKF                  GDYKXN…TV2F
   master_weight      0                            0
   other signers      0                            0
   thresholds l/m/h   0/0/0                        0/0/0
@@ -12,28 +12,28 @@ setup: 1× Friendbot → bank → create issuerA, issuerB, dave, holder → trus
   Identical. A Horizon-only checker calls both of these capped.
 
 ━━ 2/4  atropos check — prediction, before any mint attempt ━━━━━━━━━━━━━━━━━━
-  Asset A  predicts MINTABLE (SAC_ADMIN_ACCOUNT, UNVERIFIABLE_SAC_ALLOWANCES)   exit 10   ledger 6358406
-           bundle docs/golden-run/demo-bundle-A.json   verify offline: PASS   sha256:41053d252f9589cb…
-  Asset B  predicts CAPPED   exit 0   ledger 6358406
-           bundle docs/golden-run/demo-bundle-B.json   verify offline: PASS   sha256:ec8af8ec6d129a2f…
-  why A: SAC admin GBNJ…WXA4: master=1 low/med/high=0/0/0 signers=[] strong=1 needed=1
+  Asset A  predicts MINTABLE (SAC_ADMIN_ACCOUNT, UNVERIFIABLE_SAC_ALLOWANCES)   exit 10   ledger 6359724
+           bundle docs/golden-run/demo-bundle-A.json   verify offline: PASS   sha256:016524e890357b21…
+  Asset B  predicts CAPPED   exit 0   ledger 6359724
+           bundle docs/golden-run/demo-bundle-B.json   verify offline: PASS   sha256:d1ee5b6d0c718ced…
+  why A: SAC admin GAQR…A6L5: master=1 low/med/high=0/0/0 signers=[] strong=1 needed=1
   why B: SAC never deployed: no instance entry and createStellarAssetContract simulates OK at the pinned ledger; a future deploy sets Admin = issuer
 
 ━━ 3/4  Test A on-chain: dave → SAC_A.mint(holder, 1_000_000) ━━━━━━━━━━━━━━━━
   result   MINT SUCCEEDED   issuerA is locked, but SAC_A.Admin = dave
-  tx       cb40cb329519509af9e403587b9a5279fa5bb43cfcd99b728dcee40cb2a40996
-  ledger   6358408
+  tx       e9ef5c6e4197b93a6ea04115ce69705748a1fda77e325e383a8e4c9836f80049
+  ledger   6359725
   holder   0.0000000 → 0.1000000 ATRA   (+0.1000000 new supply)
   prediction MINTABLE vs chain MINT_OBSERVED  →  MATCH
 
 ━━ 4/4  Test B on-chain: dave deploys SAC_B, then SAC_B.mint(holder, 1_000_000) 
-  deploy SAC_B by dave             tx 956dd7ea77678ca1d43d8c4a6527531da493a597f7bcb0497f042e6498d9cec7  ledger 6358409
-  SAC_B.Admin (instance storage)   issuerB GC4PK2…IA2G  ← master_weight=0, 0 signers
+  deploy SAC_B by dave             tx cc61c6b9e9cb6e765d9a1a90cc1e08d0caa0c6ed58b11aeba24b476fe86a77ad  ledger 6359726
+  SAC_B.Admin (instance storage)   issuerB GDYKXN…TV2F  ← master_weight=0, 0 signers
   dave signs                       REJECTED  HostError: Error(Auth, InvalidAction)
-                                   tx 4a862a2a0ca55981fda07124bb469ead1af505b48cc7bd8103d9fb5d41d3c7b9  ledger 6358410
+                                   tx 2d2e6cea9e67fe027e829344427d8de3c4bc5ca46231e8abf0f987ea80d3ba52  ledger 6359727
   issuerB's own key signs          REJECTED  HostError: Error(Auth, InvalidAction)
-                                   tx 46c81592cb79d3cf1c5863af7261ccc424188593d7f798d13514d9d0ac4ff25f  ledger 6358411
+                                   tx e5cd9462c6fccb0e9fc823278b189d9464ad6ab02111f3b9251999c2976db00b  ledger 6359728
   holder   0.0000000 → 0.0000000 ATRB   (no new supply)
   prediction CAPPED vs chain NO_MINT_OBSERVED  →  MATCH
 
-DEMO PASS — predictions matched the chain 2/2  total 48.5 s (setup 22.9 s, screens 25.5 s)
+DEMO PASS — predictions matched the chain 2/2  total 45.3 s (setup 25.1 s, screens 20.2 s)

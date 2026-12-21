@@ -16,15 +16,15 @@
     "input": "ZYW:GC4PARNQUIT3HPS2RZ2QA45RPM6KEPHW4VWCFLFZGGUIYFQJW72OGZW7"
   },
   "pin": {
-    "ledger": 66105443,
+    "ledger": 66106282,
     "rpcs": [
       {
         "url": "https://mainnet.sorobanrpc.com",
-        "latestLedger": 66105442
+        "latestLedger": 66106282
       },
       {
         "url": "https://rpc.lightsail.network",
-        "latestLedger": 66105442
+        "latestLedger": 66106282
       }
     ],
     "horizon": "https://horizon.stellar.org"
@@ -37,7 +37,7 @@
         "xdr": "AAAAAAAAAAC48EWwoiezvlqOdQBzsXs8ojz25WwirLkxqIwWCbf04wAAAAABMSvVAw9wIgAAAAIAAAAAAAAAAAAAAAAAAAANenl3aS54bWludC5pbwAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAwAAAAADD3JZAAAAAGYlwRM=",
         "lastModifiedLedgerSeq": 56039554,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105442,
+        "observedAtLedger": 66106282,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -49,7 +49,7 @@
         "xdr": "AAAABgAAAAAAAAAB/YU1H3ZPoNDH0xf2GdorcwjTYHtrYhs33I3g/gflW3gAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAADxaWVc6R0M0UEFSTlFVSVQzSFBTMlJaMlFBNDVSUE02S0VQSFc0VldDRkxGWkdHVUlZRlFKVzcyT0daVzcAAAAPAAAABnN5bWJvbAAAAAAADgAAAANaWVcAAAAAEAAAAAEAAAABAAAADwAAAAVBZG1pbgAAAAAAABIAAAAAAAAAALjwRbCiJ7O+Wo51AHOxezyiPPblbCKsuTGojBYJt/TjAAAAEAAAAAEAAAABAAAADwAAAAlBc3NldEluZm8AAAAAAAAQAAAAAQAAAAIAAAAPAAAACUFscGhhTnVtNAAAAAAAABEAAAABAAAAAgAAAA8AAAAKYXNzZXRfY29kZQAAAAAADgAAAARaWVcAAAAADwAAAAZpc3N1ZXIAAAAAAA0AAAAguPBFsKIns75ajnUAc7F7PKI89uVsIqy5MaiMFgm39OM=",
         "lastModifiedLedgerSeq": 52883667,
         "liveUntilLedgerSeq": 0,
-        "observedAtLedger": 66105442,
+        "observedAtLedger": 66106282,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -61,7 +61,7 @@
         "xdr": "AAAACAAAAAoAL3YAAABDgAAfpAAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 59516381,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105442,
+        "observedAtLedger": 66106282,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -73,7 +73,7 @@
       "source": "https://horizon.stellar.org/accounts/GC4PARNQUIT3HPS2RZ2QA45RPM6KEPHW4VWCFLFZGGUIYFQJW72OGZW7/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 66105442,
+      "horizonLedger": 66106282,
       "horizonAccount": {
         "lastModifiedLedger": 56039554,
         "subentryCount": 0
@@ -81,9 +81,9 @@
     },
     "allowanceScan": {
       "rpc": "https://mainnet.sorobanrpc.com",
-      "startLedger": 65984548,
-      "endLedger": 66105443,
-      "oldestLedger": 65984484,
+      "startLedger": 65985387,
+      "endLedger": 66106282,
+      "oldestLedger": 65985323,
       "complete": true,
       "events": []
     }
@@ -156,18 +156,18 @@
         "id": "P9",
         "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
         "state": "closed",
-        "detail": "issuer unable to sign since <= ledger 56039554; every allowance it ever granted expired by ledger 59149953 < pin 66105443"
+        "detail": "issuer unable to sign since <= ledger 56039554; every allowance it ever granted expired by ledger 59149953 < pin 66106282"
       }
     ]
   },
   "notes": [
     "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
-    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65984548..66105443 (RPC retention starts at 65984484)."
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65985387..66106282 (RPC retention starts at 65985323)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "04af0771844db77d3eefecc91fa26502d8dfb902eceba014f3e3afccc5d7cca1"
+    "value": "7e9415709201abcf5aa12683c9d33542da5254b0875a387e4e134c3d5a5ccfa5"
   }
 }

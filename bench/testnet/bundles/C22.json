@@ -11,16 +11,16 @@
   "target": {
     "kind": "asset",
     "code": "BC22",
-    "issuer": "GD5LFK2IGQQIHI57QJCNJFVFT3BVECX5ZR344ZX62DDJEEPWRZ6SKSVF",
-    "contractId": "CAAFUBAYPV5V6QZGWCIGCRWKWEPF45MNNKKCUJBAUSOOPPP22VZVS72H",
-    "input": "BC22:GD5LFK2IGQQIHI57QJCNJFVFT3BVECX5ZR344ZX62DDJEEPWRZ6SKSVF"
+    "issuer": "GDGVXASFU3FYIGC7WB2CTE2ZPRWCTGKHF7XUOFQSC7IUW5TEBJALH2MB",
+    "contractId": "CBETILXCYWDHAWAY4GW7DN45JWVYQTFZ5SYAKJCNCNPU4WPQJFLN2WDQ",
+    "input": "BC22:GDGVXASFU3FYIGC7WB2CTE2ZPRWCTGKHF7XUOFQSC7IUW5TEBJALH2MB"
   },
   "pin": {
-    "ledger": 6358468,
+    "ledger": 6359805,
     "rpcs": [
       {
         "url": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358468
+        "latestLedger": 6359805
       }
     ],
     "horizon": "https://horizon-testnet.stellar.org"
@@ -29,22 +29,22 @@
     "entries": [
       {
         "role": "issuer_account",
-        "key": "AAAAAAAAAAD6sqtINCCDo7+CRNSWpZ7DUgr9zHfOZv7QxpIR9o59JQ==",
-        "xdr": "AAAAAAAAAAD6sqtINCCDo7+CRNSWpZ7DUgr9zHfOZv7QxpIR9o59JQAAAAAL68GcAGEFoQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhBcAAAAAAayh+qA==",
-        "lastModifiedLedgerSeq": 6358464,
+        "key": "AAAAAAAAAADNW4JFpsuEGF+wdCmTWXxsKZlHL+9HFhIX0Ut2ZApAsw==",
+        "xdr": "AAAAAAAAAADNW4JFpsuEGF+wdCmTWXxsKZlHL+9HFhIX0Ut2ZApAswAAAAAL68GcAGEK2gAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhCvkAAAAAayiYxQ==",
+        "lastModifiedLedgerSeq": 6359801,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358468,
+        "observedAtLedger": 6359805,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
       },
       {
         "role": "sac_instance",
-        "key": "AAAABgAAAAEAWgQYfXtfQyawkGFGyrEeXnWNapQqJCCknOe9+tVzWQAAABQAAAAB",
-        "xdr": "AAAABgAAAAAAAAABAFoEGH17X0MmsJBhRsqxHl51jWqUKiQgpJznvfrVc1kAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1CQzIyOkdENUxGSzJJR1FRSUhJNTdRSkNOSkZWRlQzQlZFQ1g1WlIzNDRaWDYyRERKRUVQV1JaNlNLU1ZGAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEQkMyMgAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAAAAAAD6sqtINCCDo7+CRNSWpZ7DUgr9zHfOZv7QxpIR9o59JQAAABAAAAABAAAAAQAAAA8AAAAJQXNzZXRJbmZvAAAAAAAAEAAAAAEAAAACAAAADwAAAAlBbHBoYU51bTQAAAAAAAARAAAAAQAAAAIAAAAPAAAACmFzc2V0X2NvZGUAAAAAAA4AAAAEQkMyMgAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIPqyq0g0IIOjv4JE1JalnsNSCv3Md85m/tDGkhH2jn0l",
-        "lastModifiedLedgerSeq": 6358460,
-        "liveUntilLedgerSeq": 6479419,
-        "observedAtLedger": 6358468,
+        "key": "AAAABgAAAAFJNC7ixYZwWBjhrfG3nU2riEy57LAFJE0TX05Z8ElW3QAAABQAAAAB",
+        "xdr": "AAAABgAAAAAAAAABSTQu4sWGcFgY4a3xt51Nq4hMueywBSRNE19OWfBJVt0AAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1CQzIyOkdER1ZYQVNGVTNGWUlHQzdXQjJDVEUyWlBSV0NUR0tIRjdYVU9GUVNDN0lVVzVURUJKQUxIMk1CAAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEQkMyMgAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAAAAAADNW4JFpsuEGF+wdCmTWXxsKZlHL+9HFhIX0Ut2ZApAswAAABAAAAABAAAAAQAAAA8AAAAJQXNzZXRJbmZvAAAAAAAAEAAAAAEAAAACAAAADwAAAAlBbHBoYU51bTQAAAAAAAARAAAAAQAAAAIAAAAPAAAACmFzc2V0X2NvZGUAAAAAAA4AAAAEQkMyMgAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIM1bgkWmy4QYX7B0KZNZfGwpmUcv70cWEhfRS3ZkCkCz",
+        "lastModifiedLedgerSeq": 6359797,
+        "liveUntilLedgerSeq": 6480756,
+        "observedAtLedger": 6359805,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -55,29 +55,29 @@
         "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 2332,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358468,
+        "observedAtLedger": 6359805,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
       },
       {
         "role": "issuer_allowance",
-        "key": "AAAABgAAAAEAWgQYfXtfQyawkGFGyrEeXnWNapQqJCCknOe9+tVzWQAAABAAAAABAAAAAgAAAA8AAAAJQWxsb3dhbmNlAAAAAAAAEQAAAAEAAAACAAAADwAAAARmcm9tAAAAEgAAAAAAAAAA+rKrSDQgg6O/gkTUlqWew1IK/cx3zmb+0MaSEfaOfSUAAAAPAAAAB3NwZW5kZXIAAAAAEgAAAAAAAAAAyzg1JU53gZygdPS8RNI3jWS8cJKgZXqNJxIiJQBvf2oAAAAA",
-        "xdr": "AAAABgAAAAAAAAABAFoEGH17X0MmsJBhRsqxHl51jWqUKiQgpJznvfrVc1kAAAAQAAAAAQAAAAIAAAAPAAAACUFsbG93YW5jZQAAAAAAABEAAAABAAAAAgAAAA8AAAAEZnJvbQAAABIAAAAAAAAAAPqyq0g0IIOjv4JE1JalnsNSCv3Md85m/tDGkhH2jn0lAAAADwAAAAdzcGVuZGVyAAAAABIAAAAAAAAAAMs4NSVOd4GcoHT0vETSN41kvHCSoGV6jScSIiUAb39qAAAAAAAAABEAAAABAAAAAgAAAA8AAAAGYW1vdW50AAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAARbGl2ZV91bnRpbF9sZWRnZXIAAAAAAAADAGEFvA==",
-        "lastModifiedLedgerSeq": 6358462,
-        "liveUntilLedgerSeq": 6408460,
-        "observedAtLedger": 6358468,
+        "key": "AAAABgAAAAFJNC7ixYZwWBjhrfG3nU2riEy57LAFJE0TX05Z8ElW3QAAABAAAAABAAAAAgAAAA8AAAAJQWxsb3dhbmNlAAAAAAAAEQAAAAEAAAACAAAADwAAAARmcm9tAAAAEgAAAAAAAAAAzVuCRabLhBhfsHQpk1l8bCmZRy/vRxYSF9FLdmQKQLMAAAAPAAAAB3NwZW5kZXIAAAAAEgAAAAAAAAAAGSuMz2TpyP2v9HLEVrEWXFd9EN5GBD2BqmIqn4vmscsAAAAA",
+        "xdr": "AAAABgAAAAAAAAABSTQu4sWGcFgY4a3xt51Nq4hMueywBSRNE19OWfBJVt0AAAAQAAAAAQAAAAIAAAAPAAAACUFsbG93YW5jZQAAAAAAABEAAAABAAAAAgAAAA8AAAAEZnJvbQAAABIAAAAAAAAAAM1bgkWmy4QYX7B0KZNZfGwpmUcv70cWEhfRS3ZkCkCzAAAADwAAAAdzcGVuZGVyAAAAABIAAAAAAAAAABkrjM9k6cj9r/RyxFaxFlxXfRDeRgQ9gapiKp+L5rHLAAAAAAAAABEAAAABAAAAAgAAAA8AAAAGYW1vdW50AAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAARbGl2ZV91bnRpbF9sZWRnZXIAAAAAAAADAGEK9Q==",
+        "lastModifiedLedgerSeq": 6359799,
+        "liveUntilLedgerSeq": 6409797,
+        "observedAtLedger": 6359805,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
       },
       {
         "role": "issuer_allowance",
-        "key": "AAAABgAAAAEAWgQYfXtfQyawkGFGyrEeXnWNapQqJCCknOe9+tVzWQAAABAAAAABAAAAAgAAAA8AAAAJQWxsb3dhbmNlAAAAAAAAEQAAAAEAAAACAAAADwAAAARmcm9tAAAAEgAAAAAAAAAA+rKrSDQgg6O/gkTUlqWew1IK/cx3zmb+0MaSEfaOfSUAAAAPAAAAB3NwZW5kZXIAAAAAEgAAAAAAAAAAz5kFbRDw74AWkQxMrJIUJZL6XhYiaW6DNWO1JiQH0lAAAAAA",
-        "xdr": "AAAABgAAAAAAAAABAFoEGH17X0MmsJBhRsqxHl51jWqUKiQgpJznvfrVc1kAAAAQAAAAAQAAAAIAAAAPAAAACUFsbG93YW5jZQAAAAAAABEAAAABAAAAAgAAAA8AAAAEZnJvbQAAABIAAAAAAAAAAPqyq0g0IIOjv4JE1JalnsNSCv3Md85m/tDGkhH2jn0lAAAADwAAAAdzcGVuZGVyAAAAABIAAAAAAAAAAM+ZBW0Q8O+AFpEMTKySFCWS+l4WImlugzVjtSYkB9JQAAAAAAAAABEAAAABAAAAAgAAAA8AAAAGYW1vdW50AAAAAAAKAAAAAAAAAAAAAAAAO5rKAAAAAA8AAAARbGl2ZV91bnRpbF9sZWRnZXIAAAAAAAADAGEFwg==",
-        "lastModifiedLedgerSeq": 6358463,
-        "liveUntilLedgerSeq": 6359182,
-        "observedAtLedger": 6358468,
+        "key": "AAAABgAAAAFJNC7ixYZwWBjhrfG3nU2riEy57LAFJE0TX05Z8ElW3QAAABAAAAABAAAAAgAAAA8AAAAJQWxsb3dhbmNlAAAAAAAAEQAAAAEAAAACAAAADwAAAARmcm9tAAAAEgAAAAAAAAAAzVuCRabLhBhfsHQpk1l8bCmZRy/vRxYSF9FLdmQKQLMAAAAPAAAAB3NwZW5kZXIAAAAAEgAAAAAAAAAAGyvdv45M6fyReBUTthu1tlgZSG+DkfaBZWD5OMTgJ2sAAAAA",
+        "xdr": "AAAABgAAAAAAAAABSTQu4sWGcFgY4a3xt51Nq4hMueywBSRNE19OWfBJVt0AAAAQAAAAAQAAAAIAAAAPAAAACUFsbG93YW5jZQAAAAAAABEAAAABAAAAAgAAAA8AAAAEZnJvbQAAABIAAAAAAAAAAM1bgkWmy4QYX7B0KZNZfGwpmUcv70cWEhfRS3ZkCkCzAAAADwAAAAdzcGVuZGVyAAAAABIAAAAAAAAAABsr3b+OTOn8kXgVE7YbtbZYGUhvg5H2gWVg+TjE4CdrAAAAAAAAABEAAAABAAAAAgAAAA8AAAAGYW1vdW50AAAAAAAKAAAAAAAAAAAAAAAAO5rKAAAAAA8AAAARbGl2ZV91bnRpbF9sZWRnZXIAAAAAAAADAGEK+w==",
+        "lastModifiedLedgerSeq": 6359800,
+        "liveUntilLedgerSeq": 6360519,
+        "observedAtLedger": 6359805,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -85,54 +85,54 @@
     ],
     "sacDeploySimulation": [],
     "offers": {
-      "source": "https://horizon-testnet.stellar.org/accounts/GD5LFK2IGQQIHI57QJCNJFVFT3BVECX5ZR344ZX62DDJEEPWRZ6SKSVF/offers",
+      "source": "https://horizon-testnet.stellar.org/accounts/GDGVXASFU3FYIGC7WB2CTE2ZPRWCTGKHF7XUOFQSC7IUW5TEBJALH2MB/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 6358468,
+      "horizonLedger": 6359805,
       "horizonAccount": {
-        "lastModifiedLedger": 6358464,
+        "lastModifiedLedger": 6359801,
         "subentryCount": 0
       }
     },
     "allowanceScan": {
       "rpc": "https://soroban-testnet.stellar.org",
-      "startLedger": 6237509,
-      "endLedger": 6358468,
-      "oldestLedger": 6237509,
+      "startLedger": 6238910,
+      "endLedger": 6359805,
+      "oldestLedger": 6238846,
       "complete": true,
       "events": [
         {
-          "ledger": 6358461,
-          "contractId": "CAAFUBAYPV5V6QZGWCIGCRWKWEPF45MNNKKCUJBAUSOOPPP22VZVS72H",
+          "ledger": 6359798,
+          "contractId": "CBETILXCYWDHAWAY4GW7DN45JWVYQTFZ5SYAKJCNCNPU4WPQJFLN2WDQ",
           "topic": [
             "AAAADwAAAAdhcHByb3ZlAA==",
-            "AAAAEgAAAAAAAAAA+rKrSDQgg6O/gkTUlqWew1IK/cx3zmb+0MaSEfaOfSU=",
-            "AAAAEgAAAAAAAAAAyzg1JU53gZygdPS8RNI3jWS8cJKgZXqNJxIiJQBvf2o=",
-            "AAAADgAAAD1CQzIyOkdENUxGSzJJR1FRSUhJNTdRSkNOSkZWRlQzQlZFQ1g1WlIzNDRaWDYyRERKRUVQV1JaNlNLU1ZGAAAA"
+            "AAAAEgAAAAAAAAAAzVuCRabLhBhfsHQpk1l8bCmZRy/vRxYSF9FLdmQKQLM=",
+            "AAAAEgAAAAAAAAAAGSuMz2TpyP2v9HLEVrEWXFd9EN5GBD2BqmIqn4vmscs=",
+            "AAAADgAAAD1CQzIyOkdER1ZYQVNGVTNGWUlHQzdXQjJDVEUyWlBSV0NUR0tIRjdYVU9GUVNDN0lVVzVURUJKQUxIMk1CAAAA"
           ],
-          "value": "AAAAEAAAAAEAAAACAAAACgAAAAAAAAAAAAAAADuaygAAAAADAGHJDA=="
+          "value": "AAAAEAAAAAEAAAACAAAACgAAAAAAAAAAAAAAADuaygAAAAADAGHORQ=="
         },
         {
-          "ledger": 6358462,
-          "contractId": "CAAFUBAYPV5V6QZGWCIGCRWKWEPF45MNNKKCUJBAUSOOPPP22VZVS72H",
+          "ledger": 6359799,
+          "contractId": "CBETILXCYWDHAWAY4GW7DN45JWVYQTFZ5SYAKJCNCNPU4WPQJFLN2WDQ",
           "topic": [
             "AAAADwAAAAdhcHByb3ZlAA==",
-            "AAAAEgAAAAAAAAAA+rKrSDQgg6O/gkTUlqWew1IK/cx3zmb+0MaSEfaOfSU=",
-            "AAAAEgAAAAAAAAAAyzg1JU53gZygdPS8RNI3jWS8cJKgZXqNJxIiJQBvf2o=",
-            "AAAADgAAAD1CQzIyOkdENUxGSzJJR1FRSUhJNTdRSkNOSkZWRlQzQlZFQ1g1WlIzNDRaWDYyRERKRUVQV1JaNlNLU1ZGAAAA"
+            "AAAAEgAAAAAAAAAAzVuCRabLhBhfsHQpk1l8bCmZRy/vRxYSF9FLdmQKQLM=",
+            "AAAAEgAAAAAAAAAAGSuMz2TpyP2v9HLEVrEWXFd9EN5GBD2BqmIqn4vmscs=",
+            "AAAADgAAAD1CQzIyOkdER1ZYQVNGVTNGWUlHQzdXQjJDVEUyWlBSV0NUR0tIRjdYVU9GUVNDN0lVVzVURUJKQUxIMk1CAAAA"
           ],
-          "value": "AAAAEAAAAAEAAAACAAAACgAAAAAAAAAAAAAAAAAAAAAAAAADAGEFvA=="
+          "value": "AAAAEAAAAAEAAAACAAAACgAAAAAAAAAAAAAAAAAAAAAAAAADAGEK9Q=="
         },
         {
-          "ledger": 6358463,
-          "contractId": "CAAFUBAYPV5V6QZGWCIGCRWKWEPF45MNNKKCUJBAUSOOPPP22VZVS72H",
+          "ledger": 6359800,
+          "contractId": "CBETILXCYWDHAWAY4GW7DN45JWVYQTFZ5SYAKJCNCNPU4WPQJFLN2WDQ",
           "topic": [
             "AAAADwAAAAdhcHByb3ZlAA==",
-            "AAAAEgAAAAAAAAAA+rKrSDQgg6O/gkTUlqWew1IK/cx3zmb+0MaSEfaOfSU=",
-            "AAAAEgAAAAAAAAAAz5kFbRDw74AWkQxMrJIUJZL6XhYiaW6DNWO1JiQH0lA=",
-            "AAAADgAAAD1CQzIyOkdENUxGSzJJR1FRSUhJNTdRSkNOSkZWRlQzQlZFQ1g1WlIzNDRaWDYyRERKRUVQV1JaNlNLU1ZGAAAA"
+            "AAAAEgAAAAAAAAAAzVuCRabLhBhfsHQpk1l8bCmZRy/vRxYSF9FLdmQKQLM=",
+            "AAAAEgAAAAAAAAAAGyvdv45M6fyReBUTthu1tlgZSG+DkfaBZWD5OMTgJ2s=",
+            "AAAADgAAAD1CQzIyOkdER1ZYQVNGVTNGWUlHQzdXQjJDVEUyWlBSV0NUR0tIRjdYVU9GUVNDN0lVVzVURUJKQUxIMk1CAAAA"
           ],
-          "value": "AAAAEAAAAAEAAAACAAAACgAAAAAAAAAAAAAAADuaygAAAAADAGEFwg=="
+          "value": "AAAAEAAAAAEAAAACAAAACgAAAAAAAAAAAAAAADuaygAAAAADAGEK+w=="
         }
       ]
     }
@@ -148,7 +148,7 @@
       {
         "code": "UNVERIFIABLE_SAC_ALLOWANCES",
         "path": "P9",
-        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 9468863 (events scanned 6237509..6358468, need from 3248069; no live allowance found among spenders seen)"
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 9470200 (events scanned 6238910..6359805, need from 3249406; no live allowance found among spenders seen)"
       }
     ],
     "paths": [
@@ -156,7 +156,7 @@
         "id": "P1",
         "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
         "state": "closed",
-        "detail": "issuer GD5L…KSVF: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
+        "detail": "issuer GDGV…H2MB: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
       },
       {
         "id": "P2",
@@ -192,7 +192,7 @@
         "id": "P7",
         "title": "merged / non-existent issuer (re-creatable by key holder)",
         "state": "closed",
-        "detail": "issuer GD5L…KSVF exists"
+        "detail": "issuer GDGV…H2MB exists"
       },
       {
         "id": "P8",
@@ -205,18 +205,18 @@
         "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
         "state": "unknown",
         "reason": "UNVERIFIABLE_SAC_ALLOWANCES",
-        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 9468863 (events scanned 6237509..6358468, need from 3248069; no live allowance found among spenders seen)"
+        "detail": "SAC allowances (temporary storage) cannot be enumerated; an allowance granted before the lock may live until ledger 9470200 (events scanned 6238910..6359805, need from 3249406; no live allowance found among spenders seen)"
       }
     ]
   },
   "notes": [
     "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
-    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 6237509..6358468 (RPC retention starts at 6237509)."
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 6238910..6359805 (RPC retention starts at 6238846)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "4e544acd3372e6e1ba28237b59c030feed287880b562335e4cc120a247bc5cbb"
+    "value": "f48bc0a60341de516b14ce28e66dc2a827010a0371b15f66de4460006e7e7a54"
   }
 }

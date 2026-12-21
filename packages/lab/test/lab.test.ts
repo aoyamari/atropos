@@ -154,12 +154,12 @@ describe('scan report rendering', () => {
     const row = (label: string, status: string, reasons: string[], over: Record<string, unknown> = {}) => ({
       label, target: `${label}:${G}`, ceremonyTxs: [], status, reasons, paths: { P1: 'closed', P8: reasons.includes('DELEGATED_CONTRACT') ? 'unknown' : 'n/a' },
       delegatedByDesign: reasons.includes('DELEGATED_CONTRACT'), horizonOnly: { b0: 'green', b1: 'green', b2: 'green', masterWeight: 0, otherSigners: 0 },
-      horizonFalseGreen: status !== 'CAPPED', pinLedger: 7, rpcs: ['a', 'b'], rpcAgreement: '2/2', bundle: `scan-bundles/mainnet/${label.toLowerCase()}.json`, digest: 'ab'.repeat(32), verifyOffline: true, ...over,
+      differsFromHorizonOnly: status !== 'CAPPED', pinLedger: 7, rpcs: ['a', 'b'], rpcAgreement: '2/2', bundle: `scan-bundles/mainnet/${label.toLowerCase()}.json`, digest: 'ab'.repeat(32), verifyOffline: true, ...over,
     });
     const md = renderScanMarkdown({
       schema: 'atropos.scan/v1', generator: { name: 'atropos', version: 't' }, network: 'mainnet', command: 'atropos scan --network mainnet', list: 'scan/mainnet.json', outDir: 'docs',
       startedAt: 's', finishedAt: 'f', rpcs: ['a', 'b'], horizon: 'h',
-      summary: { assets: 2, CAPPED: 1, MINTABLE: 0, UNKNOWN: 1, errors: 0, allRpcsAgreed: true, allBundlesVerify: true, horizonOnlyFalseGreen: 1 },
+      summary: { assets: 2, CAPPED: 1, MINTABLE: 0, UNKNOWN: 1, errors: 0, allRpcsAgreed: true, allBundlesVerify: true, differsFromHorizonOnly: 1 },
       rows: [row('BLND', 'UNKNOWN', ['DELEGATED_CONTRACT']), row('ZOMB', 'CAPPED', [])],
     });
     expect(md).toMatch(/programmable issuance by design, not a bug/);

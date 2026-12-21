@@ -16,15 +16,15 @@
     "input": "ZOMB:GBGMZVSIHG7QPMD2I7DYLNTYN3KSFEP47E32C7YCDGCWV4X5NLYVM3M7"
   },
   "pin": {
-    "ledger": 66105436,
+    "ledger": 66106278,
     "rpcs": [
       {
         "url": "https://mainnet.sorobanrpc.com",
-        "latestLedger": 66105435
+        "latestLedger": 66106278
       },
       {
         "url": "https://rpc.lightsail.network",
-        "latestLedger": 66105434
+        "latestLedger": 66106278
       }
     ],
     "horizon": "https://horizon.stellar.org"
@@ -37,7 +37,7 @@
         "xdr": "AAAAAAAAAABMzNZIOb8HsHpHx4W2eG7VIpH8+TehfwIZhWry/WrxVgAAAAABycOEA0CPswAAAAAAAAAAAAAAAAAAAAAAAAAKeGxtZW1lLmNvbQAAAAAAAAAAAAAAAAAA",
         "lastModifiedLedgerSeq": 56014031,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105435,
+        "observedAtLedger": 66106278,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -49,7 +49,7 @@
         "xdr": "AAAABgAAAAAAAAABJtw87Xbp/Vf5rQnoEkO05BdG2gk/YrNhgAMGtzDei6MAAAAUAAAAAQAAABMAAAABAAAAAQAAAAMAAAAPAAAACE1FVEFEQVRBAAAAEQAAAAEAAAADAAAADwAAAAdkZWNpbWFsAAAAAAMAAAAHAAAADwAAAARuYW1lAAAADgAAAD1aT01COkdCR01aVlNJSEc3UVBNRDJJN0RZTE5UWU4zS1NGRVA0N0UzMkM3WUNER0NXVjRYNU5MWVZNM003AAAAAAAADwAAAAZzeW1ib2wAAAAAAA4AAAAEWk9NQgAAABAAAAABAAAAAQAAAA8AAAAFQWRtaW4AAAAAAAASAAAAAAAAAABMzNZIOb8HsHpHx4W2eG7VIpH8+TehfwIZhWry/WrxVgAAABAAAAABAAAAAQAAAA8AAAAJQXNzZXRJbmZvAAAAAAAAEAAAAAEAAAACAAAADwAAAAlBbHBoYU51bTQAAAAAAAARAAAAAQAAAAIAAAAPAAAACmFzc2V0X2NvZGUAAAAAAA4AAAAEWk9NQgAAAA8AAAAGaXNzdWVyAAAAAAANAAAAIEzM1kg5vwewekfHhbZ4btUikfz5N6F/AhmFavL9avFW",
         "lastModifiedLedgerSeq": 65082889,
         "liveUntilLedgerSeq": 67156488,
-        "observedAtLedger": 66105435,
+        "observedAtLedger": 66106278,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -61,7 +61,7 @@
         "xdr": "AAAACAAAAAoAL3YAAABDgAAfpAAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 59516381,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 66105435,
+        "observedAtLedger": 66106278,
         "sources": [
           "https://mainnet.sorobanrpc.com",
           "https://rpc.lightsail.network"
@@ -73,7 +73,7 @@
       "source": "https://horizon.stellar.org/accounts/GBGMZVSIHG7QPMD2I7DYLNTYN3KSFEP47E32C7YCDGCWV4X5NLYVM3M7/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 66105436,
+      "horizonLedger": 66106278,
       "horizonAccount": {
         "lastModifiedLedger": 56014031,
         "subentryCount": 0
@@ -81,9 +81,9 @@
     },
     "allowanceScan": {
       "rpc": "https://mainnet.sorobanrpc.com",
-      "startLedger": 65984542,
-      "endLedger": 66105436,
-      "oldestLedger": 65984478,
+      "startLedger": 65985383,
+      "endLedger": 66106278,
+      "oldestLedger": 65985319,
       "complete": true,
       "events": []
     }
@@ -149,18 +149,18 @@
         "id": "P9",
         "title": "SAC allowances granted by the issuer (transfer_from(spender, issuer, to) mints)",
         "state": "closed",
-        "detail": "issuer unable to sign since <= ledger 56014031; every allowance it ever granted expired by ledger 59124430 < pin 66105436"
+        "detail": "issuer unable to sign since <= ledger 56014031; every allowance it ever granted expired by ledger 59124430 < pin 66106278"
       }
     ]
   },
   "notes": [
     "Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.",
-    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65984542..66105436 (RPC retention starts at 65984478)."
+    "SAC allowances are temporary storage and cannot be enumerated; approve(from = issuer) events were scanned over ledgers 65985383..66106278 (RPC retention starts at 65985319)."
   ],
   "digest": {
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "f3c661191bb08aefdfec7cab3c771f90ddcf956cfc4b472c59fc008eff4db5c9"
+    "value": "20dab96f57af3048a7f913f60bf87ffd1466e7609e2f73e2691c8d4a055df862"
   }
 }

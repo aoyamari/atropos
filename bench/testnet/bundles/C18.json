@@ -11,16 +11,16 @@
   "target": {
     "kind": "asset",
     "code": "BC18",
-    "issuer": "GBGLMWODVGEMODLUX4YS35OGK5DV7B5UPZ3KVNEKBIA6VGJ5BCJWF34X",
-    "contractId": "CA5QCSPZV4HTCHQFFDVZJ3KTDETTAOLR4MOTSRD2GBE3PNGQLENCZ5SD",
-    "input": "BC18:GBGLMWODVGEMODLUX4YS35OGK5DV7B5UPZ3KVNEKBIA6VGJ5BCJWF34X"
+    "issuer": "GBINHGABDAYMXCEL5ZS4W75PBVJP5EA2ITO3IH5HABE4ISWVJYAOUFGW",
+    "contractId": "CAJGRA24TEFQUQHJTVN4BOSIPGXGOUAAS36WKHCAPSAR2F5LP5RUFR2U",
+    "input": "BC18:GBINHGABDAYMXCEL5ZS4W75PBVJP5EA2ITO3IH5HABE4ISWVJYAOUFGW"
   },
   "pin": {
-    "ledger": 6358455,
+    "ledger": 6359792,
     "rpcs": [
       {
         "url": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358455
+        "latestLedger": 6359792
       }
     ],
     "horizon": "https://horizon-testnet.stellar.org"
@@ -29,22 +29,22 @@
     "entries": [
       {
         "role": "issuer_account",
-        "key": "AAAAAAAAAABMtlnDqYjHDXS/MS31xldHX4e0fnaqtIoKAeqZPQiTYg==",
-        "xdr": "AAAAAAAAAABMtlnDqYjHDXS/MS31xldHX4e0fnaqtIoKAeqZPQiTYgAAAAAL68E4AGEFoQAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhBbcAAAAAayh+ew==",
-        "lastModifiedLedgerSeq": 6358455,
+        "key": "AAAAAAAAAABQ05gBGDDLiIvuZct/rw1S/pAaRN20H6cAScRK1U4A6g==",
+        "xdr": "AAAAAAAAAABQ05gBGDDLiIvuZct/rw1S/pAaRN20H6cAScRK1U4A6gAAAAAL68E4AGEK2gAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhCvAAAAAAayiYmA==",
+        "lastModifiedLedgerSeq": 6359792,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358455,
+        "observedAtLedger": 6359792,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
       },
       {
         "role": "sac_instance",
-        "key": "AAAABgAAAAE7AUn5rw8xHgUo65TtUxknMDlx4x05RHowSbe00FkaLAAAABQAAAAB",
+        "key": "AAAABgAAAAESaINcmQsKQOmdW8C6SHmuZ1AAlv1lHEB8gR0Xq39jQgAAABQAAAAB",
         "xdr": null,
         "lastModifiedLedgerSeq": null,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358455,
+        "observedAtLedger": 6359792,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -55,7 +55,7 @@
         "xdr": "AAAACAAAAAoAL3YAAAAC0AAB2IAAAAAAAAAEvwAAAAAAAAl+AAAD6AAAAB4AAABAAAehIAAAAAc=",
         "lastModifiedLedgerSeq": 2332,
         "liveUntilLedgerSeq": null,
-        "observedAtLedger": 6358455,
+        "observedAtLedger": 6359792,
         "sources": [
           "https://soroban-testnet.stellar.org"
         ]
@@ -65,18 +65,21 @@
       {
         "op": "createStellarAssetContract",
         "rpc": "https://soroban-testnet.stellar.org",
-        "latestLedger": 6358455,
+        "latestLedger": 6359792,
         "ok": true,
-        "error": null
+        "error": null,
+        "network": "Test SDF Network ; September 2015",
+        "asset": "BC18:GBINHGABDAYMXCEL5ZS4W75PBVJP5EA2ITO3IH5HABE4ISWVJYAOUFGW",
+        "envelopeXdr": "AAAAAgAAAABQ05gBGDDLiIvuZct/rw1S/pAaRN20H6cAScRK1U4A6gAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAEAAAABAAAAAUJDMTgAAAAAUNOYARgwy4iL7mXLf68NUv6QGkTdtB+nAEnEStVOAOoAAAABAAAAAAAAAAAAAAAA"
       }
     ],
     "offers": {
-      "source": "https://horizon-testnet.stellar.org/accounts/GBGLMWODVGEMODLUX4YS35OGK5DV7B5UPZ3KVNEKBIA6VGJ5BCJWF34X/offers",
+      "source": "https://horizon-testnet.stellar.org/accounts/GBINHGABDAYMXCEL5ZS4W75PBVJP5EA2ITO3IH5HABE4ISWVJYAOUFGW/offers",
       "complete": true,
       "listedIds": [],
-      "horizonLedger": 6358455,
+      "horizonLedger": 6359792,
       "horizonAccount": {
-        "lastModifiedLedger": 6358455,
+        "lastModifiedLedger": 6359792,
         "subentryCount": 0
       }
     },
@@ -95,7 +98,7 @@
         "id": "P1",
         "title": "classic issuer signing (master + ed25519 + signed-payload signers vs MED/HIGH)",
         "state": "closed",
-        "detail": "issuer GBGL…F34X: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
+        "detail": "issuer GBIN…UFGW: master=0 low/med/high=0/0/0 signers=[] strong=0 needed=1"
       },
       {
         "id": "P2",
@@ -131,7 +134,7 @@
         "id": "P7",
         "title": "merged / non-existent issuer (re-creatable by key holder)",
         "state": "closed",
-        "detail": "issuer GBGL…F34X exists"
+        "detail": "issuer GBIN…UFGW exists"
       },
       {
         "id": "P8",
@@ -155,6 +158,6 @@
     "alg": "sha-256",
     "canonicalization": "RFC8785-JCS",
     "over": "bundle-without-digest",
-    "value": "3c28dc6a3d23e04ee926a31915a8aea435608a9e34f2f6e803218845508c0f04"
+    "value": "0accb756b56a28d70d2c27c13eea44aafa9d6bf7994ba5a5d1fc6a4aa198de55"
   }
 }

@@ -3,38 +3,38 @@
   "assets": [
     {
       "label": "golden demo A (SAC admin = dave)",
-      "target": "ATRA:GCZLJSKB6H2LEBRNH2KDIVBYD3JFYD3UYJ36G6JA2GJA3L7L7BQJUS35"
+      "target": "ATRA:GBPYFZ4DMHLX3OYVLU3HNECKK5VJVQXZCOUOZGVYPWZH4UMCF2POPMKF"
     },
     {
       "label": "golden demo B, plain check",
-      "target": "ATRB:GC4PK2YQUOVZKWLGB35LE3BMOJL6XKLBBTITRMQ6BALEYKQF3FG3IA2G",
+      "target": "ATRB:GDYKXN3IB6ZOWAHQV6IRGQEK55THERQJJ3ZTGSHL3DDZ3SUOUXGBTV2F",
       "note": "issuer locked, SAC deployed after the lock by dave"
     },
     {
       "label": "golden demo B + lock/deploy tx",
-      "target": "ATRB:GC4PK2YQUOVZKWLGB35LE3BMOJL6XKLBBTITRMQ6BALEYKQF3FG3IA2G",
-      "lockTx": "24d37c1f98dbd4a680520ab00ca86701fda373c95547058c80842cb35e4b1d93",
-      "deployTx": "956dd7ea77678ca1d43d8c4a6527531da493a597f7bcb0497f042e6498d9cec7"
+      "target": "ATRB:GDYKXN3IB6ZOWAHQV6IRGQEK55THERQJJ3ZTGSHL3DDZ3SUOUXGBTV2F",
+      "lockTx": "0ffcade8dbdfd7008b9aeb06c5d409fdfcee039cc06f3106d3eebe358e64ae86",
+      "deployTx": "cc61c6b9e9cb6e765d9a1a90cc1e08d0caa0c6ed58b11aeba24b476fe86a77ad"
     },
     {
       "label": "ceremony run-1, plain check",
-      "target": "ATRC:GD7HT45DVAHEYOAWVIYSEGKSSCNOP3AWKIATE2RDF5DEZALJI43NWASZ"
+      "target": "ATRC:GDR3D6IIXMX2YWKGQO4IAOFI4V2GEC7H3BCGLWYYUV42KBCVO4KIZFMV"
     },
     {
       "label": "ceremony run-1 + lock/deploy tx",
-      "target": "ATRC:GD7HT45DVAHEYOAWVIYSEGKSSCNOP3AWKIATE2RDF5DEZALJI43NWASZ",
-      "lockTx": "c84af3b1e4ef5bd1e75ce5eb7e03b7499699b2e058db63147507618bf3afec90",
-      "deployTx": "198db7d03547d37021d9faae4bba01e3a618ca79097b54861dc362d1c7813796"
+      "target": "ATRC:GDR3D6IIXMX2YWKGQO4IAOFI4V2GEC7H3BCGLWYYUV42KBCVO4KIZFMV",
+      "lockTx": "fddd9db6ad2cc9a9cf5c928a66d6b60496ab1ea385b1ac7807d141a308a7d4fc",
+      "deployTx": "e370eee16abe176343bd20381e4ef803711f200fe9d827e44b8181ee4a1ed9f3"
     },
     {
       "label": "ceremony run-2, plain check",
-      "target": "ATRC:GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR"
+      "target": "ATRC:GBIHFCYYV7R73FJNWMV5MR7I6IUEZ37PO3LKKLRVA7WNNTO4O4K5I63X"
     },
     {
       "label": "ceremony run-2 + lock/deploy tx",
-      "target": "ATRC:GDS43OIEGYACCAHH4KMR3PPWFX6MUSWYDVCW2U5W2DRCF4NW4EQ4JNFR",
-      "lockTx": "d59a5432bbe3261f1274be83d21f910e86dd77349dd0ae3fb3c5da70df6eb102",
-      "deployTx": "c1a30eb50b7afe6793299465ed102d58468b15132a7ccfdec517ab54ecb86888"
+      "target": "ATRC:GBIHFCYYV7R73FJNWMV5MR7I6IUEZ37PO3LKKLRVA7WNNTO4O4K5I63X",
+      "lockTx": "4f118e444406ceef8a77c987df1eee5ddbe453af42268df780921845f5647833",
+      "deployTx": "39876ddaf2f6c59c651a40e9ed7aa631cc35bbafbdc4116721bf0707389c3b38"
     }
   ]
 }
