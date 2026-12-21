@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Account, Address, Asset, Networks, Operation, TransactionBuilder } from '@stellar/stellar-sdk/base';
+import { Account, Address, Asset, Networks, Operation, TransactionBuilder, xdr } from '@stellar/stellar-sdk/base';
 import { describe, expect, it } from 'vitest';
 import { checkCeremonyTxs, classify, computeDigest, findDuplicateJsonKeys, validateBundle, verifyBundleOffline, verifyBundleText, type Bundle, type TxEvidence } from '../src/index.js';
 import { cappedFacts, closedAllowances } from './helpers.js';
@@ -142,6 +142,15 @@ describe('P0.2 deploy simulations are bound to operation, network and asset', ()
     expect(b.evidence.sacDeploySimulation[0]).toMatchObject({ network: Networks.TESTNET, asset: `${(b.target as { code: string }).code}:${(b.target as { issuer: string }).issuer}` });
     expect(reseal(b).recomputed!.status).toBe('CAPPED');
   });
+  it.each([[true, 'HostError: Error(Storage, ExistingValue)'], [true, ''], [false, null], [false, ''], [false, '   ']] as const)(
+    'rejects inconsistent simulation ok=%s error=%j even after resealing', (ok, error) => {
+      const b = base();
+      Object.assign(b.evidence.sacDeploySimulation[0]!, { ok, error });
+      const v = reseal(b);
+      expect(v.schemaErrors.join()).toMatch(/sacDeploySimulation/);
+      expect(v.ok).toBe(false);
+    },
+  );
   it('simulation labelled with another asset is refused', () => {
     const b = base();
     b.evidence.sacDeploySimulation[0]!.asset = 'ZOMB:GBGMZVSIHG7QPMD2I7DYLNTYN3KSFEP47E32C7YCDGCWV4X5NLYVM3M7';
@@ -190,6 +199,39 @@ describe('P0.3 ceremony transactions: result and meta bound to their own envelop
   };
   it('baseline: run-1 lock + deploy are consistent', () => {
     expect(check([lockOf('run-1'), deployOf('run-1')]).errors).toEqual([]);
+  });
+  it('rejects a swap of only the deploy resultXdr between successful runs', () => {
+    const b = b1();
+    const deploy = b.evidence.ceremonyTxs!.find((t) => t.role === 'sac_deploy')!;
+    const other = deployOf('run-2').resultXdr;
+    expect(other).not.toBe(deploy.resultXdr);
+    deploy.resultXdr = other;
+    const v = reseal(b);
+    expect(v.digestOk).toBe(true);
+    expect(v.integrityErrors.join()).toMatch(/deploy result/);
+    expect(v.recomputed?.status).toBe('UNKNOWN');
+    expect(v.ok).toBe(false);
+  });
+  it('rejects a failed second lock operation even under txSuccess', () => {
+    const b = load('docs/scan-bundles/testnet/golden-demo-b-lock-deploy-tx.json');
+    const lock = b.evidence.ceremonyTxs!.find((t) => t.role === 'issuer_lock')!;
+    const res = xdr.TransactionResult.fromXDR(lock.resultXdr, 'base64');
+    if (res.result.type !== 'txSuccess') throw new Error('expected successful lock');
+    expect(res.result.results).toHaveLength(2);
+    res.result.results[1] = xdr.OperationResult.opInner(xdr.OperationResultTr.setOptions(xdr.SetOptionsResult.setOptionsLowReserve()));
+    lock.resultXdr = res.toXDR('base64');
+    expect(errorsOf(b)).toMatch(/operation did not succeed/);
+  });
+  it('checks the deploy operation events, not only its returned address', () => {
+    const deploy = deployOf('run-1');
+    const m = xdr.TransactionMeta.fromXDR(deploy.resultMetaXdr, 'base64');
+    if (m.type !== 'v4') throw new Error('expected v4 meta');
+    m.v4.operations[0]!.events.push(new xdr.ContractEvent({
+      ext: xdr.ExtensionPoint.v0(), contractId: null, type: xdr.ContractEventType.contract,
+      body: xdr.ContractEventBody.v0(new xdr.ContractEventV0({ topics: [], data: xdr.ScVal.scvVoid() })),
+    }));
+    deploy.resultMetaXdr = m.toXDR('base64');
+    expect(check([deploy]).errors.join()).toMatch(/deploy result/);
   });
   it('run-1 envelope + run-2 meta is refused (sequence bump of another tx)', () => {
     const swapped = { ...lockOf('run-1'), resultMetaXdr: lockOf('run-2').resultMetaXdr };

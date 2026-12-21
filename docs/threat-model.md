@@ -21,14 +21,15 @@ the named RPCs and Horizon returned, and that the verdict follows from those byt
 Mainnet quorum: every ledger entry must have been returned byte-identical (XDR, `liveUntilLedgerSeq` and
 `lastModifiedLedgerSeq`) by at least **two distinct RPCs**, all listed in `pin.rpcs`. The fetcher never falls back to a
 single RPC on mainnet: if one does not answer after three rounds, `check` fails instead of pinning. Testnet and local
-have one configured RPC and need one source.
+have one configured RPC and need one source. A missing or non-array `entries` is a failed response, not `entries: []`.
 
 Target identity: `target.input` must be the canonical name of the target the evidence is about (`CODE:ISSUER` for an
 asset, the `C…` id for a contract), so a bundle cannot be labelled with one asset and carry another's evidence. The
 SAC id must hash from `CODE:ISSUER` + passphrase, and for a contract target the SAC's own AssetInfo must hash back to it.
 
 Network identity: the bundle's network name must match its passphrase (`mainnet`, `testnet`, `local`). A bundle that
-claims `mainnet` with the testnet passphrase fails schema validation before anything else.
+claims `mainnet` with the testnet passphrase fails schema validation before anything else. Deploy simulations must
+pair `ok: true` with `error: null`, or `ok: false` with a non-blank error string.
 
 ## Integrity rules (P0)
 
@@ -64,7 +65,8 @@ An issuer's sell offer mints on fill even after the issuer is locked. Horizon is
 2. Otherwise the listing counts only if it is complete (HTTP 200 with `_embedded.records`, all pages; a 404 or a
    missing `records` is NOT an empty list), Horizon had ingested at least the RPC observation ledger, Horizon's
    `last_modified_ledger` and `subentry_count` for the issuer equal the RPC entry, and every listed offer has its
-   ledger entry in the bundle. Horizon's view of the issuer is read **before and after** paging; if it moved (pages may
+   ledger entry in the bundle. A listed ID with missing or null XDR leaves the listing unresolved even if the RPC
+   shortcut would otherwise apply. Horizon's view of the issuer is read **before and after** paging; if it moved (pages may
    mix versions), the fetcher retries, and if it keeps moving no Horizon view is recorded, so P6 is `unknown`.
 3. Otherwise P6 is `unknown`.
 
@@ -149,13 +151,15 @@ therefore cross-checks them against the envelope, so a result/meta from another 
 under run-1's envelope) is refused:
 
 - lock and deploy are two different transactions (different hashes), at most one per role, no fee-bump envelopes;
-- the result has one `opInner` result per envelope operation, of the same operation type, and is `txSUCCESS`;
+- the result is `txSUCCESS` with one successful `opInner` result of the matching type for every envelope operation;
 - the meta has one change set per operation, and its fee/sequence change bumps the envelope's source account to the
   envelope's sequence number (a meta from another transaction bumps another account or another sequence);
 - `issuer_lock`: a `setOptions` whose source (op or tx) is the issuer, whose own op meta leaves the issuer unable to
   authorize, with `lastModifiedLedgerSeq` = the tx ledger, and the issuer's last state in the tx is still locked;
 - `sac_deploy`: a `createStellarAssetContract` of exactly the target asset whose own op meta CREATES the target SAC
-  instance entry at the tx ledger.
+  instance entry at the tx ledger. Its return value must be the target SAC address. The deploy result must match
+  SHA-256 of the XDR `InvokeHostFunctionSuccessPreImage` containing this value and the contract events in order
+  (Soroban meta in v3, operation meta in v4), excluding diagnostic events.
 
 What is still trusted (stated honestly): that the meta and the ledger number are what the network applied. They come
 from RPC `getTransaction`; the envelope hash does not prove them. A lying RPC could fabricate a meta consistent with a

@@ -43,6 +43,16 @@ describe('getEntries (multi-RPC pinning, mocked)', () => {
     const r = await getEntries(NET, [{ key: KEY, role: 'sac_instance' }], { retries: 0 });
     expect(r.entries[0]!.xdr).toBeNull();
   });
+  it('mainnet: a missing entries array cannot agree with an empty array', async () => {
+    vi.useFakeTimers();
+    try {
+      mockRpc({ 'https://a.example': () => ({ latestLedger: 7, entries: [] }), 'https://b.example': () => ({ latestLedger: 7 }) });
+      const result = getEntries(NET, [{ key: KEY, role: 'issuer_offer' }], { retries: 0 });
+      await Promise.all([expect(result).rejects.toThrow(/only 1 of 2 RPCs answered/), vi.runAllTimersAsync()]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('refuses to pin when RPCs keep disagreeing', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 1000 });
     mockRpc({

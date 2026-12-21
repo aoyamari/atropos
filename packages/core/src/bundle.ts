@@ -1,7 +1,7 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { classify } from './classify.js';
 import { StrKey } from '@stellar/stellar-sdk/base';
-import { ENTRY_ROLES, TX_ROLES, factsFromEvidence, type Evidence, type Target } from './evidence.js';
+import { ENTRY_ROLES, TX_ROLES, factsFromEvidence, validSimulationOutcome, type Evidence, type Target } from './evidence.js';
 import type { Classification } from './types.js';
 
 /**
@@ -215,8 +215,8 @@ export function validateBundle(b: unknown): string[] {
         if (!isObj(x) || !keysExactly(x, ['role', 'key', 'xdr', 'lastModifiedLedgerSeq', 'liveUntilLedgerSeq', 'observedAtLedger', 'sources']) || !ENTRY_ROLES.includes(x.role as never) || !isStr(x.key) || !isStrOrNull(x.xdr) || !isIntOrNull(x.lastModifiedLedgerSeq) || !isIntOrNull(x.liveUntilLedgerSeq) || !isInt(x.observedAtLedger) || !isStrArr(x.sources) || x.sources.length === 0)
           e.push(`evidence.entries[${i}] malformed`);
       });
-    if (!Array.isArray(ev.sacDeploySimulation) || !ev.sacDeploySimulation.every((s) => isObj(s) && keysExactly(s, ['op', 'rpc', 'latestLedger', 'ok', 'error', 'network', 'asset', 'envelopeXdr']) && s.op === 'createStellarAssetContract' && isStr(s.rpc) && isInt(s.latestLedger) && typeof s.ok === 'boolean' && isStrOrNull(s.error) && isStr(s.network) && isStr(s.asset) && isStr(s.envelopeXdr)))
-      e.push('evidence.sacDeploySimulation malformed (each needs op, rpc, latestLedger, ok, error, network, asset, envelopeXdr)');
+    if (!Array.isArray(ev.sacDeploySimulation) || !ev.sacDeploySimulation.every((s) => isObj(s) && keysExactly(s, ['op', 'rpc', 'latestLedger', 'ok', 'error', 'network', 'asset', 'envelopeXdr']) && s.op === 'createStellarAssetContract' && isStr(s.rpc) && isInt(s.latestLedger) && validSimulationOutcome(s.ok, s.error) && isStr(s.network) && isStr(s.asset) && isStr(s.envelopeXdr)))
+      e.push('evidence.sacDeploySimulation malformed (success requires null error; failure requires a non-empty error)');
     const o = ev.offers;
     if (!isObj(o) || !keysExactly(o, ['source', 'complete', 'listedIds', 'horizonLedger', 'horizonAccount']) || !isStr(o.source) || typeof o.complete !== 'boolean' || !isStrArr(o.listedIds) || !isIntOrNull(o.horizonLedger) || !(o.horizonAccount === null || (isObj(o.horizonAccount) && keysExactly(o.horizonAccount, ['lastModifiedLedger', 'subentryCount']) && isInt(o.horizonAccount.lastModifiedLedger) && isInt(o.horizonAccount.subentryCount))))
       e.push('evidence.offers malformed');

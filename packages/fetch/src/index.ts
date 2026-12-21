@@ -122,7 +122,8 @@ export async function getEntries(net: NetworkConfig, keys: { key: string; role: 
       net.rpcs.map(async (url) => {
         try {
           const r = await rpcCall(url, 'getLedgerEntries', { keys: keys.map((k) => k.key) }, o);
-          const map = new Map<string, RawEntry>((r.entries ?? []).map((e: RawEntry) => [e.key, e]));
+          if (!Array.isArray(r?.entries)) throw new Error('getLedgerEntries response lacks an entries array');
+          const map = new Map<string, RawEntry>(r.entries.map((e: RawEntry) => [e.key, e]));
           return { url, latestLedger: Number(r.latestLedger), map };
         } catch (e) {
           o.log?.(`rpc ${url} unavailable: ${(e as Error).message}`);

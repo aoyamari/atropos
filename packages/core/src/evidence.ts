@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- decoded XDR unions are walked structurally */
 import { Address, Asset, Contract, Keypair, StrKey, TransactionBuilder, xdr } from '@stellar/stellar-sdk/base';
+import { sha256 } from '@noble/hashes/sha2.js';
 import type { AccountFacts, AdminRef, ContractFacts, Facts, SignerFact } from './types.js';
 import { authorityOf } from './weights.js';
 
@@ -41,6 +42,10 @@ export interface SimDeployEvidence {
   network: string; // passphrase the simulation was built for
   asset: string; // CODE:ISSUER the simulated op deploys
   envelopeXdr: string; // the simulated transaction envelope
+}
+
+export function validSimulationOutcome(ok: unknown, error: unknown): boolean {
+  return ok === true ? error === null : ok === false && typeof error === 'string' && error.trim().length > 0;
 }
 
 export interface OffersEvidence {
@@ -268,13 +273,16 @@ function decodeChanges(list: any[]): EntryChange[] {
 }
 
 /** Ledger-entry changes of a TransactionMeta (v1..v4), split as applied: before the ops, per op, after. */
-export function metaParts(metaB64: string): { before: EntryChange[]; ops: EntryChange[][]; after: EntryChange[] } {
-  const m: any = xdr.TransactionMeta.fromXDR(metaB64, 'base64');
-  const arm: any = m[Object.keys(m).find((k) => k !== 'type') ?? ''];
+export function metaParts(metaB64: string) {
+  return splitMeta(xdr.TransactionMeta.fromXDR(metaB64, 'base64'));
+}
+
+function splitMeta(m: xdr.TransactionMeta) {
+  const arm: any = m.value;
   if (!arm || typeof arm !== 'object' || !Array.isArray(arm.operations)) throw new Error('unsupported TransactionMeta');
   return {
     before: decodeChanges(Array.isArray(arm.txChangesBefore) ? arm.txChangesBefore : []),
-    ops: arm.operations.map((op: any) => decodeChanges(Array.isArray(op?.changes) ? op.changes : [])),
+    ops: (arm.operations as any[]).map((op) => decodeChanges(Array.isArray(op?.changes) ? op.changes : [])),
     after: decodeChanges(Array.isArray(arm.txChangesAfter) ? arm.txChangesAfter : []),
   };
 }
@@ -362,7 +370,13 @@ export function checkCeremonyTxs(passphrase: string, pinLedger: number, issuer: 
         errors.push(`${tag}: result does not match the envelope's operations`);
         continue;
       }
-      const meta = metaParts(t.resultMetaXdr);
+      // opInner also wraps failures. Check the selected result union for every op, not just txSuccess.
+      if (opResults.some((r) => !r.tr.value?.type?.endsWith('Success'))) {
+        errors.push(`${tag}: operation did not succeed`);
+        continue;
+      }
+      const rawMeta = xdr.TransactionMeta.fromXDR(t.resultMetaXdr, 'base64');
+      const meta = splitMeta(rawMeta);
       if (meta.ops.length !== ops.length) {
         errors.push(`${tag}: meta does not match the envelope's operations`);
         continue;
@@ -393,14 +407,33 @@ export function checkCeremonyTxs(passphrase: string, pinLedger: number, issuer: 
         const k = instanceKey(contractId);
         const want = asset ? `${asset.code}:${asset.issuer}` : null;
         let found = false;
+        const errorsBeforeDeploy = errors.length;
         ops.forEach((op, i) => {
           const a = createSacAsset(op);
           if (!a || (want !== null && a !== want)) return;
           const created = meta.ops[i]!.find((c) => c.key === k && c.type === 'created');
-          if (created?.data && created.lastModifiedLedgerSeq === t.ledger && decodeInstance(created.data).isStellarAsset) found = true;
+          if (!created?.data || created.lastModifiedLedgerSeq !== t.ledger || !decodeInstance(created.data).isStellarAsset) return;
+          // v3 records Soroban events at transaction level; v4 records them on the operation.
+          const v3 = rawMeta.type === 'v3' ? rawMeta.v3.sorobanMeta : undefined;
+          const v4 = rawMeta.type === 'v4' ? rawMeta.v4 : undefined;
+          const returnValue = v4?.sorobanMeta?.returnValue ?? v3?.returnValue;
+          const events = v4?.operations[i]?.events ?? v3?.events;
+          if (!returnValue || addr(returnValue) !== contractId || !events) {
+            errors.push(`${tag}: deploy result requires the target SAC return address and contract events in meta`);
+            return;
+          }
+          const preimage = new xdr.InvokeHostFunctionSuccessPreImage({ returnValue, events });
+          const success = opResults[i].tr.invokeHostFunctionResult.success;
+          if (hex(sha256(preimage.toXDR())) !== hex(success.value)) {
+            errors.push(`${tag}: deploy result does not match the return value and events in meta`);
+            return;
+          }
+          found = true;
         });
-        if (!found) errors.push(`${tag}: no createStellarAssetContract of the target asset whose meta CREATES the SAC instance at ledger ${t.ledger}`);
-        else deployLedger = t.ledger;
+        if (errors.length === errorsBeforeDeploy) {
+          if (!found) errors.push(`${tag}: no createStellarAssetContract of the target asset whose meta CREATES the SAC instance at ledger ${t.ledger}`);
+          else deployLedger = t.ledger;
+        }
       }
     } catch (err) {
       errors.push(`${tag}: undecodable (${(err as Error).message})`);
@@ -498,6 +531,7 @@ export function factsFromEvidence(network: { name: string; passphrase: string },
   }
   for (const r of SINGLETON_ROLES) if (byRole(r).length > 1) errs.push(`role ${r} appears ${byRole(r).length} times`);
   for (const sim of ev.sacDeploySimulation) {
+    if (!validSimulationOutcome(sim.ok, sim.error)) errs.push('deploy simulation has inconsistent ok/error fields');
     if (sim.latestLedger > pinLedger) errs.push(`deploy simulation at ledger ${sim.latestLedger} > pin ${pinLedger}`);
     if (!knownRpc(sim.rpc)) errs.push('deploy simulation RPC not listed in pin.rpcs');
   }
@@ -591,11 +625,11 @@ export function factsFromEvidence(network: { name: string; passphrase: string },
   for (const e of offerEntries) if (!ev.offers.listedIds.some((id) => offerKey(asset.issuer, id) === e.key)) errs.push('issuer_offer entry not in Horizon listing');
   for (const id of ev.offers.listedIds) {
     const oe = offerEntries.find((e) => e.key === offerKey(asset.issuer, id));
-    if (!oe) {
+    // A listed ID with no XDR is unresolved, not proof of a fill or cancellation.
+    if (!oe || oe.xdr === null) {
       missingOfferEntries++;
       continue;
     }
-    if (oe.xdr === null) continue; // listed by Horizon but gone (filled/cancelled) at observation
     const o = decodeOffer(oe.xdr);
     if (o.seller !== asset.issuer) errs.push(`offer ${id} seller mismatch`);
     if (o.selling !== 'native' && o.selling.code === asset.code && o.selling.issuer === asset.issuer) selling.push(o.offerId);
@@ -610,7 +644,7 @@ export function factsFromEvidence(network: { name: string; passphrase: string },
     !!iss && !!ie && ho.horizonAccount !== null && ho.horizonLedger !== null && ho.horizonLedger >= ie.observedAtLedger &&
     ho.horizonAccount.lastModifiedLedger === ie.lastModifiedLedgerSeq && ho.horizonAccount.subentryCount === iss.numSubEntries &&
     ho.listedIds.length <= iss.numSubEntries - iss.signers.length;
-  facts.offers = { complete: provablyNoOffers || (ho.complete && horizonFresh && missingOfferEntries === 0), issuerSellingOfferIds: selling };
+  facts.offers = { complete: missingOfferEntries === 0 && (provablyNoOffers || (ho.complete && horizonFresh)), issuerSellingOfferIds: selling };
 
   // ---- Allowances (P9)
   const cfg = byRole('network_config')[0];

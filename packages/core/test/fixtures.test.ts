@@ -212,6 +212,7 @@ describe('P0.3 regression: never-deployed proof window (C18)', () => {
   it('a failed simulation => not proven => UNKNOWN', () => {
     const b = load('testnet/locked-no-sac.json');
     b.evidence.sacDeploySimulation[0]!.ok = false;
+    b.evidence.sacDeploySimulation[0]!.error = 'HostError: Error(Storage, ExistingValue)';
     expect(status(b)).toBe('UNKNOWN');
   });
 });
@@ -225,6 +226,17 @@ describe('P0.2 regression: Horizon offer listing must be complete AND fresh', ()
     return b;
   };
   it('fresh, complete, consistent empty listing => P6 closed', () => expect(path(emptyListing(), 'P6').state).toBe('closed'));
+  it('a listed offer with null XDR at the same ledger leaves P6 unknown', () => {
+    const b = load('testnet/locked-issuer-open-offer.json');
+    const offer = b.evidence.entries.find((e) => e.role === 'issuer_offer')!;
+    expect(b.evidence.offers.listedIds).toHaveLength(1);
+    expect(offer.observedAtLedger).toBe(b.evidence.offers.horizonLedger);
+    expect(path(b, 'P6').state).toBe('open');
+    offer.xdr = null;
+    offer.lastModifiedLedgerSeq = null;
+    expect(path(b, 'P6').state).toBe('unknown');
+    expect(status(b)).not.toBe('CAPPED');
+  });
   it('listing not complete (404 / no _embedded.records) => P6 unknown', () => {
     const b = emptyListing();
     b.evidence.offers.complete = false;
