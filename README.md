@@ -41,7 +41,7 @@ A SAC whose Admin is a contract is always `UNKNOWN / DELEGATED_CONTRACT`: that i
 | P6 | open classic sell offers of the asset by its issuer (they mint on fill, even after the issuer is locked) |
 | P7 | merged / non-existent issuer (re-creatable by its key holder) |
 | P8 | contract admin, or a non-SAC token contract |
-| P9 | SAC allowances granted by the issuer: `transfer_from(spender, issuer, to)` mints. Temporary storage, not enumerable: closed only if the SAC was never deployed, every possible allowance has expired (issuer `lastModified + maxEntryTTL < pin`), or approve events cover the whole window; otherwise `UNKNOWN` |
+| P9 | SAC allowances granted by the issuer: `transfer_from(spender, issuer, to)` mints. Temporary storage, not enumerable: closed only if the SAC was never deployed, every possible allowance has expired (`pin > lastModifiedLedgerSeq + maxEntryTTL - 1`, issuer `lastModifiedLedgerSeq`), or approve events cover the whole window; otherwise `UNKNOWN` |
 | P0 | not a mint path: evidence integrity (observation/simulation after the pin, duplicate keys or roles, XDR ≠ key, …) → `UNKNOWN / EVIDENCE_INCOMPLETE` |
 
 Trust assumptions and the exact P6/P9 rules are in `docs/threat-model.md`.
