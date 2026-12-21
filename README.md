@@ -4,7 +4,8 @@
 
 Atropos is a verifiable supply-cap verifier for Stellar assets in the Soroban SAC era. "The issuer is locked" is not enough:
 a Stellar Asset Contract (SAC) has its own Admin, an issuer can leave sell offers that mint on fill, a merged issuer can be
-re-created, and pre-auth / hash(x) signers authorize things you cannot see. Atropos checks every mint path (P1–P8) and
+re-created, pre-auth / hash(x) signers authorize things you cannot see, and an allowance the issuer granted on its SAC
+keeps minting after the lock (measured on testnet: `docs/p9-allowance-test.md`). Atropos checks every mint path (P1–P9) and
 returns one of three verdicts, with an **evidence bundle** anyone can re-check.
 
 It is not a generic risk scanner and it does not audit contract code. An evidence bundle is raw ledger XDR pinned to a
@@ -16,10 +17,11 @@ ledger, canonicalized with RFC 8785 (JCS) and hashed with SHA-256. It is evidenc
 |---|---|---|
 | `CAPPED` | 0 | every mint path is provably closed at the pinned ledger |
 | `MINTABLE` | 10 | at least one mint path is open |
-| `UNKNOWN` | 20 | nothing provably open, but something cannot be proven closed (e.g. contract admin) |
+| `UNKNOWN` | 20 | nothing provably open, but something cannot be proven closed (e.g. contract admin, SAC allowances), or the evidence fails an integrity check |
 
 Reasons: `ACTIVE_SIGNERS`, `PREAUTH_OR_HASHX_SIGNER`, `SAC_ADMIN_ACCOUNT`, `DELEGATED_CONTRACT`, `NONEXISTENT_ADMIN_CONTRACT`,
-`NONEXISTENT_ADMIN_ACCOUNT`, `OPEN_ISSUER_OFFERS`, `MERGED_ISSUER`, `ARCHIVED_OR_UNVERIFIABLE_SAC`, `EVIDENCE_INCOMPLETE`.
+`NONEXISTENT_ADMIN_ACCOUNT`, `OPEN_ISSUER_OFFERS`, `MERGED_ISSUER`, `ARCHIVED_OR_UNVERIFIABLE_SAC`, `ISSUER_SAC_ALLOWANCES`,
+`UNVERIFIABLE_SAC_ALLOWANCES`, `EVIDENCE_INCOMPLETE`.
 
 A SAC whose Admin is a contract is always `UNKNOWN / DELEGATED_CONTRACT`: that is delegated issuance by design
 (BLND, USDT0), not a finding. There is no path from "contract admin" to `CAPPED`.
@@ -36,6 +38,10 @@ A SAC whose Admin is a contract is always `UNKNOWN / DELEGATED_CONTRACT`: that i
 | P6 | open classic sell offers of the asset by its issuer (they mint on fill, even after the issuer is locked) |
 | P7 | merged / non-existent issuer (re-creatable by its key holder) |
 | P8 | contract admin, or a non-SAC token contract |
+| P9 | SAC allowances granted by the issuer: `transfer_from(spender, issuer, to)` mints. Temporary storage, not enumerable: closed only if the SAC was never deployed, every possible allowance has expired (issuer `lastModified + maxEntryTTL < pin`), or approve events cover the whole window; otherwise `UNKNOWN` |
+| P0 | not a mint path: evidence integrity (observation/simulation after the pin, duplicate keys or roles, XDR ≠ key, …) → `UNKNOWN / EVIDENCE_INCOMPLETE` |
+
+Trust assumptions and the exact P6/P9 rules are in `docs/threat-model.md`.
 
 ## Usage
 
@@ -48,39 +54,50 @@ npx atropos verify blnd.json --online   # re-fetch the same keys now and show wh
 ```
 
 All network calls are read-only: `getLedgerEntries` and `simulateTransaction` on Soroban RPC (mainnet:
-`mainnet.sorobanrpc.com` + `rpc.lightsail.network`, results must be byte-identical), Horizon `GET` for the offer list.
+`mainnet.sorobanrpc.com` + `rpc.lightsail.network`, results must be byte-identical), `getEvents` for approve events, Horizon `GET` for the
+offer list (counted only if complete and as fresh as the RPC snapshot).
 
-## Demo: two locked issuers, only one is capped
+## Demo: two locked issuers, only one is capped (prediction first)
 
 ```sh
-npx atropos demo --network testnet          # ~40 s, ephemeral keys, 1 Friendbot call
+npx atropos demo --network testnet          # ~45 s, ephemeral keys, 1 Friendbot call
 npx atropos demo --network local            # stellar/quickstart on localhost:8000 (ATROPOS_LOCAL_URL to override)
 ```
 
-Four screens: (1) Horizon shows Asset A and Asset B identical and LOCKED; (2) dave mints A on-chain because
-`SAC_A.Admin = dave`; (3) the same call on B is rejected on-chain, even when signed with issuerB's own key;
-(4) `atropos check` says A = `MINTABLE (SAC_ADMIN_ACCOUNT)`, B = `CAPPED`, and both bundles re-verify offline.
-A recorded run lives in `docs/golden-run/` (mint on A: tx `59fd50693c3334a61c7a8b048aaee9f8f10316b3120da5c1885c455862389aff`).
+Four screens: (1) Horizon shows Asset A and Asset B identical and LOCKED; (2) `atropos check` runs **first** and predicts
+A = `MINTABLE (SAC_ADMIN_ACCOUNT)`, B = `CAPPED`, writing both bundles (they re-verify offline); (3) on-chain, dave mints A
+because `SAC_A.Admin = dave`; (4) dave deploys SAC_B (anyone can), its Admin is the locked issuerB, and two mints are
+rejected on-chain, one signed by issuerB's own key. The demo passes only if both predictions match the chain.
+B has no SAC at check time on purpose: a live SAC whose issuer was locked minutes ago cannot be proven allowance-free (P9).
+A recorded run lives in `docs/golden-run/` (3 consecutive passes; mint on A: tx `cb40cb329519509af9e403587b9a5279fa5bb43cfcd99b728dcee40cb2a40996`).
 `--network local` is implemented but has not been exercised yet against a running quickstart.
 
-## Benchmark: B0 naive vs B1 strict Horizon vs Atropos
+## Benchmark: B0 vs B1 vs B2 vs Atropos
 
-`npx atropos bench testnet` builds 20 real issuer configurations on testnet, runs the three checkers on the same
-state, then decides the truth with real on-chain mint attempts. Last recorded run (`bench/testnet/results.md`):
+`npx atropos bench testnet` builds 22 real issuer configurations on testnet, runs four checkers on the same state,
+then decides the truth with real on-chain mint attempts by an attacker holding every key of the case. Truth is
+`MINT_OBSERVED`, `NO_MINT_OBSERVED` (every attempt definitively refused by the network/host) or `INCONCLUSIVE` (any
+other failure; never counted as "no mint"). Last recorded run (`bench/testnet/results.md`), gate PASS:
 
-| checker | correct | **false green** | false red | yellow, minted (caught) | yellow, not minted (conservative) |
-|---|---|---|---|---|---|
-| B0 Naive Horizon | 10 | **9** | 1 | 0 | 0 |
-| B1 Strict Horizon | 15 | **5** | 0 | 0 | 0 |
-| Atropos | 13 | **0** | 0 | 4 | 3 |
+| checker | correct | **false green** | false red | yellow, minted (caught) | yellow, not minted (conservative) | inconclusive | definitive coverage |
+|---|---|---|---|---|---|---|---|
+| B0 Naive Horizon | 11 | **10** | 1 | 0 | 0 | 0 | 100% |
+| B1 Strict Horizon | 16 | **6** | 0 | 0 | 0 | 0 | 100% |
+| B2 Horizon+ (B1 + sell offers, missing issuer ≠ burned) | 18 | **4** | 0 | 0 | 0 | 0 | 100% |
+| Atropos | 10 | **0** | 0 | 4 | 8 | 0 | 45.5% |
 
-False green = said capped, but a real mint succeeded. Atropos never answered green on a mintable asset; its price is
-3 conservative UNKNOWNs (contract admins that happen not to authorize).
-B0/B1 treat a missing issuer account as burned; without that heuristic each loses one false green (C17).
+**0 false green across 22 adversarial configs.** That is not 100% accuracy: Atropos gives a definitive answer on
+45.5% of them and says `UNKNOWN` on the rest (4 of those did mint, 8 did not). B2's remaining false greens are SAC
+paths Horizon cannot see: a G or contract admin, an admin address with no account, an outstanding allowance (C21).
+Without C17 (merged issuer, where B0/B1 call a missing account burned): B0 9, B1 5, B2 4, Atropos 0 false greens.
+The configurations are built to probe each path; they measure path coverage, not accuracy on real-world assets.
+
+The bench gate (exit 0) requires: no errors, no inconclusive truth, every bundle verifying offline, truth and Atropos
+verdict equal to each case's expectation, and 0 Atropos false greens.
 
 ## Layout
 
-- `packages/core`: pure, no network. `weights.ts`, `paths.ts`, `classify.ts`, `evidence.ts` (XDR → facts), `bundle.ts` (`atropos.bundle/v1`, JCS, SHA-256).
+- `packages/core`: pure, no network. `weights.ts`, `paths.ts`, `classify.ts`, `evidence.ts` (XDR → facts), `bundle.ts` (`atropos.bundle/v2`: runtime schema validation, JCS, SHA-256).
 - `packages/fetch`: Horizon + multi-RPC adapter with retry and ledger pinning.
 - `packages/lab`: testnet/local transaction helpers, `demo`, and the benchmark harness (`src/bench/`). Writes only with ephemeral in-memory keys.
 - `packages/cli`: the `atropos` command.
@@ -88,10 +105,13 @@ B0/B1 treat a missing issuer account as burned; without that heuristic each lose
 - `docs/golden-run/`: one recorded `atropos demo` run (tx hashes + bundles), verifiable offline.
 - `fixtures/`: real read-only snapshots (mainnet + testnet scenarios); `fixtures/manifest.json` holds expected verdicts.
 - `docs/day1-tests.md`: Protocol 30 tests (archived SAC behaviour, C16 lock) with tx hashes. Raw data in `evidence/`.
+- `docs/p9-allowance-test.md`: the live allowance-after-lock test. `docs/threat-model.md`: trust assumptions, P6/P9 rules, integrity rules.
 
 ## Tests
 
 `npm run ci` = build, lint, typecheck, unit + property tests (100% offline, `fetch` is blocked), and offline `verify` of every fixture, golden-run and benchmark bundle.
-The property test checks `CAPPED ⇔ every mint path provably shut` against an independent oracle.
+The property test checks `CAPPED ⇔ every mint path provably shut` (P1–P9, integrity) against an independent oracle.
+Regression tests cover the pin-ledger TTL boundary (C03), the deploy-simulation window (C18), Horizon offer freshness,
+schema tampering, and the event-scan cursor.
 
 License: MIT
