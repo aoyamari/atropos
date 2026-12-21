@@ -1,0 +1,7 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://mainnet.sorobanrpc.com https://rpc.lightsail.network https://soroban-testnet.stellar.org https://horizon.stellar.org https://horizon-testnet.stellar.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/samples/*
+  Cache-Control: public, max-age=300

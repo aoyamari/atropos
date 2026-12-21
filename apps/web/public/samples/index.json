@@ -1,0 +1,8 @@
+{
+  "description": "Sample atropos.bundle/v2 evidence bundles shipped with the web verifier. Copied byte-for-byte from the repository; `npm run ci` checks they still match their sources.",
+  "samples": [
+    { "id": "demo-ab", "title": "Demo A vs B", "files": ["demo-A.json", "demo-B.json"], "sources": ["docs/golden-run/demo-bundle-A.json", "docs/golden-run/demo-bundle-B.json"], "blurb": "Two issuers that look identical on Horizon (master 0, thresholds 0, flags off). A: SAC admin moved to dave before the lock => MINTABLE, and dave minted on-chain. B: no SAC at lock time => CAPPED; dave later deployed SAC_B and every mint was rejected." },
+    { "id": "c21", "title": "C21 P9 Allowance Trap", "files": ["c21-p9-allowance-trap.json"], "sources": ["bench/testnet/bundles/C21.json"], "blurb": "The issuer approves a spender on its own SAC, then locks itself. Every Horizon-only checker says capped. Atropos finds the live allowance => MINTABLE ISSUER_SAC_ALLOWANCES; transfer_from(spender, issuer, holder) then created new supply on testnet." },
+    { "id": "ceremony", "title": "Ceremony: SAC deployed after lock", "files": ["ceremony-after-deploy.json"], "sources": ["docs/ceremony/run-2/ceremony-bundle-after-deploy.json"], "blurb": "atropos ceremony: issuer locked at ledger L before any SAC existed, a stranger deployed the SAC at D > L. Lock + deploy tx are in the bundle; the browser re-checks their hashes and meta => CAPPED." }
+  ]
+}

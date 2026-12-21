@@ -16,6 +16,13 @@ for (const n of ['mainnet', 'testnet']) {
   for (const r of sr.rows) if (r.bundle) m[`docs/${r.bundle}`] = { expectStatus: r.status };
 }
 let fail = 0;
+// Web verifier samples must be byte-identical copies of the recorded bundles they claim to be.
+const samples = JSON.parse(readFileSync(new URL('../apps/web/public/samples/index.json', import.meta.url))).samples;
+for (const smp of samples) smp.files.forEach((f, i) => {
+  const same = readFileSync(new URL(`../apps/web/public/samples/${f}`, import.meta.url), 'utf8') === readFileSync(new URL(`../${smp.sources[i]}`, import.meta.url), 'utf8');
+  if (!same) fail++;
+  console.log(`${same ? 'PASS' : 'FAIL'} web sample ${f} == ${smp.sources[i]}`);
+});
 for (const name of Object.keys(m)) {
   try {
     const out = execFileSync(process.execPath, ['packages/cli/dist/index.js', 'verify', name, '--json'], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' } });

@@ -12,16 +12,18 @@
     "packages/core",
     "packages/fetch",
     "packages/lab",
-    "packages/cli"
+    "packages/cli",
+    "apps/web"
   ],
   "scripts": {
-    "build": "tsc -b packages/cli",
+    "build": "tsc -b packages/cli && npm run build -w @atropos/web",
     "typecheck": "tsc -b packages/cli && tsc -p tsconfig.test.json",
     "lint": "eslint .",
     "test": "vitest run",
     "verify:fixtures": "node scripts/verify-fixtures.mjs",
     "ci": "npm run build && npm run lint && npm run typecheck && npm test && npm run verify:fixtures",
-    "atropos": "node packages/cli/dist/index.js"
+    "atropos": "node packages/cli/dist/index.js",
+    "build:cli": "tsc -b packages/cli"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
