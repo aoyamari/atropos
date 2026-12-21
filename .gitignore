@@ -9,3 +9,4 @@ coverage/
 *.key
 .secrets/
 /tmp/
+notes/

@@ -11,11 +11,21 @@ the named RPCs and Horizon returned, and that the verdict follows from those byt
 |---|---|---|---|
 | issuer account, signers, thresholds, `numSubEntries`, `lastModifiedLedgerSeq` | `getLedgerEntries` (≥1 RPC; on mainnet two RPCs must agree byte-for-byte) | XDR is decoded and its ledger key recomputed; it must match the recorded key | that the RPCs returned real ledger state |
 | SAC instance (Admin, AssetInfo), `liveUntilLedgerSeq` | `getLedgerEntries` | key = instance key of the SAC id derived from `CODE:ISSUER` + network passphrase; AssetInfo must hash back to the id | RPC TTL metadata |
-| "SAC never deployed" | read-only `createStellarAssetContract` simulation succeeding | every recorded simulation must be `ok`, at a ledger between the absent observation and the pin | RPC simulation |
+| "SAC never deployed" | read-only `createStellarAssetContract` simulation succeeding | each simulation records its envelope, network passphrase and asset; the envelope must be exactly one `createStellarAssetContract` of the target asset, built for the bundle's network, sent to an RPC in `pin.rpcs`; every simulation must be `ok`, at a ledger between the absent observation and the pin; on mainnet from ≥ 2 distinct RPCs | RPC simulation |
 | issuer sell offers | Horizon `/accounts/{id}/offers` (no RPC method lists offers) | each listed offer is backed by its ledger entry; listing must be complete and Horizon fresh (below) | Horizon listing completeness |
 | `maxEntryTTL` | `CONFIG_SETTING_STATE_ARCHIVAL` ledger entry | decoded from XDR, key checked | RPC |
-| approve events | `getEvents` | every event must come from the SAC contract, with `from` = issuer | RPC event retention and completeness |
-| issuer allowances | `getLedgerEntries` on `Allowance{from: issuer, spender}` (temporary) | key recomputed for each spender seen in events | RPC |
+| approve events | `getEvents` | every event must come from the SAC contract, be an `approve` with `from` = issuer and a spender address, and lie inside the scanned window; anything else is an integrity error (never skipped) | RPC event retention and completeness |
+| issuer allowances | `getLedgerEntries` on `Allowance{from: issuer, spender}` (temporary) | key recomputed for each spender seen in events; read at or after that spender's latest approve; a present entry must carry its TTL | RPC |
+| ceremony txs (optional) | `getTransaction` | see "Ceremony" below | RPC (meta and ledger) |
+
+Mainnet quorum: every ledger entry must have been returned byte-identical (XDR, `liveUntilLedgerSeq` and
+`lastModifiedLedgerSeq`) by at least **two distinct RPCs**, all listed in `pin.rpcs`. The fetcher never falls back to a
+single RPC on mainnet: if one does not answer after three rounds, `check` fails instead of pinning. Testnet and local
+have one configured RPC and need one source.
+
+Target identity: `target.input` must be the canonical name of the target the evidence is about (`CODE:ISSUER` for an
+asset, the `C…` id for a contract), so a bundle cannot be labelled with one asset and carry another's evidence. The
+SAC id must hash from `CODE:ISSUER` + passphrase, and for a contract target the SAC's own AssetInfo must hash back to it.
 
 Network identity: the bundle's network name must match its passphrase (`mainnet`, `testnet`, `local`). A bundle that
 claims `mainnet` with the testnet passphrase fails schema validation before anything else.
@@ -27,14 +37,23 @@ Any of these makes the verdict `UNKNOWN / EVIDENCE_INCOMPLETE` (path `P0`), what
 - an entry observed after the pin ledger, a deploy simulation after the pin, an event scan ending after the pin;
 - an entry whose XDR does not match its ledger key, an undecodable entry, an unknown role;
 - a duplicated ledger key, or a singleton role (issuer, SAC instance, network config, …) present more than once;
-- an offer entry not in the Horizon listing; an approve event from another contract or another `from`;
-- an allowance entry for a spender not seen in the events.
+- an offer entry not in the Horizon listing; an approve event from another contract, another `from`, without a
+  spender, or outside the scanned window;
+- an allowance entry for a spender not seen in the events, read before that spender's approve, or present without a TTL;
+- a mainnet entry with fewer than two distinct RPC sources, or any source / simulation / scan RPC not in `pin.rpcs`;
+- a deploy simulation not bound to this network and asset (envelope, passphrase, asset label);
+- conflicting evidence: a SAC instance present while deploy simulations are recorded, simulations that disagree
+  (one ok, one refused by the host), or allowance evidence for a SAC proven never deployed;
+- a ceremony transaction that fails any check in "Ceremony" below.
 
 TTL is judged at the **pin**: an entry is live only if `liveUntilLedgerSeq ≥ pinLedger`. (An entry live at its own
 observation but expired by the pin is archived at the pin.)
 
-Schema (`atropos.bundle/v2`) is validated at runtime before any decoding: required fields and types,
-`digest.over = "bundle-without-digest"`, 64-hex digest, JCS-canonicalizable (lone UTF-16 surrogates are refused).
+Schema (`atropos.bundle/v2`) is validated at runtime before any decoding: exact property sets at every level
+(no unknown or missing fields), types, `digest.over = "bundle-without-digest"`, 64-hex digest, JCS-canonicalizable
+(lone UTF-16 surrogates are refused). Bundle **text** with a duplicated property name is refused before `JSON.parse`
+(which would silently keep the last one), in the CLI and in the browser. Verification never throws: anything that cannot
+be parsed, canonicalized or decoded is reported as an invalid bundle.
 
 ## P6: offer listing freshness
 
@@ -45,7 +64,8 @@ An issuer's sell offer mints on fill even after the issuer is locked. Horizon is
 2. Otherwise the listing counts only if it is complete (HTTP 200 with `_embedded.records`, all pages; a 404 or a
    missing `records` is NOT an empty list), Horizon had ingested at least the RPC observation ledger, Horizon's
    `last_modified_ledger` and `subentry_count` for the issuer equal the RPC entry, and every listed offer has its
-   ledger entry in the bundle.
+   ledger entry in the bundle. Horizon's view of the issuer is read **before and after** paging; if it moved (pages may
+   mix versions), the fetcher retries, and if it keeps moving no Horizon view is recorded, so P6 is `unknown`.
 3. Otherwise P6 is `unknown`.
 
 ## P9: SAC allowances granted by the issuer (new in v2)
@@ -58,19 +78,26 @@ still live.
 
 Allowances live in temporary storage and cannot be enumerated. Atropos decides P9 like this:
 
-| condition | P9 |
+| condition (checked in this order, as in `evaluateAllowances` in `packages/core/src/paths.ts`) | P9 |
 |---|---|
 | issuer missing or still able to sign | n/a (P1–P3/P7 already open or unknown) |
-| SAC never deployed (proven) | closed: no allowance can exist, and the locked issuer can never sign `approve` later |
-| a live allowance found (`amount > 0`, `live_until ≥ pin`, entry TTL ≥ pin) | **open → MINTABLE `ISSUER_SAC_ALLOWANCES`** |
+| a live allowance found (`amount > 0`, `live_until >= pin`, entry TTL `>= pin`) | **open → MINTABLE `ISSUER_SAC_ALLOWANCES`** |
 | a spender seen in events whose allowance entry was not read | unknown |
-| `pin > issuer.lastModifiedLedgerSeq + maxEntryTTL − 1` | closed (time bound, below) |
-| approve events scanned over `[pin − maxEntryTTL + 1, issuer.lastModified]` with nothing live | closed |
+| SAC never deployed (proven) | closed: no allowance can exist, and the locked issuer can never sign `approve` later |
+| no allowance evidence at all | unknown |
+| ceremony: lock tx meta at ledger L, SAC instance created by the deploy tx at D > L | closed (see "Ceremony") |
+| `maxEntryTTL` or `lastModifiedLedgerSeq` missing | unknown |
+| `pin > lastModifiedLedgerSeq + maxEntryTTL - 1` | closed (time bound, below) |
+| approve events scanned over a window with `from <= max(1, pin - maxEntryTTL + 1)` and `to >= min(lastModifiedLedgerSeq, pin)`, nothing live | closed |
 | otherwise | **unknown → `UNVERIFIABLE_SAC_ALLOWANCES`** |
+
+Evidence that contradicts itself never reaches this table: allowance evidence next to a SAC proven never deployed,
+an allowance read before its approve, or an allowance without a TTL are P0 integrity errors (`UNKNOWN`).
 
 Time bound: `approve(from = issuer)` needs the issuer's authorization. The issuer's signer set has not changed since
 `lastModifiedLedgerSeq`, and it cannot authorize now, so every approve happened at or before that ledger. A temporary
-entry lives at most `maxEntryTTL` ledgers, so all of them have expired by `lastModified + maxEntryTTL − 1`.
+entry lives at most `maxEntryTTL` ledgers, so all of them have expired by `lastModifiedLedgerSeq + maxEntryTTL - 1`,
+and P9 is closed when `pin > lastModifiedLedgerSeq + maxEntryTTL - 1` (the code's `latestPossibleExpiry`).
 
 Assumptions behind P9 (stated, not proven by the bundle):
 
@@ -115,9 +142,24 @@ Measured on testnet twice in a row (`docs/ceremony/run-1`, `run-2`): after the l
 (`Error(Auth, InvalidAction)`), the treasury balance is unchanged, a plain `check` says `UNKNOWN
 (UNVERIFIABLE_SAC_ALLOWANCES)` and `check --lock-tx … --deploy-tx …` says `CAPPED`.
 
-Trust added by a ceremony bundle: that the RPC's `getTransaction` reported the real ledger of each tx (the ledger is
-cross-checked against `lastModifiedLedgerSeq` inside the meta, which is part of the hashed result set, but the meta
-itself is RPC-served). RPC transaction retention is about 7 days, so `--lock-tx/--deploy-tx` must be recorded soon
+Binding of result and meta to the envelope. The recorded hash is recomputed from the envelope and the network
+passphrase, so the **envelope** is bound to the hash. The `TransactionResult` and `TransactionMeta` are **not** covered
+by that hash (the ledger's result set hashes them, but a bundle does not carry the ledger header chain). Atropos
+therefore cross-checks them against the envelope, so a result/meta from another transaction (for example run-2's meta
+under run-1's envelope) is refused:
+
+- lock and deploy are two different transactions (different hashes), at most one per role, no fee-bump envelopes;
+- the result has one `opInner` result per envelope operation, of the same operation type, and is `txSUCCESS`;
+- the meta has one change set per operation, and its fee/sequence change bumps the envelope's source account to the
+  envelope's sequence number (a meta from another transaction bumps another account or another sequence);
+- `issuer_lock`: a `setOptions` whose source (op or tx) is the issuer, whose own op meta leaves the issuer unable to
+  authorize, with `lastModifiedLedgerSeq` = the tx ledger, and the issuer's last state in the tx is still locked;
+- `sac_deploy`: a `createStellarAssetContract` of exactly the target asset whose own op meta CREATES the target SAC
+  instance entry at the tx ledger.
+
+What is still trusted (stated honestly): that the meta and the ledger number are what the network applied. They come
+from RPC `getTransaction`; the envelope hash does not prove them. A lying RPC could fabricate a meta consistent with a
+real envelope; the checks above stop mix-ups and replay of other transactions' data, not a fully malicious RPC. RPC transaction retention is about 7 days, so `--lock-tx/--deploy-tx` must be recorded soon
 after the ceremony; the bundle keeps the raw XDR forever. A bundle made before the SAC deploy correctly changes to
 `UNKNOWN` under `verify --online` once a SAC appears; re-check with both tx hashes.
 

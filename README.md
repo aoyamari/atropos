@@ -46,25 +46,37 @@ A SAC whose Admin is a contract is always `UNKNOWN / DELEGATED_CONTRACT`: that i
 
 Trust assumptions and the exact P6/P9 rules are in `docs/threat-model.md`.
 
+## Reviewer quick start (Node >= 22)
+
+```sh
+git clone <repo-url> atropos
+cd atropos
+npm ci && npm run build
+npm run atropos -- verify docs/golden-run/demo-bundle-B.json    # offline, no network: CAPPED, digest OK
+npm run atropos -- demo --network testnet                       # ~45 s live demo (sends testnet transactions)
+```
+
+`verify`, `check` and `scan` are read-only. **`demo`, `ceremony` and `bench` send real testnet transactions** with
+ephemeral in-memory keys funded by one Friendbot call per run; they never touch mainnet.
+
 ## Usage
 
 ```sh
-npm ci && npm run build
-npx atropos check BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY --out blnd.json
-npx atropos check <C...> --network testnet --json
-npx atropos verify blnd.json            # offline: re-derive verdict + digest from the XDR in the bundle
-npx atropos verify blnd.json --online   # re-fetch the same keys now and show what changed
+npm run atropos -- check BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY --out blnd.json
+npm run atropos -- check <C...> --network testnet --json
+npm run atropos -- verify blnd.json            # offline: re-derive verdict + digest from the XDR in the bundle
+npm run atropos -- verify blnd.json --online   # re-fetch the same keys now and show what changed
 ```
 
 All network calls are read-only: `getLedgerEntries` and `simulateTransaction` on Soroban RPC (mainnet:
-`mainnet.sorobanrpc.com` + `rpc.lightsail.network`, results must be byte-identical), `getEvents` for approve events, Horizon `GET` for the
-offer list (counted only if complete and as fresh as the RPC snapshot).
+`mainnet.sorobanrpc.com` + `rpc.lightsail.network`: every entry needs both sources, byte-identical including `lastModifiedLedgerSeq`, no silent fallback to one RPC), `getEvents` for approve events, Horizon `GET` for the
+offer list (counted only if complete, as fresh as the RPC snapshot, and the issuer view is unchanged before and after paging).
 
 ## Ceremony: a fixed supply that is CAPPED at once
 
 ```sh
-npx atropos ceremony --network testnet [--code ATRC] [--supply 1000000] [--deploy-sac-after-lock] [--out-dir DIR]
-npx atropos check CODE:ISSUER --network testnet --lock-tx <hash> --deploy-tx <hash>
+npm run atropos -- ceremony --network testnet [--code ATRC] [--supply 1000000] [--deploy-sac-after-lock] [--out-dir DIR]
+npm run atropos -- check CODE:ISSUER --network testnet --lock-tx <hash> --deploy-tx <hash>
 ```
 
 Issue the supply, preflight on RPC (issuer flags clear, no subentries so no offers or extra signers, no SAC), then **lock the
@@ -78,14 +90,16 @@ says `CAPPED`: the tx meta shows the issuer locked at ledger L and the SAC insta
 ## Scan: reproducible mainnet / testnet report
 
 ```sh
-npx atropos scan --network mainnet     # list: scan/mainnet.json -> docs/mainnet-scan.{md,json} + docs/scan-bundles/mainnet/
-npx atropos scan --network testnet     # golden demo + ceremony assets, plain and with lock/deploy tx
+npm run atropos -- scan --network mainnet     # list: scan/mainnet.json -> docs/mainnet-scan.{md,json} + docs/scan-bundles/mainnet/
+npm run atropos -- scan --network testnet     # golden demo + ceremony assets, plain and with lock/deploy tx
 ```
 
-Mainnet entries must be byte-identical on both RPCs. Last run (`docs/mainnet-scan.md`), 11 assets: `CAPPED` ZOMB, yQBTC;
+Mainnet entries need both RPCs as sources and must be byte-identical on both (including `lastModifiedLedgerSeq`). Last run (`docs/mainnet-scan.md`), 11 assets: `CAPPED` ZOMB, yQBTC;
 `MINTABLE` XLD (largest issuer is merged: re-creatable, not burned), USDC, EURC; `UNKNOWN` BLND, USDT0, BLNT, XLD (TXLD
-issuer) (contract admin: programmable issuance by design, not a bug), AQUA (P9), ZYW (archived SAC). Horizon-only
-checkers say green on 9 of the 11.
+issuer) (contract admin: programmable issuance by design, not a bug), AQUA (P9), ZYW (archived SAC). Atropos
+**differs from Horizon-only** on 9 of the 11 (a Horizon-only checker says "looks capped", Atropos does not say `CAPPED`).
+This is a difference, not a measured false green: no mint is attempted on mainnet, so there is no mint ground truth there.
+"False green" is only used for the testnet benchmark below, where the truth comes from real mint attempts.
 
 ## Web verifier
 
@@ -105,8 +119,8 @@ node apps/web/scripts/smoke.mjs http://localhost:4317/ --live   # headless check
 ## Demo: two locked issuers, only one is capped (prediction first)
 
 ```sh
-npx atropos demo --network testnet          # ~45 s, ephemeral keys, 1 Friendbot call
-npx atropos demo --network local            # stellar/quickstart on localhost:8000 (ATROPOS_LOCAL_URL to override)
+npm run atropos -- demo --network testnet          # ~45 s, ephemeral keys, 1 Friendbot call
+npm run atropos -- demo --network local            # stellar/quickstart on localhost:8000 (ATROPOS_LOCAL_URL to override)
 ```
 
 Four screens: (1) Horizon shows Asset A and Asset B identical and LOCKED; (2) `atropos check` runs **first** and predicts
@@ -114,12 +128,12 @@ A = `MINTABLE (SAC_ADMIN_ACCOUNT)`, B = `CAPPED`, writing both bundles (they re-
 because `SAC_A.Admin = dave`; (4) dave deploys SAC_B (anyone can), its Admin is the locked issuerB, and two mints are
 rejected on-chain, one signed by issuerB's own key. The demo passes only if both predictions match the chain.
 B has no SAC at check time on purpose: a live SAC whose issuer was locked minutes ago cannot be proven allowance-free (P9).
-A recorded run lives in `docs/golden-run/` (3 consecutive passes; mint on A: tx `cb40cb329519509af9e403587b9a5279fa5bb43cfcd99b728dcee40cb2a40996`).
+A recorded run lives in `docs/golden-run/` (re-recorded after the audit; mint on A: tx `e9ef5c6e4197b93a6ea04115ce69705748a1fda77e325e383a8e4c9836f80049`).
 `--network local` is implemented but has not been exercised yet against a running quickstart.
 
 ## Benchmark: B0 vs B1 vs B2 vs Atropos
 
-`npx atropos bench testnet` builds 22 real issuer configurations on testnet, runs four checkers on the same state,
+`npm run atropos -- bench testnet` builds 22 real issuer configurations on testnet, runs four checkers on the same state,
 then decides the truth with real on-chain mint attempts by an attacker holding every key of the case. Truth is
 `MINT_OBSERVED`, `NO_MINT_OBSERVED` (every attempt definitively refused by the network/host) or `INCONCLUSIVE` (any
 other failure; never counted as "no mint"). Last recorded run (`bench/testnet/results.md`), gate PASS:
