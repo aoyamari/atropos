@@ -54,6 +54,8 @@ export function networkByName(name: string): NetworkConfig {
 }
 
 export interface FetchOptions {
+  /** Cancel the whole check, including pending network requests and retry delays. */
+  signal?: AbortSignal;
   retries?: number;
   timeoutMs?: number;
   log?: (msg: string) => void;
@@ -61,21 +63,38 @@ export interface FetchOptions {
   ceremonyTxs?: { role: TxRole; hash: string }[];
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', cancel);
+      resolve();
+    }, ms);
+    function cancel() {
+      clearTimeout(timer);
+      reject(signal?.reason);
+    }
+    signal?.addEventListener('abort', cancel, { once: true });
+  });
+}
 
 /** fetch with timeout + exponential backoff. Retries on network errors, 429, 5xx and RPC "retry later" errors. */
 export async function withRetry<T>(what: string, fn: () => Promise<T>, o: FetchOptions = {}): Promise<T> {
   const retries = o.retries ?? 5;
   let last: unknown;
   for (let i = 0; i <= retries; i++) {
+    o.signal?.throwIfAborted();
     try {
-      return await fn();
+      const value = await fn();
+      o.signal?.throwIfAborted();
+      return value;
     } catch (e) {
+      o.signal?.throwIfAborted();
       last = e;
       if ((e as any)?.fatal) throw e;
       if (i < retries) {
         o.log?.(`retry ${i + 1}/${retries} ${what}: ${(e as Error).message ?? e}`);
-        await sleep(Math.min(8000, 500 * 2 ** i));
+        await sleep(Math.min(8000, 500 * 2 ** i), o.signal);
       }
     }
   }
@@ -83,7 +102,9 @@ export async function withRetry<T>(what: string, fn: () => Promise<T>, o: FetchO
 }
 
 async function httpJson(url: string, init: RequestInit | undefined, o: FetchOptions): Promise<{ status: number; body: any }> {
-  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(o.timeoutMs ?? 20000) });
+  const timeout = AbortSignal.timeout(o.timeoutMs ?? 20000);
+  const signal = o.signal ? AbortSignal.any([o.signal, timeout]) : timeout;
+  const res = await fetch(url, { ...init, signal });
   if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status} from ${url}`);
   const body = await res.json().catch(() => null);
   return { status: res.status, body };
@@ -126,6 +147,7 @@ export async function getEntries(net: NetworkConfig, keys: { key: string; role: 
           const map = new Map<string, RawEntry>(r.entries.map((e: RawEntry) => [e.key, e]));
           return { url, latestLedger: Number(r.latestLedger), map };
         } catch (e) {
+          o.signal?.throwIfAborted();
           o.log?.(`rpc ${url} unavailable: ${(e as Error).message}`);
           return null;
         }
@@ -136,8 +158,9 @@ export async function getEntries(net: NetworkConfig, keys: { key: string; role: 
     const quorum = net.name === 'mainnet' ? MAINNET_RPC_QUORUM : 1;
     if (ok.length < quorum) {
       lastProblem = `only ${ok.length} of ${net.rpcs.length} RPCs answered getLedgerEntries; ${net.name} needs ${quorum}`;
+      if (round === 2) break;
       o.log?.(`${lastProblem}; retrying (round ${round + 2}/3)`);
-      await sleep(3000);
+      await sleep(3000, o.signal);
       continue;
     }
     const entries: EntryEvidence[] = [];
@@ -166,8 +189,9 @@ export async function getEntries(net: NetworkConfig, keys: { key: string; role: 
       });
     }
     if (agree) return { entries, ledgers: ok.map((a) => ({ url: a.url, latestLedger: a.latestLedger })) };
-    o.log?.(`${lastProblem}; re-querying (round ${round + 2}/3)`);
-    await sleep(6000);
+    if (round === 2) break;
+    o.log?.(`${lastProblem}; retrying (round ${round + 2}/3)`);
+    await sleep(6000, o.signal);
   }
   throw new Error(`${lastProblem} after 3 rounds; refusing to pin inconsistent or under-sourced evidence`);
 }
@@ -186,6 +210,7 @@ export async function simulateSacDeploy(net: NetworkConfig, code: string, issuer
       const r = await rpcCall(url, 'simulateTransaction', { transaction: b64 }, o);
       out.push({ op: 'createStellarAssetContract', rpc: url, latestLedger: Number(r.latestLedger), ok: !r.error, error: r.error ? String(r.error).split('\n')[0]!.slice(0, 200) : null, ...bound });
     } catch (e) {
+      o.signal?.throwIfAborted();
       out.push({ op: 'createStellarAssetContract', rpc: url, latestLedger: 0, ok: false, error: `rpc: ${(e as Error).message}`.slice(0, 200), ...bound });
     }
   }
@@ -233,13 +258,14 @@ export async function listOffers(net: NetworkConfig, account: string, o: FetchOp
       const root = await withRetry('horizon root', () => httpJson(`${net.horizon}/`, undefined, o), o);
       if (root.status === 200 && Number.isSafeInteger(root.body?.history_latest_ledger)) horizonLedger = root.body.history_latest_ledger;
     } catch (e) {
+      o.signal?.throwIfAborted();
       o.log?.(`horizon offers: ${(e as Error).message}`);
     }
     const stable = before !== null && after !== null && before.lastModifiedLedger === after.lastModifiedLedger && before.subentryCount === after.subentryCount;
     last = { source, complete, listedIds: ids, horizonLedger, horizonAccount: stable ? after : null };
-    if (stable || before === null || after === null) return last;
-    o.log?.(`horizon: issuer account changed during offer pagination (${before.lastModifiedLedger} -> ${after.lastModifiedLedger}); retrying`);
-    await sleep(2000);
+    if (stable || before === null || after === null || attempt === 2) return last;
+    o.log?.(`horizon: issuer account changed during offer pagination (${before.lastModifiedLedger} -> ${after.lastModifiedLedger}); retrying (round ${attempt + 2}/3)`);
+    await sleep(2000, o.signal);
   }
   return last;
 }
@@ -296,6 +322,7 @@ export async function scanApproveEvents(net: NetworkConfig, sac: string, issuer:
     const endLedger = scannedTo;
     return { rpc: url, startLedger, endLedger, oldestLedger: oldest, complete, events };
   } catch (e) {
+    o.signal?.throwIfAborted();
     o.log?.(`approve event scan failed: ${(e as Error).message}`);
     return null;
   }
@@ -314,6 +341,7 @@ export async function getTxEvidence(net: NetworkConfig, role: TxRole, hash: stri
       }
       last = `${url}: ${r?.status ?? 'no result'}${r?.oldestLedger ? ` (retention from ledger ${r.oldestLedger})` : ''}`;
     } catch (e) {
+      o.signal?.throwIfAborted();
       last = `${url}: ${(e as Error).message}`;
     }
   }
@@ -337,6 +365,7 @@ export async function horizonOnlyView(net: NetworkConfig, asset: { code: string;
     const r = await withRetry('horizon offers', () => httpJson(`${net.horizon}/accounts/${asset.issuer}/offers?limit=200`, undefined, o), o).catch(() => null);
     offers = r && r.status === 200 && Array.isArray(r.body?._embedded?.records) ? r.body._embedded.records : null;
   }
+  o.signal?.throwIfAborted();
   const master = account ? (account.signers?.find((x: any) => x.key === asset.issuer)?.weight ?? 0) : null;
   const t = account?.thresholds;
   return {
@@ -366,6 +395,7 @@ export function parseTarget(input: string): ParsedTarget {
 
 /** Collect all evidence for a target, pin it, classify it, and seal it into a bundle. Read-only. */
 export async function collectBundle(input: string, net: NetworkConfig, o: FetchOptions = {}): Promise<Bundle> {
+  o.signal?.throwIfAborted();
   const parsed = parseTarget(input);
   // Record the canonical form, so target.input always names exactly the target the evidence is about.
   input = parsed.kind === 'asset' ? `${parsed.code}:${parsed.issuer}` : parsed.contractId;
@@ -419,8 +449,9 @@ export async function collectBundle(input: string, net: NetworkConfig, o: FetchO
     const issuerEntry = entries.find((e) => e.role === 'issuer_account');
     for (let i = 0; i < 6; i++) {
       offers = await listOffers(net, asset.issuer, o);
-      if (!issuerEntry || (offers.horizonLedger !== null && offers.horizonLedger >= issuerEntry.observedAtLedger)) break;
-      await sleep(2000);
+      if (!issuerEntry || (offers.horizonLedger !== null && offers.horizonLedger >= issuerEntry.observedAtLedger) || i === 5) break;
+      o.log?.(`waiting for Horizon to reach ledger ${issuerEntry.observedAtLedger}; retrying (round ${i + 2}/6)`);
+      await sleep(2000, o.signal);
     }
     if (offers.listedIds.length) {
       const r = await getEntries(net, offers.listedIds.slice(0, 200).map((id) => ({ key: offerKey(asset!.issuer, id), role: 'issuer_offer' as const })), o);
@@ -455,6 +486,7 @@ export async function collectBundle(input: string, net: NetworkConfig, o: FetchO
     for (const t of o.ceremonyTxs) evidence.ceremonyTxs.push(await getTxEvidence(net, t.role, t.hash, o));
     notes.push('Ceremony transactions (issuer lock / SAC deploy) are recorded as raw getTransaction XDR; their hashes, success and ledger-entry changes are re-checked offline.');
   }
+  o.signal?.throwIfAborted();
   const pinLedger = Math.max(...entries.map((e) => e.observedAtLedger), ...sims.map((s) => s.latestLedger), allowanceScan?.endLedger ?? 0, ...(evidence.ceremonyTxs ?? []).map((t) => t.ledger));
   if (net.rpcs.length > 1 && entries.some((e) => e.sources.length < net.rpcs.length)) notes.push('not every RPC answered; evidence from a subset of RPCs');
   notes.push('Offer list comes from Horizon (no RPC method lists offers by account); each listed offer is backed by its ledger-entry XDR, and the list counts only if Horizon saw the same issuer-account version RPC pinned.');

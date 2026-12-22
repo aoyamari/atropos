@@ -46,8 +46,13 @@ function download(name: string, data: unknown) {
 
 // ------------------------------------------------------------------ shared views
 
-function VerdictBadge({ status, big }: { status: Status | string; big?: boolean }) {
-  return <span className={`verdict v-${String(status).toLowerCase()} ${big ? 'big' : ''}`}>{status}</span>;
+// Never present the recorded result or a diagnostic re-derivation as a verified verdict.
+function verifiedResult(v: OfflineVerify): Classification | null {
+  return v.ok ? v.recomputed : null;
+}
+
+function VerdictBadge({ status, big }: { status: Status | 'INVALID'; big?: boolean }) {
+  return <span className={`verdict v-${status.toLowerCase()} ${big ? 'big' : ''}`}>{status}</span>;
 }
 
 function PathTable({ paths }: { paths: PathResult[] }) {
@@ -202,39 +207,70 @@ interface LiveResult {
   ms: number;
 }
 
-function LiveCheck({ request }: { request: { target: string; network: Net; n: number } | null }) {
+function LiveCheck({ request, active, onSamples }: { request: { target: string; network: Net; n: number } | null; active: boolean; onSamples: () => void }) {
   const [input, setInput] = useState('');
   const [network, setNetwork] = useState<Net>('mainnet');
-  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<'idle' | 'checking' | 'cancelled'>('idle');
+  const busy = phase === 'checking';
   const [log, setLog] = useState<string[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<LiveResult | null>(null);
-  const run = useRef(0);
+  const run = useRef<AbortController | null>(null);
+
+  const cancel = useCallback(() => {
+    if (!run.current) return;
+    run.current.abort();
+    run.current = null;
+    setPhase('cancelled');
+  }, []);
+
+  function reset() {
+    cancel();
+    setPhase('idle');
+    setErr(null);
+    setRes(null);
+  }
 
   const check = useCallback(async (target: string, net: Net) => {
-    const id = ++run.current;
-    setBusy(true);
+    run.current?.abort();
+    run.current = new AbortController();
+    const { signal } = run.current;
+    setPhase('checking');
     setErr(null);
     setRes(null);
     setLog([]);
     const t0 = performance.now();
-    const push = (m: string) => id === run.current && setLog((l) => [...l.slice(-30), m]);
+    const push = (m: string) => !signal.aborted && setLog((l) => [m, ...l.slice(0, 30)]);
     try {
       const parsed = parseTarget(target);
       push(`querying ${NETWORKS[net].rpcs.map((u) => u.replace('https://', '')).join(' + ')} (getLedgerEntries, simulateTransaction, getEvents) and Horizon…`);
-      const bundle = await collectBundle(target, NETWORKS[net], { log: push, retries: 3 });
+      const bundle = await collectBundle(target, NETWORKS[net], { log: push, retries: 3, signal });
+      if (signal.aborted) return;
       push(`pinned at ledger ${bundle.pin.ledger}; re-deriving offline…`);
-      const asset = parsed.kind === 'asset' ? parsed : bundle.target.kind === 'asset' ? { code: bundle.target.code, issuer: bundle.target.issuer } : null;
-      const hz = asset ? await horizonOnlyView(NETWORKS[net], asset, { retries: 2 }).catch(() => null) : null;
       const verify = verifyBundleOffline(JSON.parse(JSON.stringify(bundle)));
-      if (id === run.current) setRes({ bundle, hz, verify, ms: performance.now() - t0 });
+      const asset = parsed.kind === 'asset' ? parsed : bundle.target.kind === 'asset' ? bundle.target : null;
+      let hz: HorizonOnlyView | null = null;
+      if (verifiedResult(verify) && asset) {
+        push('checking Horizon for comparison…');
+        hz = await horizonOnlyView(NETWORKS[net], asset, { retries: 2, log: push, signal }).catch(() => null);
+      }
+      if (signal.aborted) return;
+      setRes({ bundle, hz, verify, ms: performance.now() - t0 });
       window.location.hash = `check=${encodeURIComponent(target)}&net=${net}`;
     } catch (e) {
-      if (id === run.current) setErr((e as Error).message);
+      if (!signal.aborted) setErr((e as Error).message);
     } finally {
-      if (id === run.current) setBusy(false);
+      if (!signal.aborted) {
+        run.current = null;
+        setPhase('idle');
+      }
     }
   }, []);
+
+  useEffect(() => () => run.current?.abort(), []);
+  useEffect(() => {
+    if (!active) cancel();
+  }, [active, cancel]);
 
   useEffect(() => {
     if (!request) return;
@@ -252,10 +288,10 @@ function LiveCheck({ request }: { request: { target: string; network: Net; n: nu
           if (input.trim()) void check(input.trim(), network);
         }}
       >
-        <input className="target mono" value={input} onChange={(e) => setInput(e.target.value)} placeholder="CODE:GISSUER…  or  C… contract id" spellCheck={false} aria-label="asset or contract" />
+        <input className="target mono" value={input} onChange={(e) => { reset(); setInput(e.target.value); }} placeholder="CODE:GISSUER…  or  C… contract id" spellCheck={false} aria-label="asset or contract" />
         <div className="seg" role="group" aria-label="network">
           {(['mainnet', 'testnet'] as const).map((n) => (
-            <button type="button" key={n} className={network === n ? 'on' : ''} onClick={() => setNetwork(n)}>
+            <button type="button" key={n} className={network === n ? 'on' : ''} onClick={() => { if (n !== network) reset(); setNetwork(n); }}>
               {n === 'mainnet' ? 'Mainnet' : 'Testnet'}
             </button>
           ))}
@@ -263,50 +299,59 @@ function LiveCheck({ request }: { request: { target: string; network: Net; n: nu
         <button className="primary" disabled={busy || !input.trim()}>
           {busy ? 'checking…' : 'Check'}
         </button>
+        {busy && <button type="button" onClick={cancel}>Cancel</button>}
       </form>
       <p className="muted small">
-        Read-only, straight from your browser: <span className="mono">getLedgerEntries</span>, <span className="mono">simulateTransaction</span>, <span className="mono">getEvents</span> on public RPCs,
-        Horizon GET for offers. On mainnet every ledger entry must be byte-identical on both RPCs.
+        Read-only in your browser. Mainnet requires 2 independent RPCs to agree byte-for-byte on each ledger entry. Horizon lists offers.{' '}
+        <b className="c-unknown">UNKNOWN</b> means the evidence cannot establish a cap, not that minting is possible.
       </p>
       {busy && (
-        <pre className="log" aria-live="polite">
+        <pre className="log" role="status" aria-live="polite">
           {log.join('\n') || 'starting…'}
         </pre>
       )}
-      {err && <div className="error">error: {err}</div>}
+      {phase === 'cancelled' && <p role="status">Check cancelled.</p>}
+      {err && <div className="error" role="alert">error: {err}</div>}
       {res && <LiveResultView r={res} />}
+      {(err || (res && !verifiedResult(res.verify))) && <button onClick={onSamples}>Try offline samples</button>}
     </section>
   );
 }
 
 function LiveResultView({ r }: { r: LiveResult }) {
   const b = r.bundle;
-  const res = b.result;
+  const res = verifiedResult(r.verify);
   return (
     <div className="result">
       <div className="head">
-        <VerdictBadge status={res.status} big />
+        <VerdictBadge status={res?.status ?? 'INVALID'} big />
         <div>
           <div className="mono">{b.target.input}</div>
           <div className="muted small">
-            {b.network.name} · pinned ledger {b.pin.ledger} · exit {res.exitCode} · {(r.ms / 1000).toFixed(1)} s · offline re-derivation {r.verify.ok ? 'PASS' : 'FAIL'}
+            {b.network.name} · pinned ledger {b.pin.ledger}{res && ` · exit ${res.exitCode}`} · {(r.ms / 1000).toFixed(1)} s · offline re-derivation {res ? 'PASS' : 'FAIL'}
           </div>
         </div>
         <button className="ghost" onClick={() => download(`atropos-${b.target.input.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40)}-${b.pin.ledger}.json`, b)}>
-          Download bundle ({BUNDLE_SCHEMA})
+          {res ? 'Download bundle' : 'Download unverified bundle'} ({BUNDLE_SCHEMA})
         </button>
       </div>
-      <Reasons r={res} />
-      <DesignNote r={res} />
-      {r.hz && <HorizonCompare hz={r.hz} status={res.status} />}
-      <div className="card">
-        <h3>Mint paths P1–P9</h3>
-        <PathTable paths={res.paths} />
-      </div>
-      <div className="card">
-        <h3>Evidence</h3>
-        <BundleMeta b={b} />
-      </div>
+      {res ? (
+        <>
+          <Reasons r={res} />
+          <DesignNote r={res} />
+          {r.hz && <HorizonCompare hz={r.hz} status={res.status} />}
+          <div className="card">
+            <h3>Mint paths P1–P9</h3>
+            <PathTable paths={res.paths} />
+          </div>
+          <div className="card">
+            <h3>Evidence</h3>
+            <BundleMeta b={b} />
+          </div>
+        </>
+      ) : (
+        <div className="error" role="alert">Verification failed. No verdict or comparison is trusted. Download the bundle for offline diagnosis.</div>
+      )}
     </div>
   );
 }
@@ -347,35 +392,61 @@ function OfflineVerifier({ samples, load }: { samples: Sample[]; load: { id: str
   const [drag, setDrag] = useState(false);
   const [blurb, setBlurb] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const pending = useRef<AbortController | null>(null);
+  const superseded = useRef<number | undefined>(undefined);
 
-  const loadSample = useCallback(
-    async (id: string) => {
-      const s = samples.find((x) => x.id === id);
-      if (!s) return;
-      setErr(null);
-      setItems([]);
-      setBlurb(null);
-      try {
-        const texts = await Promise.all(s.files.map((f) => fetch(`${import.meta.env.BASE_URL}samples/${f}`).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${f}: HTTP ${r.status}`))))));
-        setBlurb(`${s.title}: ${s.blurb}`);
-        setText(texts.length === 1 ? texts[0]! : '');
-        setItems(texts.map((t, i) => verifyCounted(s.files[i]!, t)));
-      } catch (e) {
-        setErr((e as Error).message);
-      }
-    },
-    [samples],
-  );
+  function clearResult() {
+    pending.current?.abort();
+    setErr(null);
+    setItems([]);
+    setBlurb(null);
+  }
 
+  useEffect(() => () => pending.current?.abort(), []);
   useEffect(() => {
-    if (load) void loadSample(load.id);
-  }, [load, loadSample]);
+    if (!load || load.n === superseded.current) return;
+    const s = samples.find((x) => x.id === load.id);
+    if (!s) return;
+    clearResult();
+    setText('');
+    pending.current = new AbortController();
+    const { signal } = pending.current;
+    void (async () => {
+      try {
+        const texts = await Promise.all(s.files.map(async (f) => {
+          const r = await fetch(`${import.meta.env.BASE_URL}samples/${f}`, { signal });
+          if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`);
+          return r.text();
+        }));
+        if (signal.aborted) return;
+        const results = texts.map((t, i) => verifyCounted(s.files[i]!, t));
+        if (results.every((item) => verifiedResult(item.v))) setBlurb(`${s.title}: ${s.blurb}`);
+        setText(texts.length === 1 ? texts[0]! : '');
+        setItems(results);
+      } catch (e) {
+        if (!signal.aborted) setErr((e as Error).message);
+      }
+    })();
+  }, [load, samples]);
+
+  function edit(value: string) {
+    // Manual input also supersedes a preset still waiting for the sample index.
+    superseded.current = load?.n;
+    clearResult();
+    setText(value);
+  }
 
   const onFiles = async (files: FileList | null) => {
     if (!files?.length) return;
-    const list = await Promise.all([...files].map(async (f) => verifyCounted(f.name, await f.text())));
-    setBlurb(null);
-    setItems(list);
+    edit('');
+    pending.current = new AbortController();
+    const { signal } = pending.current;
+    try {
+      const list = await Promise.all([...files].map(async (f) => ({ name: f.name, text: await f.text() })));
+      if (!signal.aborted) setItems(list.map((f) => verifyCounted(f.name, f.text)));
+    } catch (e) {
+      if (!signal.aborted) setErr((e as Error).message);
+    }
   };
 
   return (
@@ -401,13 +472,13 @@ function OfflineVerifier({ samples, load }: { samples: Sample[]; load: { id: str
           </label>
           , or paste below.
         </p>
-        <textarea className="mono" value={text} onChange={(e) => setText(e.target.value)} placeholder='{"schema": "atropos.bundle/v2", …}' spellCheck={false} aria-label="bundle JSON" />
+        <textarea className="mono" value={text} onChange={(e) => edit(e.target.value)} placeholder='{"schema": "atropos.bundle/v2", …}' spellCheck={false} aria-label="bundle JSON" />
         <div className="row">
           <button
             className="primary"
             disabled={!text.trim()}
             onClick={() => {
-              setBlurb(null);
+              edit(text);
               setItems([verifyCounted('pasted bundle', text)]);
             }}
           >
@@ -440,35 +511,35 @@ function OfflineResult({ it }: { it: OfflineItem }) {
   const v = it.v;
   const b = it.raw as Partial<Bundle> | null;
   if (it.parseError) return <div className="error">{it.name}: not valid JSON ({it.parseError})</div>;
-  const recorded = b?.result?.status;
+  const res = verifiedResult(v);
+  const recorded = v.schemaOk ? b?.result?.status : null;
   const recomputed = v.recomputed?.status;
-  // A bundle that fails any check gets INVALID first: never show a green verdict for unverified bytes.
   return (
     <div className="result">
       <div className="head">
-        <VerdictBadge status={v.ok && recomputed ? recomputed : 'INVALID'} big />
+        <VerdictBadge status={res?.status ?? 'INVALID'} big />
         <div>
           <div className="mono">{it.name}</div>
           <div className="muted small">
             {v.schemaOk ? `${b?.target?.input} · ${b?.network?.name} · pinned ledger ${b?.pin?.ledger}` : 'not a valid bundle: nothing in it is trusted'}
-            {!v.ok && recomputed ? ` · re-derived ${recomputed} from unverified evidence (shown for diagnosis only)` : ''}
+            {!res && recomputed ? ` · re-derived ${recomputed} from unverified evidence (shown for diagnosis only)` : ''}
           </div>
         </div>
-        <span className={`overall ${v.ok ? 'ok' : 'bad'}`}>{v.ok ? 'VERIFIED' : 'FAILED'}</span>
+        <span className={`overall ${res ? 'ok' : 'bad'}`}>{res ? 'VERIFIED' : 'FAILED'}</span>
       </div>
       <ul className="checks">
         <Check ok={v.schemaOk} label={`schema ${BUNDLE_SCHEMA} (strict; duplicate JSON keys refused before parsing)`} detail={v.schemaErrors.length ? v.schemaErrors.join('; ') : undefined} />
         <Check ok={v.digestOk} label="SHA-256 over RFC 8785 JCS matches the recorded digest" detail={v.recomputedDigest ? `recomputed sha256:${v.recomputedDigest}${b?.digest?.value && b.digest.value !== v.recomputedDigest ? `\nrecorded   sha256:${b.digest.value}` : ''}` : undefined} />
         <Check ok={v.integrityErrors.length === 0 && v.schemaOk} label="evidence integrity (keys recomputed from XDR, nothing after the pin, ceremony tx hashes + meta)" detail={v.integrityErrors.length ? v.integrityErrors.join('; ') : undefined} />
-        <Check ok={v.resultOk} label={`verdict re-derived in the browser: ${recomputed ?? '-'} (recorded ${recorded ?? '-'})`} />
+        <Check ok={v.resultOk} label={`${res ? '' : 'Unverified diagnostics only: '}verdict re-derived in the browser: ${recomputed ?? '-'} (recorded ${recorded ?? '-'})`} />
         <Check ok={it.netRequests === 0} label={`network requests during verification: ${it.netRequests}`} detail={`${it.ms.toFixed(0)} ms`} />
       </ul>
       {v.recomputed && (
         <>
-          {v.ok && <Reasons r={v.recomputed} />}
-          {v.ok && <DesignNote r={v.recomputed} />}
-          <details open={v.ok}>
-            <summary>Mint paths P1–P9 (re-derived)</summary>
+          {res && <Reasons r={res} />}
+          {res && <DesignNote r={res} />}
+          <details open={!!res}>
+            <summary>Mint paths P1–P9 ({res ? 're-derived' : 'unverified diagnostics only'})</summary>
             <PathTable paths={v.recomputed.paths} />
           </details>
         </>
@@ -492,6 +563,12 @@ export function App() {
   const [sampleReq, setSampleReq] = useState<{ id: string; n: number } | null>(null);
   const counter = useRef(0);
 
+  function openSample(id: string) {
+    setMode('offline');
+    setSampleReq({ id, n: ++counter.current });
+    window.location.hash = `sample=${id}`;
+  }
+
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}samples/index.json`)
       .then((r) => r.json())
@@ -500,12 +577,11 @@ export function App() {
     const h = new URLSearchParams(window.location.hash.slice(1));
     const t = h.get('check');
     const n = h.get('net');
-    if (t) setLiveReq({ target: t, network: n === 'testnet' ? 'testnet' : 'mainnet', n: ++counter.current });
     const s = h.get('sample');
     if (s) {
       setMode('offline');
       setSampleReq({ id: s, n: ++counter.current });
-    }
+    } else if (t) setLiveReq({ target: t, network: n === 'testnet' ? 'testnet' : 'mainnet', n: ++counter.current });
   }, []);
 
   return (
@@ -521,9 +597,8 @@ export function App() {
           </div>
         </div>
         <p className="lede">
-          A Stellar asset is <b className="c-capped">CAPPED</b> only if all nine mint paths (classic signers, pre-auth and hash(x) signers, SAC admin, SAC state, issuer offers, merged issuer,
-          contract admins, SAC allowances) are provably shut at a pinned ledger. Anything that cannot be proven shut is <b className="c-unknown">UNKNOWN</b>, never CAPPED. Runs entirely in your
-          browser: no backend.
+          Atropos checks nine ways to create new supply. An open path means <b>MINTABLE</b>. If none is open but a path is unresolved, the result is <b className="c-unknown">UNKNOWN</b>.
+          Only evidence that closes every applicable path earns <b className="c-capped">CAPPED</b>. Runs entirely in your browser.
         </p>
       </header>
 
@@ -546,11 +621,7 @@ export function App() {
             <button
               key={s.id}
               className="sample"
-              onClick={() => {
-                setMode('offline');
-                setSampleReq({ id: s.id, n: ++counter.current });
-                window.location.hash = `sample=${s.id}`;
-              }}
+              onClick={() => openSample(s.id)}
             >
               {s.title} <span className="muted">(offline)</span>
             </button>
@@ -566,7 +637,7 @@ export function App() {
         </button>
       </div>
       <div hidden={mode !== 'live'}>
-        <LiveCheck request={liveReq} />
+        <LiveCheck request={liveReq} active={mode === 'live'} onSamples={() => openSample('demo-ab')} />
       </div>
       <div hidden={mode !== 'offline'}>
         <OfflineVerifier samples={samples} load={sampleReq} />
@@ -576,12 +647,12 @@ export function App() {
         <h3>What this is, and what it is not</h3>
         <ul>
           <li>
-            A bundle is <b>re-derivable evidence, not a cryptographic proof</b>: the raw ledger XDR the named RPCs returned, pinned to a ledger, plus the verdict derived from those bytes. Anyone can
+            A bundle is <b>re-derivable evidence, not a cryptographic proof</b>. The pin is the highest ledger observed across sequential evidence groups, not an atomic snapshot. Anyone can
             re-derive the verdict offline (this page, or <span className="mono">atropos verify</span>) and re-fetch the same keys later (<span className="mono">atropos verify --online</span>).
           </li>
           <li>
             Trusted: that the RPCs returned real ledger state (mainnet needs two independent RPCs to agree byte-for-byte), Horizon's offer listing (only when the issuer has subentries), and RPC event
-            retention. Not audited: contract code. A SAC whose admin is a contract (BLND, USDT0) is delegated, programmable issuance by design and stays <b className="c-unknown">UNKNOWN</b>.
+            retention. Atropos does not audit contract code. A contract admin leaves P8 unresolved; another open path can still make the asset MINTABLE.
           </li>
           <li>
             Clawback and freeze flags affect holders, not supply, and do not change the verdict. Future protocol changes may add mint paths.

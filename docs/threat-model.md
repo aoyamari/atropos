@@ -1,9 +1,21 @@
 # Threat model and trust assumptions
 
-Atropos answers one question: **at the pinned ledger, can any party create new supply of this asset?**
-`CAPPED` means every mint path we know of is provably shut at that ledger. Anything that cannot be proven shut is
-`UNKNOWN`, never `CAPPED`. The bundle is evidence you can re-derive, not a cryptographic proof: it shows what
-the named RPCs and Horizon returned, and that the verdict follows from those bytes.
+Atropos asks whether the recorded evidence shows a way to create new supply. With valid evidence, any open path
+means `MINTABLE`; otherwise an unresolved path means `UNKNOWN`. Only when all applicable paths are closed is the
+verdict `CAPPED`. A bundle lets you re-derive the verdict, not authenticate the ledger state.
+
+## Observation window
+
+The [fetcher](../packages/fetch/src/index.ts) reads state in sequential groups. Each entry's `observedAtLedger` is
+the highest `latestLedger` among the agreeing RPC replies for its group. `pin.ledger` is the maximum of these
+observations, deployment simulation ledgers, the allowance scan's end ledger and any ceremony transaction ledgers.
+Horizon freshness is checked separately. The pin sets the TTL and ordering boundary, **not an atomic snapshot**:
+an earlier key could change before a later group is read. RPC agreement on individual keys does not rule this out.
+
+In 4/61 [recorded bundles](../scripts/verify-fixtures.mjs), the earliest entry was one ledger before the pin:
+the [BLND contract](../fixtures/mainnet/blnd-sac-by-contract-id.json) and [USDC](../fixtures/mainnet/usdc.json)
+fixtures and the [BLNT](scan-bundles/mainnet/blnt.json) and [XLD (TXLD issuer)](scan-bundles/mainnet/xld-txld-issuer.json)
+scans. This observed spread is not a guaranteed upper bound. Re-check before relying on time-sensitive evidence.
 
 ## What a bundle proves, and what it trusts
 
@@ -128,7 +140,7 @@ Offline rules for `evidence.ceremonyTxs` (any failure is a P0 integrity error, s
 | check | why |
 |---|---|
 | hash = sha256(network id ‖ tagged tx) recomputed from the envelope and the bundle's passphrase | the tx is bound to this network and cannot be swapped |
-| `TransactionResult` is `txSUCCESS` (or fee-bump inner success) | a failed tx changes nothing |
+| `TransactionResult` is `txSUCCESS`; fee-bump envelopes are rejected even if the inner transaction succeeded | only supported successful transactions establish the lock or deployment |
 | tx ledger ≤ pin, at most one tx per role | same ordering rule as every other piece of evidence |
 | `issuer_lock`: the last created/updated issuer-account entry in the meta has `lastModifiedLedgerSeq` = tx ledger, and in that post-state no signer weight reaches `max(MED,1)` or `max(HIGH,1)` | locked at ledger L |
 | `sac_deploy`: the meta has a `created` (not `restored`) change for the SAC instance key of the target, a `stellar_asset` executable, with `lastModifiedLedgerSeq` = tx ledger | the instance first existed at ledger D |
@@ -139,10 +151,10 @@ account's signers **at execution time** (a signature made before the lock carrie
 `approve(from = issuer)` was authorizable on a SAC that only exists from D > L. A live allowance found in the evidence
 still wins (MINTABLE): the ceremony never overrides a positive finding.
 
-Measured on testnet twice in a row (`docs/ceremony/run-1`, `run-2`): after the lock, a stranger deploys the SAC,
-`SAC.mint` and `SAC.approve(from = issuer)` signed with the issuer's own key are both rejected on-chain
-(`Error(Auth, InvalidAction)`), the treasury balance is unchanged, a plain `check` says `UNKNOWN
-(UNVERIFIABLE_SAC_ALLOWANCES)` and `check --lock-tx … --deploy-tx …` says `CAPPED`.
+The [post-deploy tests](ceremony/README.md) are separate from this offline rule. To count `mint` or `approve`
+as an authorization rejection, the final RPC receipt must match the submitted hash and include a ledger,
+`FAILED` status and an `Auth, InvalidAction` diagnostic. A simulation error alone is `INCONCLUSIVE`.
+Neither these probes nor the public checkpoint replace the lock and deploy transaction evidence.
 
 Binding of result and meta to the envelope. The recorded hash is recomputed from the envelope and the network
 passphrase, so the **envelope** is bound to the hash. The `TransactionResult` and `TransactionMeta` are **not** covered
@@ -169,8 +181,8 @@ after the ceremony; the bundle keeps the raw XDR forever. A bundle made before t
 
 ## Out of scope
 
-- Contract code: a SAC whose Admin is a contract is always `UNKNOWN / DELEGATED_CONTRACT` (BLND, USDT0); a non-SAC
-  token contract is always `UNKNOWN`. We do not audit WASM.
+- Contract code: a contract Admin leaves P8 unresolved (`DELEGATED_CONTRACT`). The verdict is `UNKNOWN` unless
+  another path is open, as with USDC and EURC. A non-SAC token contract is `UNKNOWN`. We do not audit WASM.
 - Clawback/freeze flags affect holders, not supply, and do not change the verdict.
 - Future protocol changes that add new mint paths.
 - A colluding set of RPCs and Horizon lying consistently. Mainnet requires two independent RPCs to agree, and

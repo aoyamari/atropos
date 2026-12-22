@@ -42,12 +42,26 @@ export interface TxResult {
   ok: boolean;
   hash: string;
   ledger?: number;
-  stage: 'submitted' | 'rejected-at-submit' | 'simulation-failed-then-submitted' | 'simulation-failed';
+  stage: 'submitted' | 'rejected-at-submit' | 'simulation-failed-then-submitted' | 'simulation-failed' | 'inconclusive';
+  rpcStatus?: 'SUCCESS' | 'FAILED';
+  issuerSigned?: true;
+  authDiagnostic?: { type: 'sceAuth'; code: 'scecInvalidAction' };
   detail?: string; // result codes / host error
 }
 
 /** Signers for Soroban auth entries: G address -> Keypair, or C address -> 'contract' (custom account, empty signature). */
 export type AuthSigners = Map<string, Keypair | 'contract'>;
+
+// Ceremony probes are direct SAC calls. Never sign an unexpected invocation or
+// mistake rejection of a missing signature for rejection of a locked issuer.
+function matchesProbe(entries: xdr.SorobanAuthorizationEntry[], func: xdr.HostFunction, issuer: string, signer: Keypair | 'contract' | undefined): boolean {
+  if (entries.length !== 1 || !signer || signer === 'contract' || signer.publicKey() !== issuer) return false;
+  const { credentials: c, rootInvocation: root } = entries[0]!;
+  const cred = c.type === 'sorobanCredentialsAddressV2' ? c.addressV2 : c.type === 'sorobanCredentialsAddress' ? c.address : null;
+  return !!cred && Address.fromScAddress(cred.address).toString() === issuer && root.subInvocations.length === 0 &&
+    root.function.type === 'sorobanAuthorizedFunctionTypeContractFn' && func.type === 'hostFunctionTypeInvokeContract' &&
+    root.function.contractFn.toXdr('base64') === func.invokeContract.toXdr('base64');
+}
 
 export class Chain {
   readonly h: Horizon.Server;
@@ -132,18 +146,26 @@ export class Chain {
   /**
    * Soroban invoke: simulate (record auth) -> sign auth -> re-simulate (enforcing) -> submit.
    * If the enforcing simulation fails, the tx is STILL submitted with the recording-mode resources
-   * (forceSubmit), so the rejection is an on-chain FAILED tx with a hash, not just a local simulation.
+   * (forceSubmit). Only getTransaction can establish whether it actually failed on-chain.
    */
-  async soroban(source: Keypair, op: xdr.Operation, signers: AuthSigners = new Map(), opts: { forceSubmit?: boolean } = {}): Promise<TxResult> {
+  async soroban(source: Keypair, op: xdr.Operation, signers: AuthSigners = new Map(), opts: { forceSubmit?: boolean; requireIssuer?: string } = {}): Promise<TxResult> {
     const build = async (o: xdr.Operation) => new TransactionBuilder(await this.r.getAccount(source.publicKey()), { fee: '2000000', networkPassphrase: this.net.passphrase }).addOperation(o).setTimeout(180).build();
     const tx = await build(op);
     const sim = await this.simulate(tx);
     if (rpc.Api.isSimulationError(sim)) return { ok: false, hash: '', stage: 'simulation-failed', detail: firstLine(sim.error) };
-    const body: any = (tx.operations[0] as any);
+    const body = tx.operations[0]!;
+    const entries = sim.result?.auth ?? [];
+    const issuer = opts.requireIssuer;
+    if (issuer !== undefined && (body.type !== 'invokeHostFunction' || !matchesProbe(entries, body.func, issuer, signers.get(issuer)))) {
+      return { ok: false, hash: '', stage: 'inconclusive', detail: 'missing or mismatched issuer authorization' };
+    }
+    let signedEntry: string | undefined;
     let finalTx: Transaction;
     let simErr: string | undefined;
     if (body.type === 'invokeHostFunction') {
-      const auth = await this.signAuth((sim.result?.auth ?? []) as any, signers);
+      const auth = await this.signAuth(entries, signers);
+      // authorizeEntry verifies the local keypair signature. Bind its exact bytes to the final envelope.
+      if (issuer !== undefined) signedEntry = auth[0]!.toXdr('base64');
       const tx2 = await build(Operation.invokeHostFunction({ func: body.func, auth }));
       const sim2 = await this.simulate(tx2);
       if (rpc.Api.isSimulationError(sim2)) {
@@ -152,21 +174,45 @@ export class Chain {
         finalTx = rpc.assembleTransaction(tx2, sim).build();
       } else finalTx = rpc.assembleTransaction(tx2, sim2).build();
     } else finalTx = rpc.assembleTransaction(tx, sim).build();
-    finalTx.sign(source);
-    const hash = Buffer.from(finalTx.hash()).toString('hex');
-    let sent = await this.r.sendTransaction(finalTx);
-    for (let i = 0; i < 4 && sent.status === 'TRY_AGAIN_LATER'; i++) {
-      await sleep(2000 * (i + 1));
-      sent = await this.r.sendTransaction(finalTx);
+    if (issuer !== undefined) {
+      const actual = finalTx.operations[0];
+      if (!signedEntry || actual?.type !== 'invokeHostFunction' || actual.auth?.length !== 1 || actual.auth[0]!.toXdr('base64') !== signedEntry) {
+        return { ok: false, hash: '', stage: 'inconclusive', detail: 'assembled probe lacks the signed issuer entry' };
+      }
     }
-    if (sent.status === 'ERROR') return { ok: false, hash, stage: simErr ? 'simulation-failed-then-submitted' : 'rejected-at-submit', detail: simErr ?? `send ERROR ${(sent as any).errorResult?.result?.type ?? ''}` };
+    finalTx.sign(source);
+    const result = await this.submitSoroban(finalTx, simErr);
+    return issuer === undefined ? result : { ...result, issuerSigned: true };
+  }
+
+  async submitSoroban(finalTx: Transaction, simErr?: string): Promise<TxResult> {
+    const hash = Buffer.from(finalTx.hash()).toString('hex');
+    const send = () => this.r.sendTransaction(finalTx).catch(() => null);
+    let sent = await send();
+    for (let i = 0; i < 4 && sent?.status === 'TRY_AGAIN_LATER'; i++) {
+      await sleep(2000 * (i + 1));
+      sent = await send();
+    }
+    if (sent?.status === 'ERROR') return { ok: false, hash, stage: 'rejected-at-submit', detail: `send ERROR ${sent.errorResult?.result.type ?? ''}` };
+    if (sent?.status === 'TRY_AGAIN_LATER') return { ok: false, hash, stage: 'inconclusive', detail: sent.status };
     for (let i = 0; i < 40; i++) {
       await sleep(1500);
-      const st: any = await this.r.getTransaction(hash).catch(() => ({ status: 'NOT_FOUND' }));
-      if (st.status === 'SUCCESS') return { ok: true, hash, ledger: st.ledger, stage: 'submitted' };
-      if (st.status === 'FAILED') return { ok: false, hash, ledger: st.ledger, stage: simErr ? 'simulation-failed-then-submitted' : 'submitted', detail: simErr ?? 'FAILED on-chain' };
+      const st = await this.r.getTransaction(hash).catch(() => null);
+      if (!st || (st.status !== 'SUCCESS' && st.status !== 'FAILED')) continue;
+      // SDK v17 echoes the requested txHash, so bind the returned envelope too.
+      if (st.txHash !== hash || st.envelopeXdr?.toXdr('base64') !== finalTx.toXdr() || !Number.isSafeInteger(st.ledger) || st.ledger <= 0) {
+        return { ok: false, hash, stage: 'inconclusive', detail: 'incomplete or mismatched RPC receipt' };
+      }
+      if (st.status === 'SUCCESS') return { ok: true, hash, ledger: st.ledger, stage: 'submitted', rpcStatus: st.status };
+      const auth = st.diagnosticEventsXdr?.some(({ event, inSuccessfulContractCall }) =>
+        !inSuccessfulContractCall && event.type.name === 'diagnostic' && event.body.v0.topics.some((t) =>
+          t.type === 'scvError' && t.error.type === 'sceAuth' && t.error.code.name === 'scecInvalidAction'));
+      return {
+        ok: false, hash, ledger: st.ledger, rpcStatus: st.status, stage: simErr ? 'simulation-failed-then-submitted' : 'submitted',
+        detail: simErr ?? 'FAILED on-chain', ...(auth ? { authDiagnostic: { type: 'sceAuth', code: 'scecInvalidAction' } } : {}),
+      };
     }
-    throw new Error(`soroban tx ${hash} did not settle`);
+    return { ok: false, hash, stage: 'inconclusive', detail: 'transaction did not settle' };
   }
 
   /** simulateTransaction, retried on transient RPC load errors ("preflight queue full; retry later"). */

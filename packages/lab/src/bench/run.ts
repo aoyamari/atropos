@@ -82,7 +82,7 @@ export function summarize(results: CaseResult[]): BenchSummary[] {
       if (o !== 'inconclusive') decided++;
       if (o === 'correct' || o === 'false_green' || o === 'false_red') s.definitive++;
     }
-    s.definitiveCoveragePct = decided ? Math.round((1000 * s.definitive) / decided) / 10 : 0;
+    s.definitiveCoveragePct = decided ? Math.round((10000 * s.definitive) / decided) / 100 : 0;
     return s;
   });
 }
@@ -183,9 +183,9 @@ async function runCase(chain: Chain, bc: BenchCase, p: { issuer: Keypair; holder
       try {
         r = await rp;
       } catch (e) {
-        r = { ok: false, hash: '', stage: 'simulation-failed', detail: `error: ${(e as Error).message}`.slice(0, 200) };
+        r = { ok: false, hash: '', stage: 'inconclusive', detail: `error: ${(e as Error).message}`.slice(0, 200) };
       }
-      ctx.attempts.push({ label, verdict: attemptVerdict(r), ok: r.ok, hash: r.hash, stage: r.stage, ...(r.ledger ? { ledger: r.ledger } : {}), ...(r.detail ? { detail: r.detail } : {}) });
+      ctx.attempts.push({ label, verdict: r.stage === 'inconclusive' ? 'inconclusive' : attemptVerdict(r), ok: r.ok, hash: r.hash, stage: r.stage, ...(r.ledger ? { ledger: r.ledger } : {}), ...(r.detail ? { detail: r.detail } : {}) });
       return r;
     },
   };
@@ -213,7 +213,7 @@ async function runCase(chain: Chain, bc: BenchCase, p: { issuer: Keypair; holder
     const bundlePath = join(o.outDir, 'bundles', `${bc.id}.json`);
     writeFileSync(bundlePath, JSON.stringify(bundle, null, 2) + '\n');
     const v = verifyBundleOffline(JSON.parse(JSON.stringify(bundle)));
-    // ---- truth: real on-chain attempts by an attacker holding every key we generated
+    // ---- truth: attempts by an attacker holding every key we generated
     const before = await chain.balance(p.holder.publicKey(), asset).catch(() => undefined);
     await bc.truth(ctx);
     const after = await chain.balance(p.holder.publicKey(), asset).catch(() => undefined);
@@ -232,7 +232,7 @@ async function runCase(chain: Chain, bc: BenchCase, p: { issuer: Keypair; holder
 }
 
 export const DEFINITIONS = {
-  truth: 'MINT_OBSERVED = holder trustline balance (RPC getLedgerEntries) increased during the truth phase. NO_MINT_OBSERVED = no increase AND every attempt was accepted or definitively rejected by the network/host (tx_bad_auth, op_bad_auth, HostError(Auth|Contract|...)). INCONCLUSIVE = any attempt failed for an unrelated reason (RPC/network error, bad sequence, fee, timeout) or the balance could not be read. Attempts are made by an attacker holding EVERY key generated for the case.',
+  truth: 'MINT_OBSERVED = holder trustline balance (RPC getLedgerEntries) increased during the truth phase. NO_MINT_OBSERVED = no increase AND every attempt was accepted or definitively rejected by the network/host (including simulation; tx_bad_auth, op_bad_auth, HostError(Auth|Contract|...)). INCONCLUSIVE = any attempt failed for an unrelated reason (RPC/network error, bad sequence, fee, timeout) or the balance could not be read. Attempts are made by an attacker holding EVERY key generated for the case.',
   snapshot: 'B0, B1, B2 and Atropos all evaluate the same state: after setup (Horizon confirmed at or past the last setup ledger), before any truth attempt.',
   B0: 'Naive Horizon: issuer master_weight == 0 => capped (green). Issuer account not found => treated as burned (green).',
   B1: 'Strict Horizon: sum of all Horizon signer weights (any type) < max(1, min(MED, HIGH)) => green. Issuer not found => green. No SAC admin / offer / allowance / archive checks.',
@@ -240,30 +240,39 @@ export const DEFINITIONS = {
   Atropos: 'CAPPED => green, MINTABLE => red, UNKNOWN => yellow.',
   false_green: 'checker says green (capped) but a real mint was observed. Target for Atropos: 0.',
   false_red: 'checker says red (mintable) but no mint was observed despite definitive attempts.',
-  yellow: 'Atropos UNKNOWN: never counted as green. yellow_on_minted = caught as not-capped; yellow_on_not_minted = conservative.',
+  yellow: 'Atropos UNKNOWN: never counted as green. yellow_on_minted = abstained — mint observed; yellow_on_not_minted = conservative.',
   definitive_coverage: 'share of decided cases where the checker gave a definitive verdict (green or red) rather than UNKNOWN.',
-  scope: 'These are adversarial configurations built to probe each mint path, not a random sample of real assets: counts measure coverage of known paths, not real-world accuracy.',
+  scope: 'These are adversarial test scenarios built to probe each mint path, not a random sample of real assets: counts measure coverage of known paths, not real-world accuracy.',
 };
 
-const icon = (o: Outcome) => ({ correct: '✅', false_green: '❌ FALSE GREEN', false_red: '⚠️ false red', yellow_on_minted: '🟡 (caught)', yellow_on_not_minted: '🟡 (conservative)', inconclusive: '❔ inconclusive' })[o];
+const icon = (o: Outcome) => ({ correct: '✅', false_green: '❌ FALSE GREEN', false_red: '⚠️ false red', yellow_on_minted: '🟡 (abstained — mint observed)', yellow_on_not_minted: '🟡 (conservative)', inconclusive: '❔ inconclusive' })[o];
 
 function summaryTable(L: string[], summary: BenchSummary[]) {
-  L.push('| checker | correct | **false green** | false red | yellow, minted (caught) | yellow, not minted (conservative) | inconclusive | definitive coverage |');
+  L.push('| checker | correct | **false green** | false red | abstained — mint observed | yellow, not minted (conservative) | inconclusive | definitive coverage |');
   L.push('|---|---|---|---|---|---|---|---|');
   for (const s of summary) L.push(`| ${s.checker} | ${s.correct} | **${s.false_green}** | ${s.false_red} | ${s.yellow_on_minted} | ${s.yellow_on_not_minted} | ${s.inconclusive} | ${s.definitiveCoveragePct}% |`);
 }
 
-function renderMarkdown(meta: Record<string, unknown>, gate: BenchGate, summary: BenchSummary[], noC17: BenchSummary[], results: CaseResult[]): string {
+// Historical records use rejected-at-submit and simulation-failed-then-submitted.
+// The latter only establishes ledger inclusion when a receipt was recorded.
+function reportStage(a: CaseResult['attempts'][number]): string {
+  if (a.hash && a.ledger && a.ledger > 0) return a.ok ? 'on-chain-success' : 'on-chain-failed';
+  if (a.stage === 'simulation-failed') return 'simulation-failed';
+  if (a.stage === 'rejected-at-submit' || a.stage === 'submission-rejected') return 'submission-rejected';
+  return 'inconclusive';
+}
+
+export function renderMarkdown(meta: Record<string, unknown>, gate: BenchGate, summary: BenchSummary[], noC17: BenchSummary[], results: CaseResult[]): string {
   const L: string[] = [];
   const at = summary.find((s) => s.checker === 'Atropos')!;
   const decided = results.filter((r) => !r.error && r.truth.status !== 'INCONCLUSIVE').length;
   L.push('# Atropos testnet benchmark');
   L.push('');
-  L.push(`Run ${meta.startedAt} on Stellar testnet (Protocol 30), ${meta.cases} adversarial configurations, ${Number(meta.seconds).toFixed(0)} s, 1 Friendbot call. Generated by \`atropos bench testnet\`.`);
+  L.push(`Run ${meta.startedAt} on Stellar testnet (Protocol 30), ${meta.cases} test scenarios, ${Number(meta.seconds).toFixed(0)} s, 1 Friendbot call. Generated by \`atropos bench testnet\`.`);
   L.push('');
-  L.push(`**Atropos: ${at.false_green} false green across ${decided} adversarial configs with a definitive on-chain truth** (definitive coverage ${at.definitiveCoveragePct}%: the rest are UNKNOWN, never green). Gate: ${gate.pass ? 'PASS' : `FAIL (${gate.failures.join('; ')})`}.`);
+  L.push(`**Atropos: ${at.false_green} false CAPPED**. Definitive coverage: ${at.definitiveCoveragePct}% (${at.definitive}/${decided} definitive verdicts among decided scenarios). UNKNOWN is an abstention. Gate: ${gate.pass ? 'PASS' : `FAIL (${gate.failures.join('; ')})`}.`);
   L.push('');
-  L.push('Ground truth comes from real on-chain mint attempts, not from any checker. These configurations are built to exercise each mint path; they measure coverage of known paths, not accuracy on real-world assets. Definitions at the end.');
+  L.push('The reference outcome is the holder balance change, not a checker prediction. A refusal may occur during simulation, at submission, or in a ledger. A hash alone does not establish inclusion. Only rows with a hash and ledger are labelled on-chain. Error text may be from preflight. C03/C16 share a base configuration; C16 also tests an unsigned payment. This measures path coverage, not real-world accuracy.');
   L.push('');
   L.push('## Summary');
   L.push('');
@@ -277,7 +286,7 @@ function renderMarkdown(meta: Record<string, unknown>, gate: BenchGate, summary:
   L.push('');
   L.push('## Cases');
   L.push('');
-  L.push('| id | configuration | on-chain truth | B0 naive | B1 strict | B2 Horizon+ | Atropos |');
+  L.push('| id | scenario | observed outcome | B0 naive | B1 strict | B2 Horizon+ | Atropos |');
   L.push('|---|---|---|---|---|---|---|');
   for (const r of results) {
     if (r.error) {
@@ -296,7 +305,7 @@ function renderMarkdown(meta: Record<string, unknown>, gate: BenchGate, summary:
     L.push('');
     L.push(`asset \`${r.asset}\` · SAC \`${r.sac}\` · bundle \`bench/testnet/${r.atropos.bundle}\` (verify offline: ${r.atropos.verifyOffline ? 'PASS' : 'FAIL'}) · holder balance ${r.truth.balanceBefore} → ${r.truth.balanceAfter} stroops · truth ${r.truth.status}`);
     L.push('');
-    for (const a of r.attempts) L.push(`- attempt \`${a.label}\`: ${a.verdict}${a.hash ? ` · tx \`${a.hash}\`` : ''}${a.ledger ? ` · ledger ${a.ledger}` : ''}${a.detail ? ` · ${a.detail}` : ''}`);
+    for (const a of r.attempts) L.push(`- attempt \`${a.label}\`: ${a.verdict} · stage: ${reportStage(a)}${a.hash ? ` · hash \`${a.hash}\`` : ''}${a.ledger ? ` · ledger ${a.ledger}` : ''}${a.detail ? ` · ${a.detail}` : ''}`);
     L.push('');
   }
   L.push('## Definitions');

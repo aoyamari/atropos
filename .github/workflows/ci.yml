@@ -21,3 +21,5 @@ jobs:
       - run: npm test
       # CLI offline verification of every recorded fixture bundle (no --online flag => no network).
       - run: npm run verify:fixtures
+      - name: Browser verification (offline samples, tamper checks, live badge replay)
+        run: node apps/web/scripts/smoke.mjs --ci

@@ -2,32 +2,50 @@
 
 **Don't trust a locked issuer. Verify every mint path is cut.**
 
-Atropos is a verifiable supply-cap verifier for Stellar assets in the Soroban SAC era. "The issuer is locked" is not enough:
-a Stellar Asset Contract (SAC) has its own Admin, an issuer can leave sell offers that mint on fill, a merged issuer can be
-re-created, pre-auth / hash(x) signers authorize things you cannot see, and an allowance the issuer granted on its SAC
-keeps minting after the lock (measured on testnet: `docs/p9-allowance-test.md`). Atropos checks every mint path (P1–P9) and
-returns one of three verdicts, with an **evidence bundle** anyone can re-check.
+[Watch the demo](https://youtu.be/SOm4WzPMAsc) · [Live verifier](https://atropos-verifier.netlify.app) · [Verify a bundle offline](#reviewer-quick-start)
 
-**Web verifier (static, no backend): https://atropos-verifier.netlify.app**: live check from public RPCs, or drop a
-bundle to re-derive its verdict offline in the browser.
+Atropos checks nine mint paths for Stellar assets and returns a verdict with evidence anyone can re-check.
+Locking the issuer alone does not close outstanding sell offers, delegated administration or allowances on a Stellar Asset Contract (SAC).
 
-It is not a generic risk scanner and it does not audit contract code. An evidence bundle is raw ledger XDR pinned to a
-ledger, canonicalized with RFC 8785 (JCS) and hashed with SHA-256. It is evidence you can re-derive, not a cryptographic proof.
+**Flagship testnet case: [C21, the allowance trap](bench/testnet/bundles/C21.json).** The issuer approved a spender, then locked.
+All three Horizon baselines said “looks capped”. Atropos reported `MINTABLE` on P9 before the spender used
+`transfer_from` to mint without another issuer signature. The [recorded attempts](bench/testnet/results.json) show
+the holder balance rising from 0 to 1,000,000 stroops at [ledger 6359799](https://horizon-testnet.stellar.org/transactions/7d24aee859d80be96bff4c22d7a2f46aa274f9eb65c04dc48debe767745be17f).
 
-## Verdicts
+## Wallet / DEX / Listing Platform Integration
 
-| status | exit | meaning |
+`node packages/cli/dist/index.js check CODE:ISSUER --network mainnet --json` writes a bundle to stdout.
+Match `network.name` and `target.input` to the requested asset. Read `result.status` and `result.reasons`,
+not just the process exit. This is an excerpt from the [C21 testnet bundle](bench/testnet/bundles/C21.json):
+
+```json
+{
+  "result": {
+    "status": "MINTABLE",
+    "integrity": { "ok": true, "errors": [] },
+    "exitCode": 10,
+    "reasons": [{
+      "code": "ISSUER_SAC_ALLOWANCES",
+      "path": "P9",
+      "detail": "1 live allowance(s) from the issuer, e.g. spender GCUJ…L3EC amount 1000000000 until ledger 6409795: transfer_from(spender, issuer, to) mints new supply"
+    }]
+  }
+}
+```
+
+| status | CLI exit | handling |
 |---|---|---|
-| `CAPPED` | 0 | every mint path is provably closed at the pinned ledger |
-| `MINTABLE` | 10 | at least one mint path is open |
-| `UNKNOWN` | 20 | nothing provably open, but something cannot be proven closed (e.g. contract admin, SAC allowances), or the evidence fails an integrity check |
+| `CAPPED` | `check` 0 | All modeled paths are closed under the trust assumptions. Show a cap badge only for fresh, validated evidence. |
+| `MINTABLE` | `check` 10 | At least one path is open. Show the reason and withhold the badge. |
+| `UNKNOWN` | `check` 20 | Unresolved path or incomplete evidence. Withhold the badge and request review or a fresh check. |
+| `INVALID` | `verify` 2 (mismatch) | Reject the evidence. This is an integration state, not a fourth supply verdict. |
 
-Reasons: `ACTIVE_SIGNERS`, `PREAUTH_OR_HASHX_SIGNER`, `SAC_ADMIN_ACCOUNT`, `DELEGATED_CONTRACT`, `NONEXISTENT_ADMIN_CONTRACT`,
-`NONEXISTENT_ADMIN_ACCOUNT`, `OPEN_ISSUER_OFFERS`, `MERGED_ISSUER`, `ARCHIVED_OR_UNVERIFIABLE_SAC`, `ISSUER_SAC_ALLOWANCES`,
-`UNVERIFIABLE_SAC_ALLOWANCES`, `EVIDENCE_INCOMPLETE`.
+For a supplied bundle, run `verify <file> --json`. Exit 0 means the bundle verifies, **not** that it is capped;
+use `offline.recomputedStatus`. With `--online`, exit 2 can also mean the live verdict changed. Exit 1 from either
+command means an error: do not display a cap claim. A valid digest does not establish freshness or RPC authenticity.
 
-A SAC whose Admin is a contract is always `UNKNOWN / DELEGATED_CONTRACT`: that is delegated issuance by design
-(BLND, USDT0), not a finding. There is no path from "contract admin" to `CAPPED`.
+Contract administration keeps P8 unresolved. The overall verdict is UNKNOWN unless another mint path is demonstrably open.
+For example, BLND is `UNKNOWN`, while USDC has active signers and is `MINTABLE`. Atropos does not audit WASM.
 
 ## Mint paths
 
@@ -41,23 +59,27 @@ A SAC whose Admin is a contract is always `UNKNOWN / DELEGATED_CONTRACT`: that i
 | P6 | open classic sell offers of the asset by its issuer (they mint on fill, even after the issuer is locked) |
 | P7 | merged / non-existent issuer (re-creatable by its key holder) |
 | P8 | contract admin, or a non-SAC token contract |
-| P9 | SAC allowances granted by the issuer: `transfer_from(spender, issuer, to)` mints. Temporary storage, not enumerable: closed only if the SAC was never deployed, every possible allowance has expired (`pin > lastModifiedLedgerSeq + maxEntryTTL - 1`, issuer `lastModifiedLedgerSeq`), or approve events cover the whole window; otherwise `UNKNOWN` |
+| P9 | SAC allowances granted by the issuer: `transfer_from(spender, issuer, to)` mints. To rule them out, prove no deployment, lock before deployment, expiry of all possible allowances, or complete event coverage with no live allowances. |
 | P0 | not a mint path: evidence integrity (observation/simulation after the pin, duplicate keys or roles, XDR ≠ key, …) → `UNKNOWN / EVIDENCE_INCOMPLETE` |
 
-Trust assumptions and the exact P6/P9 rules are in `docs/threat-model.md`.
+`pin.ledger` is the maximum ledger across sequential evidence groups, not an atomic snapshot. In 4 of 61 recorded
+bundles some entries were observed one ledger earlier. See the [trust assumptions and P6/P9 rules](docs/threat-model.md).
 
-## Reviewer quick start (Node >= 22)
+## Reviewer quick start
+
+Requires Node.js 22 or later.
 
 ```sh
-git clone <repo-url> atropos
+git clone https://github.com/aoyamari/atropos.git
 cd atropos
 npm ci && npm run build
+npm run atropos -- verify bench/testnet/bundles/C21.json --json # offline: MINTABLE, verify exit 0
 npm run atropos -- verify docs/golden-run/demo-bundle-B.json    # offline, no network: CAPPED, digest OK
 npm run atropos -- demo --network testnet                       # ~45 s live demo (sends testnet transactions)
 ```
 
 `verify`, `check` and `scan` are read-only. **`demo`, `ceremony` and `bench` send real testnet transactions** with
-ephemeral in-memory keys funded by one Friendbot call per run; they never touch mainnet.
+ephemeral in-memory keys and one Friendbot funding per run (HTTP retries possible); they never touch mainnet.
 
 ## Usage
 
@@ -68,9 +90,9 @@ npm run atropos -- verify blnd.json            # offline: re-derive verdict + di
 npm run atropos -- verify blnd.json --online   # re-fetch the same keys now and show what changed
 ```
 
-All network calls are read-only: `getLedgerEntries` and `simulateTransaction` on Soroban RPC (mainnet:
+These checks are read-only: `getLedgerEntries` and `simulateTransaction` on Soroban RPC (mainnet:
 `mainnet.sorobanrpc.com` + `rpc.lightsail.network`: every entry needs both sources, byte-identical including `lastModifiedLedgerSeq`, no silent fallback to one RPC), `getEvents` for approve events, Horizon `GET` for the
-offer list (counted only if complete, as fresh as the RPC snapshot, and the issuer view is unchanged before and after paging).
+offer list (counted only if complete, at least as fresh as the RPC issuer observation, and the issuer view is unchanged before and after paging).
 
 ## Ceremony: a fixed supply that is CAPPED at once
 
@@ -79,13 +101,12 @@ npm run atropos -- ceremony --network testnet [--code ATRC] [--supply 1000000] [
 npm run atropos -- check CODE:ISSUER --network testnet --lock-tx <hash> --deploy-tx <hash>
 ```
 
-Issue the supply, preflight on RPC (issuer flags clear, no subentries so no offers or extra signers, no SAC), then **lock the
-issuer before any SAC exists**. `check` right after is `CAPPED`: no SAC means no allowance (P9) and the deploy simulation
-proves "never deployed" (P5). With `--deploy-sac-after-lock`, a stranger deploys the SAC; its Admin is the locked issuer,
-`SAC.mint` and `SAC.approve(from = issuer)` signed with the issuer's own key are rejected on-chain, a plain `check` says
-`UNKNOWN (UNVERIFIABLE_SAC_ALLOWANCES)`, and a `check` that records the lock tx and the deploy tx (`evidence.ceremonyTxs`)
-says `CAPPED`: the tx meta shows the issuer locked at ledger L and the SAC instance created at D > L, re-checked offline
-(hash, success, ledger-entry changes). Two consecutive testnet passes: `docs/ceremony/` (~40 s each, 1 Friendbot call).
+Issue the supply, check for clear flags and no subentries, then **lock the issuer before any SAC exists**.
+The first check returns `CAPPED`. After a third party deploys the SAC, a plain check returns `UNKNOWN` on P9.
+Recording both transactions establishes that the lock preceded deployment and restores `CAPPED` in this example.
+Fee-bump envelopes are rejected. The [ceremony](docs/ceremony/README.md) saves a public checkpoint and, with `--deploy-sac-after-lock`, separately
+tests issuer-signed `mint` and `approve`. Each rejection needs a matching hash, ledger, `FAILED` status and
+authorization diagnostic. Missing evidence is `INCONCLUSIVE`, not a pass.
 
 ## Scan: reproducible mainnet / testnet report
 
@@ -94,12 +115,13 @@ npm run atropos -- scan --network mainnet     # list: scan/mainnet.json -> docs/
 npm run atropos -- scan --network testnet     # golden demo + ceremony assets, plain and with lock/deploy tx
 ```
 
-Mainnet entries need both RPCs as sources and must be byte-identical on both (including `lastModifiedLedgerSeq`). Last run (`docs/mainnet-scan.md`), 11 assets: `CAPPED` ZOMB, yQBTC;
-`MINTABLE` XLD (largest issuer is merged: re-creatable, not burned), USDC, EURC; `UNKNOWN` BLND, USDT0, BLNT, XLD (TXLD
-issuer) (contract admin: programmable issuance by design, not a bug), AQUA (P9), ZYW (archived SAC). Atropos
-**differs from Horizon-only** on 9 of the 11 (a Horizon-only checker says "looks capped", Atropos does not say `CAPPED`).
-This is a difference, not a measured false green: no mint is attempted on mainnet, so there is no mint ground truth there.
-"False green" is only used for the testnet benchmark below, where the truth comes from real mint attempts.
+- **2026-12-21 UTC · [11-asset mainnet scan](docs/mainnet-scan.md).** The fixed [input list](scan/mainnet.json)
+  includes two XLD issuers. The [report](docs/mainnet-scan.json) records 2 `CAPPED`, 3 `MINTABLE`, 6 `UNKNOWN`.
+  At least one Horizon baseline said “looks capped” on 9 assets Atropos did not call `CAPPED`. No mainnet mint was attempted.
+- **2026-12-20 UTC · [Day-1 SAC probe](docs/day1-tests.md)** (recorded in commit `38f7e25`). The first 2,000
+  Horizon `/assets` records in ascending order **per network** yielded [mainnet](evidence/uji-a-mainnet.json):
+  3 live, 36 archived, 1,961 absent; [testnet](evidence/uji-a-testnet.json): 10 live, 112 archived, 1,878 absent.
+  These are SAC instance lookups, not issuer-lock counts or cap verdicts. Neither sample estimates network prevalence.
 
 ## Web verifier
 
@@ -112,6 +134,7 @@ requests). 1-click presets: BLND, USDT0, ZOMB, and the samples Demo A vs B, C21 
 
 ```sh
 npm run build                                       # also builds apps/web/dist
+node apps/web/scripts/smoke.mjs --ci                # built site, local replay, no public RPC required; Chrome or CHROME_PATH
 npm run preview -w @atropos/web                     # http://localhost:4317
 node apps/web/scripts/smoke.mjs http://localhost:4317/ --live   # headless check (needs Chrome; CHROME_PATH)
 ```
@@ -133,23 +156,21 @@ A recorded run lives in `docs/golden-run/` (re-recorded after the audit; mint on
 
 ## Benchmark: B0 vs B1 vs B2 vs Atropos
 
-`npm run atropos -- bench testnet` builds 22 real issuer configurations on testnet, runs four checkers on the same state,
-then decides the truth with real on-chain mint attempts by an attacker holding every key of the case. Truth is
-`MINT_OBSERVED`, `NO_MINT_OBSERVED` (every attempt definitively refused by the network/host) or `INCONCLUSIVE` (any
-other failure; never counted as "no mint"). Last recorded run (`bench/testnet/results.md`), gate PASS:
+`npm run atropos -- bench testnet` compares four checkers across **22 test scenarios**. C03 and C16 share the same
+base configuration but exercise different attempts. The [recorded run](bench/testnet/results.md) includes **54 attempts**:
+31 on-ledger, 21 rejected at submission, 2 simulation only (C22, revoked and expired allowances).
+`NO_MINT_OBSERVED` describes the tested attempts, not proof that no mint is possible. `INCONCLUSIVE` is not a rejection.
 
-| checker | correct | **false green** | false red | yellow, minted (caught) | yellow, not minted (conservative) | inconclusive | definitive coverage |
+| checker | correct | **false green** | false red | abstained — mint observed | abstained — no mint observed | inconclusive | definitive coverage |
 |---|---|---|---|---|---|---|---|
 | B0 Naive Horizon | 11 | **10** | 1 | 0 | 0 | 0 | 100% |
 | B1 Strict Horizon | 16 | **6** | 0 | 0 | 0 | 0 | 100% |
 | B2 Horizon+ (B1 + sell offers, missing issuer ≠ burned) | 18 | **4** | 0 | 0 | 0 | 0 | 100% |
-| Atropos | 10 | **0** | 0 | 4 | 8 | 0 | 45.5% |
+| Atropos | 10 | **0** | 0 | 4 | 8 | 0 | 45.45% |
 
-**0 false green across 22 adversarial configs.** That is not 100% accuracy: Atropos gives a definitive answer on
-45.5% of them and says `UNKNOWN` on the rest (4 of those did mint, 8 did not). B2's remaining false greens are SAC
-paths Horizon cannot see: a G or contract admin, an admin address with no account, an outstanding allowance (C21).
-Without C17 (merged issuer, where B0/B1 call a missing account burned): B0 9, B1 5, B2 4, Atropos 0 false greens.
-The configurations are built to probe each path; they measure path coverage, not accuracy on real-world assets.
+**0 false CAPPED; definitive coverage 45.45% (10/22)**: 2 `CAPPED`, 8 `MINTABLE`. The other 12 were `UNKNOWN`,
+including four where a mint was observed. These are abstentions, not detections. The suite tests specific paths,
+not accuracy on real-world assets. B2 missed three SAC admin cases and the C21 allowance.
 
 The bench gate (exit 0) requires: no errors, no inconclusive truth, every bundle verifying offline, truth and Atropos
 verdict equal to each case's expectation, and 0 Atropos false greens.
