@@ -2,15 +2,39 @@
 
 **Don't trust a locked issuer. Verify every mint path is cut.**
 
+Across [22 testnet scenarios](#benchmark-b0-vs-b1-vs-b2-vs-atropos), Atropos had **0 false greens**: it never called an asset
+capped when a mint was then observed. The Horizon baselines had 10 (B0), 6 (B1) and 4 (B2).
+
+Atropos is for people who need to be sure a Stellar asset's supply really cannot be increased, including wallets, DEXs
+and listing platforms.
+
 [Watch the demo](https://youtu.be/SOm4WzPMAsc) · [Live verifier](https://atropos-verifier.netlify.app) · [Verify a bundle offline](#reviewer-quick-start)
 
 Atropos checks nine mint paths for Stellar assets and returns a verdict with evidence anyone can re-check.
 Locking the issuer alone does not close outstanding sell offers, delegated administration or allowances on a Stellar Asset Contract (SAC).
 
-**Flagship testnet case: [C21, the allowance trap](bench/testnet/bundles/C21.json).** The issuer approved a spender, then locked.
-All three Horizon baselines said “looks capped”. Atropos reported `MINTABLE` on P9 before the spender used
+## For judges
+
+No setup needed. Each of these opens in a browser:
+
+- **Live verifier:** https://atropos-verifier.netlify.app
+- **Demo video:** https://youtu.be/SOm4WzPMAsc
+- **The case to open first:** [preset C21, the allowance trap](https://atropos-verifier.netlify.app/#sample=c21).
+  All three Horizon baselines said “looks capped”. Atropos says `MINTABLE`.
+
+**What happened in [C21](bench/testnet/bundles/C21.json).** The issuer approved a spender, then locked.
+Atropos reported `MINTABLE` on P9 before the spender used
 `transfer_from` to mint without another issuer signature. The [recorded attempts](bench/testnet/results.json) show
 the holder balance rising from 0 to 1,000,000 stroops at [ledger 6359799](https://horizon-testnet.stellar.org/transactions/7d24aee859d80be96bff4c22d7a2f46aa274f9eb65c04dc48debe767745be17f).
+
+### Evidence for each criterion
+
+| criterion | weight | where to look |
+|---|---|---|
+| Working product | 30 | [Live verifier](https://atropos-verifier.netlify.app) · [offline verification commands](#reviewer-quick-start) · [benchmark run with 54 recorded attempts](bench/testnet/results.md) · [two recorded ceremony runs](docs/ceremony/README.md) |
+| Innovation | 25 | [Testnet test: an allowance still mints after the issuer is locked](docs/p9-allowance-test.md) · [the nine mint paths](#mint-paths) · [C21 in the verifier](https://atropos-verifier.netlify.app/#sample=c21) |
+| Market fit | 25 | [Integration guide for wallets, DEXs and listing platforms](#wallet--dex--listing-platform-integration) · [11-asset mainnet scan](docs/mainnet-scan.md), where at least one Horizon baseline said “looks capped” on 9 assets Atropos did not call `CAPPED` |
+| Code quality | 20 | [CI runs](https://github.com/aoyamari/atropos/actions/workflows/ci.yml) · [unit, property and offline bundle tests](#tests) · [threat model](docs/threat-model.md) · [package layout](#layout) |
 
 ## Wallet / DEX / Listing Platform Integration
 
@@ -160,6 +184,8 @@ A recorded run lives in `docs/golden-run/` (re-recorded after the audit; mint on
 base configuration but exercise different attempts. The [recorded run](bench/testnet/results.md) includes **54 attempts**:
 31 on-ledger, 21 rejected at submission, 2 simulation only (C22, revoked and expired allowances).
 `NO_MINT_OBSERVED` describes the tested attempts, not proof that no mint is possible. `INCONCLUSIVE` is not a rejection.
+
+The `correct` count is lower because Atropos returned `UNKNOWN` in 12 scenarios where no mint path was proven open and at least one remained unresolved. A higher `correct` count does not mean the baselines were safer. In this suite, a false green means a checker called an asset capped and a mint was then observed. Atropos had none.
 
 | checker | correct | **false green** | false red | abstained — mint observed | abstained — no mint observed | inconclusive | definitive coverage |
 |---|---|---|---|---|---|---|---|
