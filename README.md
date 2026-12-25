@@ -17,10 +17,10 @@ Locking the issuer alone does not close outstanding sell offers, delegated admin
 
 No setup needed. Each of these opens in a browser:
 
+- **[Start here: C21 — verified offline, expect MINTABLE on P9](https://atropos-verifier.netlify.app/#sample=c21).** Scroll to the verified result and inspect P9.
+  All three Horizon baselines said “looks capped”. Atropos says `MINTABLE`.
 - **Live verifier:** https://atropos-verifier.netlify.app
 - **Demo video:** https://youtu.be/SOm4WzPMAsc
-- **The case to open first:** [preset C21, the allowance trap](https://atropos-verifier.netlify.app/#sample=c21).
-  All three Horizon baselines said “looks capped”. Atropos says `MINTABLE`.
 
 **What happened in [C21](bench/testnet/bundles/C21.json).** The issuer approved a spender, then locked.
 Atropos reported `MINTABLE` on P9 before the spender used
@@ -63,6 +63,19 @@ not just the process exit. This is an excerpt from the [C21 testnet bundle](benc
 | `MINTABLE` | `check` 10 | At least one path is open. Show the reason and withhold the badge. |
 | `UNKNOWN` | `check` 20 | Unresolved path or incomplete evidence. Withhold the badge and request review or a fresh check. |
 | `INVALID` | `verify` 2 (mismatch) | Reject the evidence. This is an integration state, not a fourth supply verdict. |
+
+**Verified, but not proven capped.** In [C03](bench/testnet/bundles/C03.json), the bundle verifies and the supply verdict is `UNKNOWN`. P1–P7 are closed, P8 is not applicable, and P9 is unresolved. The available event history cannot rule out an allowance granted before the issuer locked. See `result.reasons` (`UNVERIFIABLE_SAC_ALLOWANCES`) and `result.paths`. A wallet should withhold the fixed-supply badge.
+
+**Same P1–P8, different P9.** These three bundles are for different testnet assets. In each one, P1–P7 are closed and
+P8 is not applicable. Only the P9 state differs, and it decides the verdict:
+
+| bundle | P9 | verdict | open it |
+|---|---|---|---|
+| C21 | open | `MINTABLE` | [C21 preset](https://atropos-verifier.netlify.app/#sample=c21) |
+| C03 | unknown | `UNKNOWN` | [C03 bundle](bench/testnet/bundles/C03.json) |
+| Ceremony | closed | `CAPPED` | [Ceremony preset](https://atropos-verifier.netlify.app/#sample=ceremony) |
+
+C03 has no preset. Open its JSON, copy it into the Offline Bundle Verifier, then choose **Verify offline**.
 
 For a supplied bundle, run `verify <file> --json`. Exit 0 means the bundle verifies, **not** that it is capped;
 use `offline.recomputedStatus`. With `--online`, exit 2 can also mean the live verdict changed. Exit 1 from either
